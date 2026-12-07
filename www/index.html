@@ -12,7 +12,6 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
   <style>
     :root {
       --toyota-red: #EB0A1E;
@@ -142,10 +141,10 @@
             <div class="w-10 h-10 rounded-xl bg-[#EB0A1E] text-white flex items-center justify-center font-black text-sm">TPS</div>
             <div>
               <h1 class="text-base font-bold text-zinc-900">2027 生準推進手帳</h1>
-              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.2 ・ 國瑞觀音 黃直專屬</p>
+              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.3 ・ 國瑞觀音 黃直專屬</p>
             </div>
           </div>
-          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.2</span>
+          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.3</span>
         </div>
 
         <form id="loginForm" class="space-y-3 text-xs">
@@ -221,7 +220,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span id="globalAndonDot" class="andon-dot bg-emerald-500"></span>
-            <h1 class="text-sm sm:text-base font-bold text-zinc-900 truncate tracking-tight">2027 生準推進手帳</h1><span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 font-semibold">v0.0.2</span>
+            <h1 class="text-sm sm:text-base font-bold text-zinc-900 truncate tracking-tight">2027 生準推進手帳</h1><span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 font-semibold">v0.0.3</span>
           </div>
           <div class="text-[11px] text-zinc-500 flex items-center gap-1.5 truncate">
             <span>國瑞觀音・黃直</span>
@@ -630,7 +629,7 @@
         <div class="pill-group" id="healthModePills">
           <button type="button" data-h-mode="body" class="pill-btn active">身體素質</button>
           <button type="button" data-h-mode="timeline" class="pill-btn">地點時間軸</button>
-          <button type="button" data-h-mode="diet" class="pill-btn">飲食 &amp; 消費</button>
+          <button type="button" data-h-mode="diet" class="pill-btn">飲食紀錄</button>
         </div>
         <span id="gpsLiveStatusBadge" class="text-[11px] font-mono-num px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600">定位追蹤待機</span>
       </div>
@@ -761,103 +760,53 @@
         </div>
       </div>
 
-      <!-- DIET, EXPENSE, E-INVOICE CARRIER & PAPER RECEIPT QR SCANNER -->
+      <!-- CLEAN DIET & NUTRITION TRACKER (NO EXPENSE / INVOICE) -->
       <div id="health-diet-view" class="hidden space-y-4">
-        <!-- Daily Diet & Spend Summary -->
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
           <div class="jp-card p-3">
-            <div class="text-[11px] text-zinc-500">當日消費</div>
-            <div id="kpiDaySpend" class="text-base font-bold font-mono-num text-zinc-900 mt-0.5">$0</div>
+            <div class="text-[11px] text-zinc-500">當日總熱量</div>
+            <div id="kpiDayKcal" class="text-lg font-bold font-mono-num text-zinc-900 mt-0.5">0 kcal</div>
           </div>
           <div class="jp-card p-3">
-            <div class="text-[11px] text-zinc-500">本月累積消費</div>
-            <div id="kpiMonthSpend" class="text-base font-bold font-mono-num text-[#EB0A1E] mt-0.5">$0</div>
-          </div>
-          <div class="jp-card p-3">
-            <div class="text-[11px] text-zinc-500">當日熱量 / 蛋白</div>
-            <div id="kpiDayMacros" class="text-sm font-bold font-mono-num text-emerald-700 mt-0.5">0 kcal / 0g</div>
+            <div class="text-[11px] text-zinc-500">當日蛋白質攝取</div>
+            <div id="kpiDayProt" class="text-lg font-bold font-mono-num text-emerald-700 mt-0.5">0 g</div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <!-- Quick Diet & Expense Form (Pills + Sliders) -->
           <div class="jp-card p-3.5 space-y-3">
-            <h2 class="text-sm font-bold text-zinc-900">新增飲食 / 消費紀錄</h2>
-            <div class="flex flex-wrap gap-1.5" id="expenseCatPills"></div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <input id="expItemInput" type="text" placeholder="品項或店家（例：雞胸肉便當）"
-                class="bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 text-zinc-900" />
-              <input id="expAmountInput" type="number" min="0" placeholder="金額 (TWD)"
-                class="bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 font-mono-num text-zinc-900" />
-            </div>
-            <div class="flex flex-wrap gap-1.5 text-[11px]">
-              <span class="text-zinc-400 self-center">快捷金額：</span>
-              <button type="button" data-q-amt="65" class="q-amt-btn px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono-num">$65</button>
-              <button type="button" data-q-amt="100" class="q-amt-btn px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono-num">$100</button>
-              <button type="button" data-q-amt="150" class="q-amt-btn px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono-num">$150</button>
-              <button type="button" data-q-amt="300" class="q-amt-btn px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono-num">$300</button>
-            </div>
-            <div class="grid grid-cols-2 gap-3 text-xs">
+            <h2 class="text-sm font-bold text-zinc-900">新增飲食紀錄</h2>
+            <div class="flex flex-wrap gap-1.5" id="mealTagPills"></div>
+            <input id="dietItemInput" type="text" placeholder="輸入餐點內容（例：雞胸肉便當＋無糖綠茶）"
+              class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 text-xs text-zinc-900" />
+            <div class="space-y-2.5 text-xs">
               <div>
                 <div class="flex justify-between text-zinc-500 mb-1">
                   <span>熱量估算</span>
-                  <span id="valExpKcal" class="font-mono-num font-bold text-zinc-800">550 kcal</span>
+                  <span id="valDietKcal" class="font-mono-num font-bold text-zinc-800">550 kcal</span>
                 </div>
-                <input id="expKcalSlider" type="range" min="0" max="1500" step="50" value="550" class="w-full cursor-pointer" />
+                <input id="dietKcalSlider" type="range" min="0" max="1500" step="50" value="550" class="w-full cursor-pointer" />
               </div>
               <div>
                 <div class="flex justify-between text-zinc-500 mb-1">
                   <span>蛋白質</span>
-                  <span id="valExpProt" class="font-mono-num font-bold text-zinc-800">30 g</span>
+                  <span id="valDietProt" class="font-mono-num font-bold text-zinc-800">30 g</span>
                 </div>
-                <input id="expProtSlider" type="range" min="0" max="80" step="5" value="30" class="w-full cursor-pointer" />
+                <input id="dietProtSlider" type="range" min="0" max="80" step="5" value="30" class="w-full cursor-pointer" />
               </div>
             </div>
-            <input id="expInvoiceNo" type="text" placeholder="發票號碼（選填，掃描自動填入）"
-              class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-1.5 font-mono-num text-xs" />
-            <button id="saveExpenseBtn" type="button"
+            <button id="saveDietBtn" type="button"
               class="w-full py-2.5 rounded-xl bg-[#EB0A1E] hover:bg-red-700 text-white font-bold text-sm transition">
-              寫入飲食與消費帳本
+              寫入飲食紀錄
             </button>
           </div>
 
-          <!-- Carrier Barcode + Paper Invoice Photo QR Auto-Fill -->
-          <div class="jp-card p-3.5 space-y-3">
-            <h2 class="text-sm font-bold text-zinc-900">載具發票匯入 &amp; 紙本發票拍照辨識</h2>
-            <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 space-y-2 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-zinc-700">手機條碼載具</span>
-                <input id="carrierBarcodeInput" type="text" placeholder="/XXXXXXX"
-                  class="w-32 bg-white border border-zinc-200 rounded px-2 py-1 font-mono-num text-xs text-center uppercase" />
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <label for="carrierCsvInput"
-                  class="block text-center cursor-pointer py-2 rounded-lg bg-white border border-zinc-300 text-zinc-800 font-semibold hover:bg-zinc-100">
-                  匯入財政部載具 CSV
-                </label>
-                <input id="carrierCsvInput" type="file" accept=".csv,.txt" class="hidden" />
-                <label for="receiptPhotoInput"
-                  class="block text-center cursor-pointer py-2 rounded-lg bg-[#EB0A1E] text-white font-semibold hover:bg-red-700">
-                  📷 拍紙本發票自動辨識
-                </label>
-                <input id="receiptPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
-              </div>
-              <button id="simReceiptQrBtn" type="button"
-                class="w-full py-1.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-semibold hover:bg-amber-100">
-                模擬掃描台灣電子發票 QR (測試自動填入)
-              </button>
-              <p class="text-[10px] text-zinc-500 leading-relaxed">
-                支援<strong>雙引擎拍照辨識</strong>：電子發票自動掃左側 QR Code，<strong>傳統長條發票</strong>自動啟動 OCR 擷取發票號碼與金額填入表單。註：財政部基於隱私法規，單靠手機條碼無法免授權直連查詢明細，載具紀錄請點上方「匯入財政部載具 CSV」批次匯入。
-              </p>
+          <div class="jp-card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-zinc-800">當日飲食明細</span>
+              <span id="dietCountLabel" class="font-mono-num text-zinc-400">0 筆</span>
             </div>
-
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-zinc-800">當日飲食與消費明細</span>
-                <span id="expenseCountLabel" class="font-mono-num text-zinc-400">0 筆</span>
-              </div>
-              <div id="expenseList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
-            </div>
+            <div id="dietList" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
           </div>
         </div>
       </div>
@@ -1054,7 +1003,7 @@
       <!-- Game-Style OTA Patch Checker & Account -->
       <div class="space-y-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.2)</span>
+          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.3)</span>
           <button id="logoutBtn" type="button" class="text-[11px] text-[#EB0A1E] font-semibold hover:underline">登出帳號</button>
         </div>
         <input id="otaVersionUrlInput" type="url" placeholder="GitHub Pages version.json 網址（選填）"
@@ -1080,9 +1029,20 @@
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
 
   <script>
-    const APP_VERSION = '0.0.2';
+    const APP_VERSION = '0.0.3';
     const SCHEMA_VERSION = 5;
     const CHANGELOG = [
+      {
+        ver: 'ver 0.0.3',
+        date: '2026-12-07',
+        title: '精簡為純飲食紀錄、新增青汁/益生菌與原生 Android 推播橋接',
+        items: [
+          '依需求移除消費金額、載具條碼與發票掃描功能，精簡為純「飲食與營養紀錄」',
+          '每日營養品打卡清單新增「青汁」與「益生菌」',
+          '串接 Android 原生系統推播橋接 (AndroidNativeBridge) 與 Health Connect 原生系統頁跳轉',
+          '明確區分「預覽更新彈窗」與真實新版 APK 下載，避免誤判版本未升級'
+        ]
+      },
       {
         ver: 'ver 0.0.2',
         date: '2026-12-07',
@@ -1106,7 +1066,6 @@
         ]
       }
     ];
-    const EXPENSE_CATS = ['餐飲飲食', '超商咖啡', '交通油錢', '貓咪用品', '論文硬體', '考試書籍', '日用雜支'];
     const STORAGE_KEY = 'shawn_tps_2027_permanent_db';
     const LEGACY_KEYS = ['shawn_tps_2027_jp_v3', 'shawn_tps_2027_jp_v2', 'shawn_tps_2027_v1'];
 
@@ -1192,7 +1151,7 @@
       { id:'w25', goal:'oshA',   code:'5.4', title:'近5年甲安術科申論模擬寫作與考前衝刺 (11/7 應考)', targetH:30, progress:0,  marks:{'27/10':'■','27/11':'★'} }
     ];
 
-    const SUPPLEMENTS = ['綜合維他命B群', '深海魚油', '維他命D3', '肌酸', '乳清蛋白', '葉黃素'];
+    const SUPPLEMENTS = ['綜合維他命B群', '深海魚油', '維他命D3', '肌酸', '乳清蛋白', '葉黃素', '青汁', '益生菌'];
 
     const NOTIF_ITEMS = [
       { key: 'scheduleTick', label: '日程節拍到點自動通知', desc: '依當日 SOP 時間表，幾點幾分要做什麼自動跳出提醒' },
@@ -2217,6 +2176,10 @@
       document.getElementById('liveNotifBody').textContent = body;
       document.getElementById('liveNotifBanner').classList.remove('hidden');
       try {
+        if (window.AndroidNativeBridge && typeof window.AndroidNativeBridge.sendNotification === 'function') {
+          window.AndroidNativeBridge.sendNotification(title, body);
+          return;
+        }
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification(title, { body });
         }
@@ -2710,11 +2673,12 @@
     function updateHcBridgeStatus() {
       const el = document.getElementById('hcBridgeStatus');
       if (!el) return;
-      if (window.AndroidHealthConnect && typeof window.AndroidHealthConnect.syncToday === 'function') {
-        el.textContent = '🟢 已偵測到原生 Android Health Connect 橋接 (可直接授權同步)';
+      if ((window.AndroidHealthConnect && typeof window.AndroidHealthConnect.syncToday === 'function') ||
+          (window.AndroidNativeBridge && typeof window.AndroidNativeBridge.openHealthConnect === 'function')) {
+        el.textContent = '🟢 已偵測到小米原生 Android 橋接（點按鈕開啟 Health Connect 授權）';
         el.className = 'text-[11px] text-emerald-700 font-semibold mt-0.5';
       } else {
-        el.textContent = '🟡 網頁預覽模式（封裝為 Android APK 安裝後即可直連 Health Connect）';
+        el.textContent = '🟡 尚未偵測到原生橋接（更新 ver 0.0.3 APK 後即可直接喚起系統授權）';
         el.className = 'text-[11px] text-amber-700 mt-0.5';
       }
     }
@@ -2736,11 +2700,12 @@
     document.getElementById('hcAuthSyncBtn').addEventListener('click', () => {
       if (window.AndroidHealthConnect && typeof window.AndroidHealthConnect.syncToday === 'function') {
         window.AndroidHealthConnect.syncToday(state.selectedDate);
-        showToast('正在透過 Health Connect 向 Zepp Life 資料層請求同步...');
+        showToast('正在透過 Health Connect 同步手環數據...');
+      } else if (window.AndroidNativeBridge && typeof window.AndroidNativeBridge.openHealthConnect === 'function') {
+        window.AndroidNativeBridge.openHealthConnect();
+        showToast('已開啟系統 Health Connect 設定頁，請確認 Google Fit 寫入已開啟');
       } else {
-        // Preview simulation so user can test the flow before building APK
-        window.onHealthConnectData({ bedtime: '23:18', sleepHours: 6.5, steps: 9420, avgHr: 136 });
-        showToast('預覽模式已模擬 Health Connect 同步（請安裝 APK 啟用真實授權）');
+        showToast('請更新至 ver 0.0.3 APK 以啟用原生橋接，或先拉動左側滑桿紀錄');
       }
     });
     updateHcBridgeStatus();
@@ -2954,8 +2919,13 @@
       saveState(); renderAll();
     });
     document.getElementById('reqNotifPermBtn').addEventListener('click', () => {
-      if (!('Notification' in window)) { showToast('此瀏覽器不支援原生推播，將以 App 內橫幅提醒'); return; }
-      Notification.requestPermission().then(p => showToast(p === 'granted' ? '已授權系統通知推播！' : '未授權系統通知，將使用 App 內橫幅提醒')).catch(() => showToast('已啟用 App 內橫幅提醒'));
+      if (window.AndroidNativeBridge && typeof window.AndroidNativeBridge.requestNotificationPermission === 'function') {
+        window.AndroidNativeBridge.requestNotificationPermission();
+        showToast('已喚起小米系統通知授權視窗！');
+        return;
+      }
+      if (!('Notification' in window)) { showToast('請安裝 ver 0.0.3 新版 APK 以啟用小米原生系統推播'); return; }
+      Notification.requestPermission().then(p => showToast(p === 'granted' ? '已授權系統通知推播！' : '將使用 App 內橫幅提醒')).catch(() => showToast('已啟用 App 內橫幅提醒'));
     });
     document.getElementById('testNotifBtn').addEventListener('click', () => {
       const nowStr = new Date().toTimeString().slice(0, 5);
@@ -3306,7 +3276,7 @@ function jsonOut(obj) {
     document.getElementById('checkOtaBtn').addEventListener('click', () => checkOtaUpdate(false));
     document.getElementById('simPatchBtn').addEventListener('click', () => {
       document.getElementById('backupModal').classList.add('hidden');
-      showPatchModal('0.0.2', ['優化週排程手機拖拉手感與平滑動畫', '新增第一週實測作息自動微調參數', '強化發票 QR 辨識與雲端同步穩定度']);
+      showPatchModal('0.0.4 (預覽)', ['此為更新介面預覽畫面', '真實升級請將新版 index.html 傳至 GitHub 編譯後安裝覆蓋 APK']); if (pendingPatchInfo) pendingPatchInfo.isPreview = true;
     });
     document.getElementById('dismissPatchBtn').addEventListener('click', () => document.getElementById('patchModal').classList.add('hidden'));
     document.getElementById('installPatchBtn').addEventListener('click', () => {
@@ -3328,179 +3298,63 @@ function jsonOut(obj) {
           lbl.textContent = '補丁安裝完成！';
           setTimeout(() => {
             document.getElementById('patchModal').classList.add('hidden');
-            showToast(`補丁套用完成（所有紀錄 100% 完整保留）！`);
+            showToast(pendingPatchInfo && pendingPatchInfo.isPreview ? '此為更新畫面預覽！實際升級請至 GitHub Actions 下載新版 APK 安裝覆蓋' : '已備份資料，即將開啟新版下載頁！');
           }, 500);
         }
       }, 220);
     });
 
-    // ==================== DIET, EXPENSE, CARRIER CSV & PAPER INVOICE QR ====================
-    let activeExpCat = EXPENSE_CATS[0];
+    // ==================== CLEAN DIET & NUTRITION TRACKER ====================
+    const MEAL_TAGS = ['早餐', '午餐', '晚餐', '運動後補充', '原型食物', '無糖茶/咖啡'];
+    let activeMealTag = MEAL_TAGS[0];
 
     function renderDietExpenses(dateStr) {
-      document.getElementById('carrierBarcodeInput').value = state.carrierBarcode || '';
-      document.getElementById('expenseCatPills').innerHTML = EXPENSE_CATS.map(c => `
-        <button type="button" data-ecat="${c}" class="ecat-btn text-[11px] px-2.5 py-1 rounded-full border font-semibold transition ${c === activeExpCat ? 'bg-[#EB0A1E] text-white border-[#EB0A1E]' : 'bg-zinc-50 text-zinc-700 border-zinc-200'}">${c}</button>`).join('');
+      document.getElementById('mealTagPills').innerHTML = MEAL_TAGS.map(c => `
+        <button type="button" data-mtag="${c}" class="mtag-btn text-[11px] px-2.5 py-1 rounded-full border font-semibold transition ${c === activeMealTag ? 'bg-[#EB0A1E] text-white border-[#EB0A1E]' : 'bg-zinc-50 text-zinc-700 border-zinc-200'}">${c}</button>`).join('');
 
       const dayItems = (state.financeLogs || []).filter(x => x.date === dateStr);
-      const ym = dateStr.slice(0, 7);
-      const monthSpend = (state.financeLogs || []).filter(x => (x.date || '').startsWith(ym)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const daySpend = dayItems.reduce((s, x) => s + (Number(x.amount) || 0), 0);
       const dayKcal = dayItems.reduce((s, x) => s + (Number(x.kcal) || 0), 0);
       const dayProt = dayItems.reduce((s, x) => s + (Number(x.protein) || 0), 0);
 
-      document.getElementById('kpiDaySpend').textContent = `$${daySpend.toLocaleString()}`;
-      document.getElementById('kpiMonthSpend').textContent = `$${monthSpend.toLocaleString()}`;
-      document.getElementById('kpiDayMacros').textContent = `${dayKcal} kcal / ${dayProt}g`;
-      document.getElementById('expenseCountLabel').textContent = `${dayItems.length} 筆`;
+      document.getElementById('kpiDayKcal').textContent = `${dayKcal} kcal`;
+      document.getElementById('kpiDayProt').textContent = `${dayProt} g`;
+      document.getElementById('dietCountLabel').textContent = `${dayItems.length} 筆`;
 
-      const listEl = document.getElementById('expenseList');
+      const listEl = document.getElementById('dietList');
       if (!dayItems.length) {
-        listEl.innerHTML = `<div class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-lg border border-dashed border-zinc-200">當日尚無飲食或消費紀錄</div>`;
+        listEl.innerHTML = `<div class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-lg border border-dashed border-zinc-200">當日尚無飲食紀錄</div>`;
         return;
       }
       listEl.innerHTML = dayItems.slice().reverse().map(it => `
         <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-xs">
           <div class="min-w-0">
-            <div class="font-bold text-zinc-900 truncate">[${it.category}] ${it.item}</div>
-            <div class="text-[10px] text-zinc-500 font-mono-num">
-              $${Number(it.amount).toLocaleString()}${it.kcal ? `｜${it.kcal}kcal / ${it.protein || 0}g蛋白` : ''}${it.invoiceNo ? `｜${it.invoiceNo}` : ''}
-            </div>
+            <div class="font-bold text-zinc-900 truncate">[${it.category || '飲食'}] ${it.item}</div>
+            <div class="text-[10px] text-zinc-500 font-mono-num">${it.kcal || 0} kcal ｜ 蛋白質 ${it.protein || 0}g</div>
           </div>
-          <button type="button" data-del-exp="${it.id}" class="del-exp-btn text-zinc-400 hover:text-[#EB0A1E] px-1.5">✕</button>
+          <button type="button" data-del-diet="${it.id}" class="del-diet-btn text-zinc-400 hover:text-[#EB0A1E] px-1.5">✕</button>
         </div>`).join('');
     }
 
-    function parseTaiwanInvoiceQr(qrText) {
-      // Standard Taiwan e-invoice left QR: 10-char InvNo + 7-char ROC YYYMMDD + 4-char Rand + 8-char Hex Sales + 8-char Hex Total
-      const s = String(qrText || '').trim();
-      if (s.length < 37 || !/^[A-Z]{2}\d{8}/.test(s)) return null;
-      const invNo = s.slice(0, 10);
-      const rocY = Number(s.slice(10, 13)) + 1911;
-      const mm = s.slice(13, 15);
-      const dd = s.slice(15, 17);
-      const totalAmt = parseInt(s.slice(29, 37), 16) || 0;
-      const dateStr = `${rocY}-${mm}-${dd}`;
-      return { invNo, dateStr, totalAmt };
-    }
-
-    document.getElementById('expenseCatPills').addEventListener('click', (e) => {
-      const b = e.target.closest('.ecat-btn'); if (!b) return;
-      activeExpCat = b.dataset.ecat; renderDietExpenses(state.selectedDate);
+    document.getElementById('mealTagPills').addEventListener('click', (e) => {
+      const b = e.target.closest('.mtag-btn'); if (!b) return;
+      activeMealTag = b.dataset.mtag; renderDietExpenses(state.selectedDate);
     });
-    document.querySelectorAll('.q-amt-btn').forEach(b => b.addEventListener('click', () => {
-      document.getElementById('expAmountInput').value = b.dataset.qAmt;
-    }));
-    document.getElementById('expKcalSlider').addEventListener('input', (e) => { document.getElementById('valExpKcal').textContent = `${e.target.value} kcal`; });
-    document.getElementById('expProtSlider').addEventListener('input', (e) => { document.getElementById('valExpProt').textContent = `${e.target.value} g`; });
-    document.getElementById('carrierBarcodeInput').addEventListener('change', (e) => {
-      state.carrierBarcode = e.target.value.trim().toUpperCase(); saveState(); showToast('已儲存手機條碼載具');
+    document.getElementById('dietKcalSlider').addEventListener('input', (e) => { document.getElementById('valDietKcal').textContent = `${e.target.value} kcal`; });
+    document.getElementById('dietProtSlider').addEventListener('input', (e) => { document.getElementById('valDietProt').textContent = `${e.target.value} g`; });
+
+    document.getElementById('saveDietBtn').addEventListener('click', () => {
+      const item = document.getElementById('dietItemInput').value.trim() || activeMealTag;
+      const kcal = Number(document.getElementById('dietKcalSlider').value) || 0;
+      const protein = Number(document.getElementById('dietProtSlider').value) || 0;
+      state.financeLogs.push({ id: 'diet_' + Date.now(), date: state.selectedDate, category: activeMealTag, item, kcal, protein });
+      document.getElementById('dietItemInput').value = '';
+      saveState(); renderDietExpenses(state.selectedDate); showToast('已寫入飲食紀錄');
     });
 
-    document.getElementById('saveExpenseBtn').addEventListener('click', () => {
-      const item = document.getElementById('expItemInput').value.trim() || activeExpCat;
-      const amount = Number(document.getElementById('expAmountInput').value) || 0;
-      const kcal = activeExpCat === '餐飲飲食' || activeExpCat === '超商咖啡' ? Number(document.getElementById('expKcalSlider').value) : 0;
-      const protein = activeExpCat === '餐飲飲食' || activeExpCat === '超商咖啡' ? Number(document.getElementById('expProtSlider').value) : 0;
-      const invoiceNo = document.getElementById('expInvoiceNo').value.trim();
-      state.financeLogs.push({ id: 'exp_' + Date.now(), date: state.selectedDate, category: activeExpCat, item, amount, kcal, protein, invoiceNo });
-      document.getElementById('expItemInput').value = '';
-      document.getElementById('expAmountInput').value = '';
-      document.getElementById('expInvoiceNo').value = '';
-      saveState(); renderDietExpenses(state.selectedDate); showToast('已寫入飲食與消費帳本');
-    });
-
-    document.getElementById('expenseList').addEventListener('click', (e) => {
-      const b = e.target.closest('.del-exp-btn'); if (!b) return;
-      state.financeLogs = state.financeLogs.filter(x => x.id !== b.dataset.delExp);
-      saveState(); renderDietExpenses(state.selectedDate); showToast('已刪除該筆紀錄');
-    });
-
-    // Dual-Engine Paper Invoice Scanner: (1) QR BarcodeDetector -> (2) Traditional Receipt OCR Fallback
-    document.getElementById('receiptPhotoInput').addEventListener('change', async (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      // Engine 1: Try QR Code first (Electronic Invoice)
-      if ('BarcodeDetector' in window) {
-        try {
-          const detector = new BarcodeDetector({ formats: ['qr_code'] });
-          const bmp = await createImageBitmap(file);
-          const codes = await detector.detect(bmp);
-          for (const c of codes) {
-            const parsed = parseTaiwanInvoiceQr(c.rawValue);
-            if (parsed) {
-              document.getElementById('expInvoiceNo').value = parsed.invNo;
-              document.getElementById('expAmountInput').value = parsed.totalAmt;
-              document.getElementById('expItemInput').value = `電子發票消費 (${parsed.invNo})`;
-              showToast(`QR 辨識成功！發票 ${parsed.invNo}・$${parsed.totalAmt}`);
-              return;
-            }
-          }
-        } catch (err) {}
-      }
-      // Engine 2: Traditional Long Paper Receipt OCR via Tesseract.js
-      if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
-        showToast('未偵測到 QR，自動切換傳統發票 OCR 辨識中（約 5 秒）...');
-        try {
-          const { data: { text } } = await window.Tesseract.recognize(file, 'eng+chi_tra');
-          const clean = String(text || '').replace(/\s+/g, ' ');
-          const invMatch = clean.match(/([A-Z]{2})[\s-]?(\d{8})/);
-          const amtMatch = clean.match(/(?:金額|實收|發票金額|合計|總計|TX)[^\d]{0,8}(\d{1,6})(?:\.0)?/i) || clean.match(/(\d{2,5})\.0/);
-          const invNo = invMatch ? (invMatch[1] + invMatch[2]) : '';
-          const amt = amtMatch ? Number(amtMatch[1]) : 0;
-          if (invNo) document.getElementById('expInvoiceNo').value = invNo;
-          if (amt > 0) document.getElementById('expAmountInput').value = amt;
-          document.getElementById('expItemInput').value = invNo ? `傳統發票消費 (${invNo})` : '傳統紙本發票消費';
-          showToast(invNo || amt ? `傳統發票 OCR 完成！${invNo || '號碼請微調'}・$${amt || '金額請確認'}` : 'OCR 完成但字跡偏淡，請手動微調金額');
-        } catch (err) {
-          showToast('OCR 辨識失敗，請確認網路連線或手動填入');
-        }
-      } else {
-        showToast('未偵測到 QR Code，請手動填入傳統發票金額');
-      }
-    });
-
-    document.getElementById('simReceiptQrBtn').addEventListener('click', () => {
-      const demoQr = 'AB123456781151207999900000087000000870000000012345678';
-      const parsed = parseTaiwanInvoiceQr(demoQr);
-      if (parsed) {
-        document.getElementById('expInvoiceNo').value = parsed.invNo;
-        document.getElementById('expAmountInput').value = parsed.totalAmt;
-        document.getElementById('expItemInput').value = '7-ELEVEN 雞胸肉＋無糖美式';
-        showToast(`模擬辨識成功！${parsed.invNo}｜$${parsed.totalAmt} 已自動填入`);
-      }
-    });
-
-    // MOF E-Invoice Carrier CSV Importer
-    document.getElementById('carrierCsvInput').addEventListener('change', (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      const r = new FileReader();
-      r.onload = (ev) => {
-        const lines = String(ev.target.result || '').trim().split(/\r?\n/);
-        let cnt = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
-          if (cols.length < 3) continue;
-          const dateMatch = lines[i].match(/(\d{4})[\/-](\d{2})[\/-](\d{2})/);
-          const invMatch = lines[i].match(/[A-Z]{2}[-]?\d{8}/);
-          const amtCol = cols.find(c => /^\d+(\.\d+)?$/.test(c) && Number(c) > 0 && Number(c) < 100000);
-          if (amtCol) {
-            const ds = dateMatch ? `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}` : state.selectedDate;
-            state.financeLogs.push({
-              id: `car_${Date.now()}_${cnt}`,
-              date: ds,
-              category: '餐飲飲食',
-              item: cols[1] || '載具雲端發票',
-              amount: Number(amtCol),
-              kcal: 0, protein: 0,
-              invoiceNo: invMatch ? invMatch[0] : ''
-            });
-            cnt++;
-          }
-        }
-        saveState(); renderDietExpenses(state.selectedDate);
-        showToast(cnt ? `成功匯入 ${cnt} 筆財政部載具發票！` : '未偵測到發票金額欄位');
-      };
-      r.readAsText(file);
+    document.getElementById('dietList').addEventListener('click', (e) => {
+      const b = e.target.closest('.del-diet-btn'); if (!b) return;
+      state.financeLogs = state.financeLogs.filter(x => x.id !== b.dataset.delDiet);
+      saveState(); renderDietExpenses(state.selectedDate); showToast('已刪除該筆飲食紀錄');
     });
 
     setInterval(tickRunningTimersDisplay, 1000);
