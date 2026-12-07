@@ -1,0 +1,8 @@
+{
+  "appId": "com.shawnhu.tps2027",
+  "appName": "TPS 2027",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

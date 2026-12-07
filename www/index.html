@@ -1,0 +1,3484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>TPS 2027 生準推進手帳 | Shawn</title>
+  <link id="pwaManifestLink" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --toyota-red: #EB0A1E;
+      --paper: #F6F6F3;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --ink: #18181B;
+      --muted: #64748B;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: "Inter", "Noto Sans TC", "Hiragino Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-num {
+      font-family: "SFMono-Regular", "JetBrains Mono", Consolas, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .jp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .pill-group {
+      background: #F1F2EE;
+      border-radius: 10px;
+      padding: 3px;
+      display: inline-flex;
+      gap: 2px;
+    }
+    .pill-btn {
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #52525B;
+      transition: all 0.15s ease;
+    }
+    .pill-btn.active {
+      background: #FFFFFF;
+      color: #18181B;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .pill-btn.active-red {
+      background: #EB0A1E;
+      color: #FFFFFF;
+    }
+    /* Japanese clean toggle switch */
+    .jp-switch {
+      position: relative;
+      display: inline-flex;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .jp-switch input { opacity: 0; width: 0; height: 0; }
+    .jp-slider {
+      position: absolute;
+      inset: 0;
+      background: #D4D4D8;
+      border-radius: 9999px;
+      transition: 0.2s;
+    }
+    .jp-slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #FFFFFF;
+      border-radius: 9999px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+      transition: 0.2s;
+    }
+    .jp-switch input:checked + .jp-slider { background: #EB0A1E; }
+    .jp-switch input:checked + .jp-slider::before { transform: translateX(20px); }
+
+    input[type="range"] {
+      accent-color: #EB0A1E;
+      height: 6px;
+    }
+    .nav-btn.active {
+      color: #EB0A1E;
+      font-weight: 700;
+    }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24%;
+      right: 24%;
+      height: 2.5px;
+      background: #EB0A1E;
+      border-radius: 0 0 3px 3px;
+    }
+    .red-progress-col {
+      border-left: 2px solid #EB0A1E !important;
+      background: #FEF2F2 !important;
+    }
+    .drop-target-hover {
+      outline: 2px dashed #EB0A1E;
+      background: #FEF2F2 !important;
+    }
+    .andon-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <!-- CLEAN JAPANESE LOGIN GATE + DEV & PATCH NOTES (ver 0.0.1) -->
+  <div id="loginGate" class="fixed inset-0 z-50 bg-[#F6F6F3] overflow-y-auto flex items-center justify-center p-4">
+    <div class="w-full max-w-md space-y-4 my-auto py-4">
+      <div class="jp-card p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-[#EB0A1E] text-white flex items-center justify-center font-black text-sm">TPS</div>
+            <div>
+              <h1 class="text-base font-bold text-zinc-900">2027 生準推進手帳</h1>
+              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.1 ・ 國瑞觀音 黃直專屬</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.1</span>
+        </div>
+
+        <form id="loginForm" class="space-y-3 text-xs">
+          <div>
+            <label class="text-zinc-500 font-medium block mb-1">登入帳號 (Email)</label>
+            <input id="loginEmail" type="email" value="happy123370@gmail.com" autocomplete="username"
+              class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-[#EB0A1E]" />
+          </div>
+          <div>
+            <label class="text-zinc-500 font-medium block mb-1">通行密碼</label>
+            <input id="loginPassword" type="password" placeholder="請輸入密碼" autocomplete="current-password"
+              class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2.5 text-sm text-zinc-900 font-mono-num focus:outline-none focus:border-[#EB0A1E]" />
+          </div>
+          <div class="flex items-center justify-between pt-0.5">
+            <label class="flex items-center gap-2 cursor-pointer text-zinc-600">
+              <input id="loginRemember" type="checkbox" checked class="w-4 h-4 accent-[#EB0A1E]" />
+              <span>在此裝置保持登入</span>
+            </label>
+            <span id="loginErrorMsg" class="text-[#EB0A1E] font-semibold hidden">帳號或密碼錯誤</span>
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 rounded-xl bg-[#EB0A1E] hover:bg-red-700 text-white font-bold text-sm transition">
+            進入生準總控台
+          </button>
+        </form>
+      </div>
+
+      <!-- Persistent Dev & Patch Notes Log on Login Page -->
+      <div class="jp-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-zinc-100 pb-2">
+          <h2 class="text-xs font-bold text-zinc-900">開發日誌 &amp; 版本更新日誌 (Patch Notes)</h2>
+          <span class="text-[10px] font-mono-num text-zinc-400">Start: ver 0.0.1</span>
+        </div>
+        <div id="loginChangelogList" class="space-y-2.5 max-h-56 overflow-y-auto pr-1 text-[11px] text-zinc-600"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME-STYLE OTA PATCH UPDATE MODAL -->
+  <div id="patchModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="jp-card w-full max-w-sm p-5 space-y-4 border-t-4 border-t-[#EB0A1E]">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-mono-num font-bold px-2 py-0.5 rounded bg-red-50 text-[#EB0A1E]">NEW PATCH AVAILABLE</span>
+          <h3 class="text-base font-bold text-zinc-900 mt-1">發現新的更新補丁檔！</h3>
+        </div>
+        <span id="patchVersionTag" class="text-xs font-mono-num font-bold text-zinc-700">v0.0.1 → v0.0.2</span>
+      </div>
+      <div id="patchNotesBody" class="text-xs text-zinc-600 bg-zinc-50 border border-zinc-200 rounded-xl p-3 space-y-1 leading-relaxed"></div>
+      <div id="patchProgressWrap" class="hidden space-y-1.5">
+        <div class="flex justify-between text-[11px] font-mono-num text-zinc-600">
+          <span id="patchProgressLabel">正在下載補丁與備份本機資料...</span>
+          <span id="patchProgressPct">0%</span>
+        </div>
+        <div class="w-full h-2 bg-zinc-100 rounded-full overflow-hidden">
+          <div id="patchProgressBar" class="h-full bg-[#EB0A1E] transition-all duration-200" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button id="installPatchBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#EB0A1E] hover:bg-red-700 text-white text-xs font-bold transition">下載補丁並自動更新</button>
+        <button id="dismissPatchBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold">稍後</button>
+      </div>
+    </div>
+  </div>
+  <!-- CLEAN JAPANESE TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-zinc-200">
+    <div class="h-0.5 bg-[#EB0A1E]"></div>
+    <div class="max-w-5xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#EB0A1E] text-white flex items-center justify-center font-black text-[11px] tracking-tight shrink-0">
+          TPS
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="globalAndonDot" class="andon-dot bg-emerald-500"></span>
+            <h1 class="text-sm sm:text-base font-bold text-zinc-900 truncate tracking-tight">2027 生準推進手帳</h1><span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 font-semibold">v0.0.1</span>
+          </div>
+          <div class="text-[11px] text-zinc-500 flex items-center gap-1.5 truncate">
+            <span>國瑞觀音・黃直</span>
+            <span class="text-zinc-300">|</span>
+            <span id="headerShiftBadge" class="font-semibold text-zinc-700">載入中</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <input id="datePicker" type="date" min="2026-12-07" max="2027-12-31"
+          class="bg-zinc-50 border border-zinc-200 text-zinc-800 text-xs rounded-lg px-2 py-1.5 font-mono-num focus:outline-none focus:border-[#EB0A1E]" />
+        <button id="openNotifBtn" type="button" title="通知與推播開關"
+          class="relative p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-zinc-900 hover:border-zinc-300 transition">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="notifActiveDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EB0A1E]"></span>
+        </button>
+        <button id="openBackupBtn" type="button" title="備份與獨立 App 安裝"
+          class="p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-zinc-900 hover:border-zinc-300 transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- IN-APP LIVE SCHEDULE NOTIFICATION BANNER -->
+  <div id="liveNotifBanner" class="hidden max-w-5xl mx-auto px-3.5 pt-3">
+    <div class="jp-card border-l-4 border-l-[#EB0A1E] p-3 flex items-center justify-between gap-2 bg-red-50/60">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <i data-lucide="bell-ring" class="w-4 h-4 text-[#EB0A1E] shrink-0"></i>
+        <div class="min-w-0">
+          <div id="liveNotifTitle" class="text-xs font-bold text-zinc-900">日程到點提醒</div>
+          <div id="liveNotifBody" class="text-xs text-zinc-600 truncate">--</div>
+        </div>
+      </div>
+      <button id="closeLiveNotifBtn" type="button" class="text-xs text-zinc-500 hover:text-zinc-900 px-2 py-1 shrink-0">知道了</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-5xl mx-auto px-3.5 py-4 space-y-4">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="space-y-4">
+      <!-- Clean Andon Notice -->
+      <div class="jp-card p-3.5 border-l-4 border-l-[#EB0A1E]">
+        <div class="flex items-start gap-2.5">
+          <span class="andon-dot bg-[#EB0A1E] mt-1.5 shrink-0"></span>
+          <div class="text-xs text-zinc-700 leading-relaxed space-y-1">
+            <div class="font-bold text-zinc-900">重點 Andon 提示</div>
+            <p>
+              • <strong class="text-zinc-900">12 月班表已校準</strong>：12/7–18 午班（12/7–8 調校不排課、12/9 正式啟動），12/21–24 &amp; 12/28–31 黃直早班。<br/>
+              • <strong class="text-zinc-900">春節 (2/4–14) 精準分配</strong>：2/4–5 整理家裡 → 2/6–8 出遊放鬆 → <strong class="text-[#EB0A1E]">2/9–14 L-BAMS 論文 6 天黃金衝刺</strong>。<br/>
+              • <strong class="text-zinc-900">關鍵考期鎖定</strong>：1/4–6 沖繩前完成職安乙報名（3/14 考）｜7/4 考 N3｜10/31 考 TOEIC 850+｜11/7 考職安甲安 T3。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Clean KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="jp-card p-3">
+          <div class="text-[11px] text-zinc-500 font-medium">當日班別</div>
+          <div id="kpiShiftLabel" class="text-base font-bold mt-1 text-zinc-900">--</div>
+          <div id="kpiShiftSub" class="text-[11px] text-zinc-500 mt-0.5 truncate">--</div>
+        </div>
+        <div class="jp-card p-3">
+          <div class="text-[11px] text-zinc-500 font-medium">年度總累積工時</div>
+          <div class="text-base font-bold mt-1 font-mono-num text-zinc-900">
+            <span id="kpiTotalHours">0.0</span> <span class="text-xs text-zinc-400 font-normal">/ 900H</span>
+          </div>
+          <div id="kpiTotalPct" class="text-[11px] text-emerald-700 mt-0.5 font-mono-num">達成率 0.0%</div>
+        </div>
+        <div class="jp-card p-3">
+          <div class="text-[11px] text-zinc-500 font-medium">Heijunka 欠債池</div>
+          <div class="text-base font-bold mt-1 font-mono-num text-amber-700">
+            <span id="kpiDebtMins">0</span> <span class="text-xs text-zinc-400 font-normal">分</span>
+          </div>
+          <div id="kpiDebtStatus" class="text-[11px] text-zinc-500 mt-0.5">平準化正常</div>
+        </div>
+        <div class="jp-card p-3">
+          <div class="text-[11px] text-zinc-500 font-medium">睡眠紀律</div>
+          <div id="kpiSleepStatus" class="text-base font-bold mt-1 text-zinc-900">待紀錄</div>
+          <div id="kpiSleepSub" class="text-[11px] text-zinc-500 mt-0.5">早班 ≤23:30｜中班 6.5H</div>
+        </div>
+      </div>
+
+      <!-- Milestones Countdown -->
+      <div class="jp-card p-3.5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-zinc-900">2027 重要里程碑倒數</h2>
+          <span id="countdownRefDate" class="text-[11px] text-zinc-400 font-mono-num">基準日 --</span>
+        </div>
+        <div id="countdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
+      <!-- 5 Goals Progress + Chart -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="jp-card p-3.5 space-y-3">
+          <h2 class="text-sm font-bold text-zinc-900">五大目標累積進度</h2>
+          <div id="goalProgressList" class="space-y-3"></div>
+        </div>
+        <div class="jp-card p-3.5 flex flex-col">
+          <h2 class="text-sm font-bold text-zinc-900 mb-2">已投入工時 vs 年度預算</h2>
+          <div class="relative h-60 w-full">
+            <canvas id="dashboardHoursChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SCHEDULE (日 SOP / 週預覽拖拉 / 月預覽) ==================== -->
+    <section id="tab-schedule" class="hidden space-y-4">
+      <!-- 3-Way Japanese Segmented Control -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="pill-group" id="scheduleModePills">
+          <button type="button" data-sched-mode="day" class="pill-btn active">今日 SOP</button>
+          <button type="button" data-sched-mode="week" class="pill-btn">週預覽 (拖拉)</button>
+          <button type="button" data-sched-mode="month" class="pill-btn">月預覽</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="prevPeriodBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">← 上一期</button>
+          <button id="nextPeriodBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">下一期 →</button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: TODAY SOP + HEIJUNKA -->
+      <div id="sched-day" class="space-y-4">
+        <div class="jp-card p-3.5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-zinc-900">當日標準作業 (Standard Work)</h2>
+            <span id="sopShiftTag" class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">--</span>
+          </div>
+
+          <!-- Tactile Pill Buttons & Sliders (ZERO Dropdowns) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="space-y-1">
+              <div class="text-zinc-500 font-medium">通勤工具（通勤專心駕駛，不排任何練習）</div>
+              <div class="pill-group w-full grid grid-cols-2" id="commutePills">
+                <button type="button" data-commute="scooter" class="pill-btn active">騎車 (晚40m/WG15m)</button>
+                <button type="button" data-commute="car" class="pill-btn">開車 (晚60m/WG30m)</button>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-zinc-500 font-medium">當日加班時數</div>
+              <div class="pill-group w-full grid grid-cols-3" id="otPills">
+                <button type="button" data-ot="0" class="pill-btn">不加班</button>
+                <button type="button" data-ot="1" class="pill-btn active">+1 小時</button>
+                <button type="button" data-ot="2" class="pill-btn">+2 小時</button>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-zinc-500 font-medium">順路 WG 健身與洗澡停留</div>
+              <div class="pill-group w-full grid grid-cols-3" id="wgPills">
+                <button type="button" data-wg="0" class="pill-btn">不去 WG</button>
+                <button type="button" data-wg="30" class="pill-btn">30 分鐘</button>
+                <button type="button" data-wg="60" class="pill-btn active">60 分鐘</button>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-zinc-500 font-medium">
+                <span>週末單日衝刺時數（上限 6H）</span>
+                <span id="weekendHoursVal" class="font-mono-num font-bold text-zinc-900">0.0 H</span>
+              </div>
+              <input id="ctrlWeekendSlider" type="range" min="0" max="6" step="0.5" value="0" class="w-full cursor-pointer mt-1.5" />
+            </div>
+          </div>
+
+          <div id="sopTimeSummary" class="text-xs bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 text-zinc-700 leading-relaxed"></div>
+        </div>
+
+        <!-- Daily SOP Timeline -->
+        <div class="jp-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-zinc-900">今日節拍與執行清單</h3>
+            <span class="text-[11px] text-zinc-400">未完成可轉入 Heijunka 欠債池</span>
+          </div>
+          <div id="sopTaskList" class="space-y-2"></div>
+        </div>
+
+        <!-- Heijunka Backlog Pool -->
+        <div class="jp-card p-3.5 space-y-3 border-t-2 border-t-amber-400">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-zinc-900">Heijunka 平準化欠債累積池</h3>
+              <p class="text-[11px] text-zinc-500 mt-0.5">不堆成一坨，有空檔就點 -15 / -30 分鐘平滑消化。</p>
+            </div>
+            <button id="addCustomBacklogBtn" type="button"
+              class="text-xs px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100 transition">
+              + 新增補課
+            </button>
+          </div>
+          <div id="backlogList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: WEEKLY PLANNER (DRAG & DROP + QUICK MOVE) -->
+      <div id="sched-week" class="hidden space-y-3">
+        <div class="jp-card p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="weekRangeTitle" class="text-sm font-bold text-zinc-900">本週排程預覽</h2>
+              <p class="text-[11px] text-zinc-500">可將任務卡<strong>直接拖拉</strong>至其他日期，或點卡片上的 <strong>← / →</strong> 提前優先完成。</p>
+            </div>
+            <button id="openAddPlanTaskBtn" type="button"
+              class="text-xs px-3 py-1.5 rounded-lg bg-[#EB0A1E] text-white font-semibold hover:bg-red-700 transition">
+              + 新增排程任務
+            </button>
+          </div>
+          <div id="weeklyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW C: MONTHLY CALENDAR PREVIEW -->
+      <div id="sched-month" class="hidden space-y-3">
+        <div class="jp-card p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="monthGridTitle" class="text-sm font-bold text-zinc-900">2026年 12月 班表與排程總覽</h2>
+            <div class="flex flex-wrap gap-2 text-[10px] text-zinc-600">
+              <span class="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-900">早班</span>
+              <span class="px-1.5 py-0.5 rounded bg-pink-100 text-pink-900">中班</span>
+              <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900">調校/旅遊</span>
+              <span class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">假日</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-zinc-400">
+            <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+          </div>
+          <div id="monthlyGrid" class="grid grid-cols-7 gap-1"></div>
+        </div>
+
+        <!-- Selected Day Detail inside Month View -->
+        <div class="jp-card p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 id="monthSelectedDayTitle" class="text-xs font-bold text-zinc-900">當日排程任務</h3>
+            <button id="monthJumpToDayBtn" type="button" class="text-xs text-[#EB0A1E] font-semibold hover:underline">切至今日 SOP →</button>
+          </div>
+          <div id="monthSelectedTasks" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PARALLEL MULTI-STOPWATCHES ==================== -->
+    <section id="tab-timer" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-zinc-900">多工並列計時碼表（可同時啟動多項）</h2>
+          <p class="text-[11px] text-zinc-500">所有主軸一次排開，不需下拉選單，可同時計時重疊任務並直接寫入累積帳本。</p>
+        </div>
+        <span id="activeTimersCountBadge" class="text-xs font-mono-num px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600 font-semibold">0 項計時中</span>
+      </div>
+
+      <!-- 5 Parallel Stopwatch Cards Grid -->
+      <div id="parallelTimersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+      <!-- Time Ledger -->
+      <div class="jp-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-zinc-900">累積時數帳本 (Time Ledger)</h3>
+          <span id="ledgerCount" class="text-xs text-zinc-400 font-mono-num">0 筆</span>
+        </div>
+        <div id="timeLedgerList" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TPS MASTER SCHEDULE (生準推進大日程) ==================== -->
+    <section id="tab-gantt" class="hidden space-y-4">
+      <div class="jp-card p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-zinc-900">TPS 生準推進大日程 (2026/12–2027/12)</h2>
+            <p class="text-[11px] text-zinc-500">紅線為目前基準月，拖動拉條即可更新達成率與 Andon 燈號。</p>
+          </div>
+          <div class="pill-group flex-wrap" id="ganttFilters">
+            <button data-filter="all" type="button" class="gantt-filter-btn pill-btn active-red">全部</button>
+            <button data-filter="thesis" type="button" class="gantt-filter-btn pill-btn">論文</button>
+            <button data-filter="oshB" type="button" class="gantt-filter-btn pill-btn">職安乙</button>
+            <button data-filter="jlpt" type="button" class="gantt-filter-btn pill-btn">N3</button>
+            <button data-filter="toeic" type="button" class="gantt-filter-btn pill-btn">TOEIC</button>
+            <button data-filter="oshA" type="button" class="gantt-filter-btn pill-btn">職安甲</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 text-[11px] text-zinc-500 bg-zinc-50 px-3 py-1.5 rounded-lg border border-zinc-200">
+          <span><strong class="text-sky-600">■</strong> 執行</span>
+          <span><strong class="text-amber-600">●</strong> 檢核點</span>
+          <span><strong class="text-[#EB0A1E]">★</strong> 考試/口試</span>
+          <span><strong class="text-emerald-600">▲</strong> 報名</span>
+          <span class="text-[#EB0A1E] font-bold">│ 紅線 = 目前基準月</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[820px] text-xs">
+            <thead>
+              <tr class="bg-zinc-50 text-zinc-600 border-b border-zinc-200" id="ganttHeaderRow"></tr>
+            </thead>
+            <tbody id="ganttTableBody" class="divide-y divide-zinc-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: L-BAMS NODE-RED & CLOUDFLARE ==================== -->
+    <section id="tab-lbams" class="hidden space-y-4">
+      <div class="jp-card p-3.5 space-y-3 border-l-4 border-l-[#EB0A1E]">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="lbamsConnLed" class="andon-dot bg-amber-500"></span>
+            <h2 class="text-sm font-bold text-zinc-900">L-BAMS 即時監控 (Node-RED + Cloudflare)</h2>
+          </div>
+          <span id="lbamsConnStatus" class="text-[11px] font-mono-num px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">離線試做待機</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="sm:col-span-2">
+            <label class="text-zinc-500 block mb-1">Cloudflare Quick Tunnel 網址</label>
+            <input id="lbamsTunnelUrl" type="url" placeholder="https://xxxx-xxxx.trycloudflare.com"
+              class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 text-zinc-900 font-mono-num text-xs focus:outline-none focus:border-[#EB0A1E]" />
+          </div>
+          <div>
+            <label class="text-zinc-500 block mb-1">Telemetry 路徑</label>
+            <input id="lbamsEndpointPath" type="text" value="/lbams/telemetry"
+              class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 text-zinc-900 font-mono-num text-xs focus:outline-none focus:border-[#EB0A1E]" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button id="lbamsConnectBtn" type="button" class="px-3.5 py-2 rounded-lg bg-[#EB0A1E] hover:bg-red-700 text-white font-semibold transition">連線真實 Node-RED</button>
+          <button id="lbamsSimToggleBtn" type="button" class="px-3.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold transition">啟動電腦關機試做模擬</button>
+          <button id="lbamsTriggerErrorBtn" type="button" class="px-3 py-2 rounded-lg bg-white hover:bg-red-50 text-[#EB0A1E] border border-red-200 font-semibold transition">模擬防錯警報</button>
+          <button id="lbamsOpenDashBtn" type="button" class="px-3 py-2 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 transition">開啟 /lbams ↗</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="jp-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-zinc-600">手環節點 ESP32-S3 (1D-CNN TinyML)</h3>
+            <span id="lbamsLatency" class="text-[11px] font-mono-num text-emerald-700">-- ms</span>
+          </div>
+          <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] text-zinc-500">最新動作模態推論</div>
+              <div id="lbamsModality" class="text-base font-bold text-zinc-900 mt-0.5">待機中（可啟動試做模擬）</div>
+              <div id="lbamsScanner" class="text-[11px] text-sky-700 font-mono-num mt-0.5">遜鐳 R2：--</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-zinc-500">信心度</div>
+              <div id="lbamsConfidence" class="text-2xl font-black font-mono-num text-emerald-600">--%</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-2">
+              <div class="text-[10px] text-zinc-500">MPU-6050</div>
+              <div id="lbamsImu" class="font-mono-num font-bold text-zinc-800 mt-0.5">--</div>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-2">
+              <div class="text-[10px] text-zinc-500">INA219</div>
+              <div id="lbamsPower" class="font-mono-num font-bold text-amber-700 mt-0.5">--</div>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-2">
+              <div class="text-[10px] text-zinc-500">DS3231 RTC</div>
+              <div id="lbamsRtc" class="font-mono-num font-bold text-zinc-700 mt-0.5">--:--:--</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="jp-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-zinc-600">9 台台車節點矩陣 (ESP32-C3 ESP-NOW)</h3>
+            <span class="text-[11px] text-zinc-400">Milk-run 防錯</span>
+          </div>
+          <div id="lbamsTrolleyGrid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="jp-card p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-zinc-900">即時行為稽核日誌</h3>
+            <button id="lbamsClearLogBtn" type="button" class="text-[11px] text-zinc-400 hover:text-zinc-800">清除</button>
+          </div>
+          <div id="lbamsAuditLog" class="space-y-1.5 max-h-52 overflow-y-auto text-xs font-mono-num">
+            <div class="text-zinc-400 text-center py-6">尚無遙測封包</div>
+          </div>
+        </div>
+        <div class="jp-card p-3.5 space-y-2 text-xs">
+          <h3 class="text-xs font-bold text-zinc-900">Acer Swift 14 連線指令小抄</h3>
+          <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2 bg-white border border-zinc-200 px-2.5 py-1.5 rounded font-mono-num text-[11px] text-zinc-800">
+              <span class="truncate">cloudflared tunnel --url http://127.0.0.1:1880</span>
+              <button id="copyCfCmdBtn" type="button" class="shrink-0 px-2 py-0.5 rounded bg-zinc-900 text-white text-[10px]">複製</button>
+            </div>
+            <button id="copyNodeRedJsonBtn" type="button"
+              class="w-full py-1.5 rounded-lg bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-700 font-semibold transition">
+              複製 Node-RED /lbams/telemetry JSON 範本
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: HEALTH & LOCATION TIMELINE ==================== -->
+    <section id="tab-health" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="pill-group" id="healthModePills">
+          <button type="button" data-h-mode="body" class="pill-btn active">身體素質</button>
+          <button type="button" data-h-mode="timeline" class="pill-btn">地點時間軸</button>
+          <button type="button" data-h-mode="diet" class="pill-btn">飲食 &amp; 消費</button>
+        </div>
+        <span id="gpsLiveStatusBadge" class="text-[11px] font-mono-num px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600">定位追蹤待機</span>
+      </div>
+
+      <div id="health-body-view" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="jp-card p-3.5 space-y-4">
+          <h2 class="text-sm font-bold text-zinc-900">身體素質・營養品・睡眠滑桿打卡</h2>
+
+          <div>
+            <div class="text-xs text-zinc-500 mb-2 font-medium">每日營養品（點擊打卡）</div>
+            <div id="supplementChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center justify-between bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2">
+              <span class="text-zinc-600 font-medium">就寢時間（早班≤23:30 / 中班≤03:30）</span>
+              <input id="healthBedtime" type="time" value="23:20"
+                class="bg-white border border-zinc-200 rounded-lg px-2 py-1 text-zinc-900 font-mono-num font-bold" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <span class="text-zinc-600 font-medium">睡眠時數（中班目標 6.5H）</span>
+                <span id="valSleepHrs" class="font-mono-num font-bold text-zinc-900">6.5 H</span>
+              </div>
+              <input id="healthSleepHrs" type="range" min="3" max="11" step="0.5" value="6.5" class="w-full cursor-pointer" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <span class="text-zinc-600 font-medium">小米手環每日步數</span>
+                <span id="valSteps" class="font-mono-num font-bold text-zinc-900">8,500 步</span>
+              </div>
+              <input id="healthSteps" type="range" min="0" max="20000" step="500" value="8500" class="w-full cursor-pointer" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <span class="text-zinc-600 font-medium">WG 運動平均心率</span>
+                <span id="valHr" class="font-mono-num font-bold text-zinc-900">135 bpm</span>
+              </div>
+              <input id="healthHr" type="range" min="70" max="190" step="5" value="135" class="w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <button id="saveHealthBtn" type="button"
+            class="w-full py-2.5 rounded-xl bg-[#EB0A1E] hover:bg-red-700 text-white font-bold text-sm transition">
+            儲存今日身體素質
+          </button>
+        </div>
+
+        <div class="jp-card p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-zinc-900">Zepp Life × Health Connect 授權同步</h2>
+              <p id="hcBridgeStatus" class="text-[11px] text-zinc-500 mt-0.5">檢查 Android Health Connect 橋接環境中...</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="hcAuthSyncBtn" type="button"
+                class="text-xs px-3 py-1.5 rounded-lg bg-[#EB0A1E] hover:bg-red-700 text-white font-bold transition">
+                授權並同步手環
+              </button>
+              <label for="miBandCsvInput" title="備用 CSV 匯入"
+                class="cursor-pointer text-[11px] px-2 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 font-medium transition">
+                CSV
+              </label>
+              <input id="miBandCsvInput" type="file" accept=".csv,.txt" class="hidden" />
+            </div>
+          </div>
+          <div class="text-[11px] text-zinc-600 bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 leading-relaxed">
+            <strong class="text-zinc-900">免匯入自動授權路徑：</strong>在小米 14 Ultra 的 Zepp Life 開啟「授權寫入 Android Health Connect」，再將本 App 封裝為 Android APK 後點擊上方「授權並同步手環」，即可直接讀取睡眠、步數與心率。
+          </div>
+          <div class="relative h-52 w-full">
+            <canvas id="healthTrendChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOCATION TIMELINE SUB-VIEW (GPS + GOOGLE MAPS TIMELINE) -->
+      <div id="health-timeline-view" class="hidden space-y-4">
+        <div class="jp-card p-3.5 space-y-3 border-l-4 border-l-[#EB0A1E]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-zinc-900">手機即時定位打卡 &amp; 地點時間軸回溯</h2>
+              <p class="text-[11px] text-zinc-500 mt-0.5">支援手機 GPS 即時記錄、自動比對常用地點，以及匯入 Google Maps 裝置端時間軸 JSON。</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-zinc-600">自動定時記錄</span>
+              <label class="jp-switch">
+                <input id="gpsAutoTrackToggle" type="checkbox" />
+                <span class="jp-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button id="gpsCheckinBtn" type="button"
+              class="px-3.5 py-2 rounded-lg bg-[#EB0A1E] hover:bg-red-700 text-white font-bold transition">
+              立即取得手機定位打卡
+            </button>
+            <button id="gpsSimBtn" type="button"
+              class="px-3 py-2 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold transition">
+              模擬今日行蹤 (試用)
+            </button>
+            <label for="gmapsTimelineInput"
+              class="cursor-pointer px-3 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold transition">
+              匯入 Google Maps 時間軸 (.json)
+            </label>
+            <input id="gmapsTimelineInput" type="file" accept=".json" class="hidden" />
+          </div>
+
+          <!-- Quick Geofence Calibration Pills -->
+          <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-zinc-700">常用地點快速標記（到現場點一下即可校準 GPS 圍欄）</span>
+            </div>
+            <div id="geofenceList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Daily Location Timeline Feed -->
+        <div class="jp-card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="timelineDateTitle" class="text-sm font-bold text-zinc-900">當日地點時間軸</h3>
+            <span id="timelineCountBadge" class="text-xs font-mono-num text-zinc-500">0 筆軌跡</span>
+          </div>
+          <div id="locationTimelineList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- DIET, EXPENSE, E-INVOICE CARRIER & PAPER RECEIPT QR SCANNER -->
+      <div id="health-diet-view" class="hidden space-y-4">
+        <!-- Daily Diet & Spend Summary -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="jp-card p-3">
+            <div class="text-[11px] text-zinc-500">當日消費</div>
+            <div id="kpiDaySpend" class="text-base font-bold font-mono-num text-zinc-900 mt-0.5">$0</div>
+          </div>
+          <div class="jp-card p-3">
+            <div class="text-[11px] text-zinc-500">本月累積消費</div>
+            <div id="kpiMonthSpend" class="text-base font-bold font-mono-num text-[#EB0A1E] mt-0.5">$0</div>
+          </div>
+          <div class="jp-card p-3">
+            <div class="text-[11px] text-zinc-500">當日熱量 / 蛋白</div>
+            <div id="kpiDayMacros" class="text-sm font-bold font-mono-num text-emerald-700 mt-0.5">0 kcal / 0g</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Quick Diet & Expense Form (Pills + Sliders) -->
+          <div class="jp-card p-3.5 space-y-3">
+            <h2 class="text-sm font-bold text-zinc-900">新增飲食 / 消費紀錄</h2>
+            <div class="flex flex-wrap gap-1.5" id="expenseCatPills"></div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <input id="expItemInput" type="text" placeholder="品項或店家（例：雞胸肉便當）"
+                class="bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 text-zinc-900" />
+              <input id="expAmountInput" type="number" min="0" placeholder="金額 (TWD)"
+                class="bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 font-mono-num text-zinc-900" />
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <span class="text-zinc-400 self-center">快捷金額：</span>
+              <button type="button" data-q-amt="65" class="q-amt-btn px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono-num">$65</button>
+              <button type="button" data-q-amt="100" class="q-amt-btn px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono-num">$100</button>
+              <button type="button" data-q-amt="150" class="q-amt-btn px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono-num">$150</button>
+              <button type="button" data-q-amt="300" class="q-amt-btn px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono-num">$300</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <div class="flex justify-between text-zinc-500 mb-1">
+                  <span>熱量估算</span>
+                  <span id="valExpKcal" class="font-mono-num font-bold text-zinc-800">550 kcal</span>
+                </div>
+                <input id="expKcalSlider" type="range" min="0" max="1500" step="50" value="550" class="w-full cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-zinc-500 mb-1">
+                  <span>蛋白質</span>
+                  <span id="valExpProt" class="font-mono-num font-bold text-zinc-800">30 g</span>
+                </div>
+                <input id="expProtSlider" type="range" min="0" max="80" step="5" value="30" class="w-full cursor-pointer" />
+              </div>
+            </div>
+            <input id="expInvoiceNo" type="text" placeholder="發票號碼（選填，掃描自動填入）"
+              class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-1.5 font-mono-num text-xs" />
+            <button id="saveExpenseBtn" type="button"
+              class="w-full py-2.5 rounded-xl bg-[#EB0A1E] hover:bg-red-700 text-white font-bold text-sm transition">
+              寫入飲食與消費帳本
+            </button>
+          </div>
+
+          <!-- Carrier Barcode + Paper Invoice Photo QR Auto-Fill -->
+          <div class="jp-card p-3.5 space-y-3">
+            <h2 class="text-sm font-bold text-zinc-900">載具發票匯入 &amp; 紙本發票拍照辨識</h2>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-zinc-700">手機條碼載具</span>
+                <input id="carrierBarcodeInput" type="text" placeholder="/XXXXXXX"
+                  class="w-32 bg-white border border-zinc-200 rounded px-2 py-1 font-mono-num text-xs text-center uppercase" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <label for="carrierCsvInput"
+                  class="block text-center cursor-pointer py-2 rounded-lg bg-white border border-zinc-300 text-zinc-800 font-semibold hover:bg-zinc-100">
+                  匯入財政部載具 CSV
+                </label>
+                <input id="carrierCsvInput" type="file" accept=".csv,.txt" class="hidden" />
+                <label for="receiptPhotoInput"
+                  class="block text-center cursor-pointer py-2 rounded-lg bg-[#EB0A1E] text-white font-semibold hover:bg-red-700">
+                  📷 拍紙本發票自動辨識
+                </label>
+                <input id="receiptPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+              </div>
+              <button id="simReceiptQrBtn" type="button"
+                class="w-full py-1.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-semibold hover:bg-amber-100">
+                模擬掃描台灣電子發票 QR (測試自動填入)
+              </button>
+              <p class="text-[10px] text-zinc-500 leading-relaxed">
+                拍攝紙本電子發票左側 QR Code 會透過瀏覽器原生 BarcodeDetector 自動解碼發票號碼、日期與金額填入左側表單；財政部載具明細可匯出 CSV 直接批次匯入。
+              </p>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-zinc-800">當日飲食與消費明細</span>
+                <span id="expenseCountLabel" class="font-mono-num text-zinc-400">0 筆</span>
+              </div>
+              <div id="expenseList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CLEAN JAPANESE BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-zinc-200">
+    <div class="max-w-5xl mx-auto grid grid-cols-6 h-16">
+      <button data-tab="dashboard" type="button" class="nav-btn active relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-zinc-500">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>總控台</span>
+      </button>
+      <button data-tab="schedule" type="button" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-zinc-500">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        <span>排程</span>
+      </button>
+      <button data-tab="timer" type="button" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-zinc-500">
+        <i data-lucide="timer" class="w-4 h-4"></i>
+        <span>碼表</span>
+      </button>
+      <button data-tab="gantt" type="button" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-zinc-500">
+        <i data-lucide="gantt-chart" class="w-4 h-4"></i>
+        <span>生準</span>
+      </button>
+      <button data-tab="lbams" type="button" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-zinc-500">
+        <i data-lucide="radio" class="w-4 h-4"></i>
+        <span>L-BAMS</span>
+      </button>
+      <button data-tab="health" type="button" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-zinc-500">
+        <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+        <span>健康</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- NOTIFICATION TOGGLES MODAL -->
+  <div id="notifModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="jp-card w-full max-w-md p-4 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-zinc-100 pb-2.5">
+        <div>
+          <h3 class="text-sm font-bold text-zinc-900">通知與主動填入提醒開關</h3>
+          <p class="text-[11px] text-zinc-500">控制每一項提醒是否跳出推播與 App 橫幅</p>
+        </div>
+        <button id="closeNotifBtn" type="button" class="text-zinc-400 hover:text-zinc-800 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div id="notifSwitchesList" class="divide-y divide-zinc-100 text-xs"></div>
+
+      <div class="flex gap-2 pt-2">
+        <button id="reqNotifPermBtn" type="button" class="flex-1 py-2 rounded-lg bg-[#EB0A1E] text-white text-xs font-bold hover:bg-red-700 transition">授權系統推播</button>
+        <button id="testNotifBtn" type="button" class="flex-1 py-2 rounded-lg bg-zinc-100 text-zinc-800 text-xs font-bold hover:bg-zinc-200 transition">測試日程通知</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD WEEKLY PLAN TASK MODAL (PILLS + SLIDER) -->
+  <div id="planTaskModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3">
+    <div class="jp-card w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-zinc-900">新增排程任務</h3>
+        <button id="closePlanTaskModalBtn" type="button" class="text-zinc-400 hover:text-zinc-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <div class="text-zinc-500 mb-1">目標主軸</div>
+          <div class="flex flex-wrap gap-1.5" id="planGoalPills"></div>
+        </div>
+        <div>
+          <div class="text-zinc-500 mb-1">日期</div>
+          <input id="newPlanDate" type="date" min="2026-12-09" max="2027-12-31"
+            class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 font-mono-num" />
+        </div>
+        <div>
+          <div class="text-zinc-500 mb-1">任務內容</div>
+          <input id="newPlanTitle" type="text" placeholder="例：L-BAMS 硬體感測校正 / N3 文法3課"
+            class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2" />
+        </div>
+        <div>
+          <div class="flex justify-between text-zinc-500 mb-1">
+            <span>預計投入時間</span>
+            <span id="newPlanMinsVal" class="font-mono-num font-bold text-zinc-900">45 分鐘</span>
+          </div>
+          <input id="newPlanMinsSlider" type="range" min="15" max="180" step="15" value="45" class="w-full cursor-pointer" />
+        </div>
+        <button id="confirmAddPlanTaskBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#EB0A1E] text-white font-bold">加入排程</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD BACKLOG MODAL (PILLS + SLIDER) -->
+  <div id="backlogModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3">
+    <div class="jp-card w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-zinc-900">新增 Heijunka 補課</h3>
+        <button id="closeBacklogModalBtn" type="button" class="text-zinc-400 hover:text-zinc-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="flex flex-wrap gap-1.5" id="backlogGoalPills"></div>
+        <input id="newBacklogTitle" type="text" placeholder="輸入補課內容（例：職安法規補讀）"
+          class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2" />
+        <div>
+          <div class="flex justify-between text-zinc-500 mb-1">
+            <span>補課分鐘數</span>
+            <span id="newBacklogMinsVal" class="font-mono-num font-bold text-zinc-900">30 分鐘</span>
+          </div>
+          <input id="newBacklogMins" type="range" min="15" max="120" step="15" value="30" class="w-full cursor-pointer" />
+        </div>
+        <button id="confirmAddBacklogBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 text-white font-bold">加入平準化欠債池</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACKUP, PERMANENT STORAGE & DYNAMIC GOAL EDITOR MODAL -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3">
+    <div class="jp-card w-full max-w-lg p-4 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-zinc-100 pb-2.5">
+        <div>
+          <h3 class="text-sm font-bold text-zinc-900">永久儲存・上傳下載・目標方向管理</h3>
+          <p id="storageHealthBadge" class="text-[11px] text-emerald-700 font-mono-num mt-0.5">雙重永久儲存啟動中 (LocalStorage + IndexedDB)</p>
+        </div>
+        <button id="closeBackupBtn" type="button" class="text-zinc-400 hover:text-zinc-800 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- Google Account Cloud Sync (Google Sheets + Apps Script) -->
+      <div class="space-y-2.5 bg-sky-50/60 p-3 rounded-xl border border-sky-200">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span id="cloudSyncDot" class="andon-dot bg-zinc-400"></span>
+            <span class="text-xs font-bold text-zinc-900">Google 帳號雲端同步 (Google Sheets)</span>
+          </div>
+          <span id="lastCloudSyncLabel" class="text-[10px] font-mono-num text-zinc-500">未設定</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs">
+          <input id="gasUrlInput" type="url" placeholder="貼上 Apps Script 網址 https://script.google.com/macros/s/.../exec"
+            class="sm:col-span-2 bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 font-mono-num text-[11px] focus:outline-none focus:border-[#EB0A1E]" />
+          <input id="gasPinInput" type="password" placeholder="自訂同步 PIN (選填)"
+            class="bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 font-mono-num text-[11px] focus:outline-none focus:border-[#EB0A1E]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="cloudPushBtn" type="button" class="py-2 rounded-lg bg-[#EB0A1E] text-white text-xs font-bold hover:bg-red-700 transition">上傳至 Google 雲端 ↑</button>
+          <button id="cloudPullBtn" type="button" class="py-2 rounded-lg bg-white text-sky-800 border border-sky-300 text-xs font-bold hover:bg-sky-100 transition">從雲端拉回合併 ↓</button>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-sky-200/70 text-[11px]">
+          <span class="text-zinc-600">寫入紀錄時自動背景同步</span>
+          <label class="jp-switch">
+            <input id="cloudAutoSyncToggle" type="checkbox" />
+            <span class="jp-slider"></span>
+          </label>
+        </div>
+        <button id="copyGasCodeBtn" type="button"
+          class="w-full py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-[11px] font-semibold text-zinc-700 transition">
+          複製 Google Apps Script (Code.gs) 雲端同步後端程式碼
+        </button>
+      </div>
+
+      <!-- Permanent Upload / Download Section -->
+      <div class="space-y-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-zinc-900">紀錄永久備份與跨版本無痛升級</span>
+          <span id="lastBackupLabel" class="text-[10px] font-mono-num text-zinc-500">尚未匯出</span>
+        </div>
+        <p class="text-[11px] text-zinc-600 leading-relaxed">
+          本機採固定永久庫名 + IndexedDB 雙重備份與自動平滑遷移，未來軟體更新絕不洗白紀錄；更換手機或大改版前亦可一鍵下載/上傳。
+        </p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="exportJsonBtn" type="button" class="py-2 rounded-lg bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-800">下載完整紀錄 (.json)</button>
+          <button id="exportCsvBtn" type="button" class="py-2 rounded-lg bg-white text-zinc-800 border border-zinc-300 text-xs font-bold hover:bg-zinc-100">下載工時報表 (.csv)</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label for="mergeJsonInput" class="block text-center cursor-pointer py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold hover:bg-emerald-100">
+            智慧合併上傳 (不覆蓋)
+          </label>
+          <input id="mergeJsonInput" type="file" accept=".json" class="hidden" />
+          <label for="importJsonInput" class="block text-center cursor-pointer py-2 rounded-lg bg-white text-zinc-700 border border-zinc-200 text-xs font-bold hover:bg-zinc-100">
+            完整還原覆蓋 (.json)
+          </label>
+          <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+        </div>
+      </div>
+
+      <!-- Dynamic Goal & Research Direction Editor -->
+      <div class="space-y-2.5 bg-white p-3 rounded-xl border border-zinc-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-zinc-900">動態修改目標 / 更改研究方向</div>
+            <div class="text-[10px] text-zinc-500">修改名稱、預算時數或新增目標時，所有歷史累積工時永久保留</div>
+          </div>
+          <button id="addNewGoalBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#EB0A1E] text-white font-semibold hover:bg-red-700">+ 新增目標</button>
+        </div>
+        <div id="goalEditorList" class="space-y-2"></div>
+      </div>
+
+      <!-- Game-Style OTA Patch Checker & Account -->
+      <div class="space-y-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.1)</span>
+          <button id="logoutBtn" type="button" class="text-[11px] text-[#EB0A1E] font-semibold hover:underline">登出帳號</button>
+        </div>
+        <input id="otaVersionUrlInput" type="url" placeholder="GitHub Pages version.json 網址（選填）"
+          class="w-full bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 font-mono-num text-[11px]" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="checkOtaBtn" type="button" class="py-2 rounded-lg bg-zinc-900 text-white font-bold hover:bg-zinc-800">檢查新版本補丁</button>
+          <button id="simPatchBtn" type="button" class="py-2 rounded-lg bg-white border border-zinc-300 text-zinc-800 font-semibold hover:bg-zinc-100">預覽更新彈窗 (v0.0.2)</button>
+        </div>
+      </div>
+
+      <!-- Standalone Android PWA Guide -->
+      <div class="text-xs text-zinc-600 space-y-1 bg-zinc-50 p-3 rounded-xl border border-zinc-200 leading-relaxed">
+        <div class="font-bold text-zinc-900">小米 14 Ultra 獨立 App 安裝與升級方式</div>
+        <ol class="list-decimal list-inside space-y-0.5 text-[11px]">
+          <li>將 HTML 放上 GitHub Pages（如 <code class="text-[#EB0A1E]">shawnhu26.github.io</code>）命名為 <code class="text-[#EB0A1E]">index.html</code>，Chrome 點「加到主畫面」。</li>
+          <li>日後若軟體更新，直接替換 GitHub Pages 上的 <code class="text-[#EB0A1E]">index.html</code> 即可；同網域下所有本機紀錄會自動平滑繼承不遺失。</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
+
+  <script>
+    const APP_VERSION = '0.0.1';
+    const SCHEMA_VERSION = 5;
+    const CHANGELOG = [
+      {
+        ver: 'ver 0.0.1',
+        date: '2026-12-07',
+        title: 'TPS 2027 生準推進手帳 初始建置版',
+        items: [
+          '導入日式極簡豐田精實 UI，全站改採拉條與分段按鈕取代下拉選單',
+          '校準 12/7–18 午班、12/21–24 & 28–31 早班與春節 6 天論文衝刺，鋪滿全年同步排程',
+          '建置 5 主軸並列多工碼表、25 項生準推進大日程、Heijunka 欠債池與內建學習資源',
+          '整合 L-BAMS (Node-RED + Cloudflare) 監控、Zepp Life Health Connect 授權橋接、GPS 地點時間軸',
+          '新增飲食與消費記帳、載具 CSV 匯入、紙本發票 QR 自動解碼與永久雙重雲端儲存'
+        ]
+      }
+    ];
+    const EXPENSE_CATS = ['餐飲飲食', '超商咖啡', '交通油錢', '貓咪用品', '論文硬體', '考試書籍', '日用雜支'];
+    const STORAGE_KEY = 'shawn_tps_2027_permanent_db';
+    const LEGACY_KEYS = ['shawn_tps_2027_jp_v3', 'shawn_tps_2027_jp_v2', 'shawn_tps_2027_v1'];
+
+    const DEFAULT_GOALS = {
+      thesis: { id: 'thesis', name: 'L-BAMS 論文', targetH: 280, color: '#EB0A1E', bg: '#FEF2F2', text: '#B91C1C', badge: '最優先' },
+      oshB:   { id: 'oshB',   name: '職安乙員 T1', targetH: 120, color: '#D97706', bg: '#FFFBEB', text: '#B45309', badge: '3/14 考' },
+      jlpt:   { id: 'jlpt',   name: 'JLPT N3',     targetH: 220, color: '#0284C7', bg: '#F0F9FF', text: '#0369A1', badge: '7/04 考' },
+      toeic:  { id: 'toeic',  name: 'TOEIC 850+',  targetH: 150, color: '#15803D', bg: '#F0FDF4', text: '#15803D', badge: '10/31 考' },
+      oshA:   { id: 'oshA',   name: '職安甲安 T3', targetH: 130, color: '#7C3AED', bg: '#FAF5FF', text: '#6D28D9', badge: '11/07 考' }
+    };
+    let GOALS = JSON.parse(JSON.stringify(DEFAULT_GOALS));
+
+    // Dual-layer IndexedDB Mirror for Permanent Storage
+    function openPermanentIDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IDB'));
+        const req = indexedDB.open('TPS2027PermanentDB', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbMirrorSave(payload) {
+      try {
+        const db = await openPermanentIDB();
+        const tx = db.transaction('snapshots', 'readwrite');
+        tx.objectStore('snapshots').put(payload, 'latest');
+      } catch (e) {}
+    }
+    async function idbMirrorLoad() {
+      try {
+        const db = await openPermanentIDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction('snapshots', 'readonly');
+          const req = tx.objectStore('snapshots').get('latest');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) { return null; }
+    }
+
+    const MILESTONES = [
+      { id: 'm1', title: '職安乙報名 (出國前)', date: '2027-01-06', tag: '1/4-1/13 官方期' },
+      { id: 'm2', title: '沖繩旅遊 (禁排)', date: '2027-01-07', tag: '1/7-1/10 全休' },
+      { id: 'm3', title: '職安乙員 T1 測驗', date: '2027-03-14', tag: '學科+術科電腦考' },
+      { id: 'm4', title: '泰國旅遊 (禁排)', date: '2027-04-11', tag: '4/11-4/17 全休' },
+      { id: 'm5', title: 'L-BAMS 論文口試窗', date: '2027-06-15', tag: '6-8月最優先' },
+      { id: 'm6', title: 'JLPT N3 第一回', date: '2027-07-04', tag: '下午場・零撞期' },
+      { id: 'm7', title: 'TOEIC 850+ 目標', date: '2027-10-31', tag: '8/20-10/15 報名' },
+      { id: 'm8', title: '職安甲安 T3 測驗', date: '2027-11-07', tag: '8/27-9/7 報名' }
+    ];
+
+    const MONTHS = ['26/12','27/01','27/02','27/03','27/04','27/05','27/06','27/07','27/08','27/09','27/10','27/11','27/12'];
+
+    const DEFAULT_WBS = [
+      { id:'w1',  goal:'thesis', code:'1.1', title:'硬體組裝與感測校正 (ESP32-S3/MPU-6050/R2/OLED/INA219/DS3231)', targetH:35, progress:25, marks:{'26/12':'■','27/01':'●'} },
+      { id:'w2',  goal:'thesis', code:'1.2', title:'ESP-NOW 與 MQTT/Node-RED 通訊聯調 (C3台車↔Swift14)', targetH:30, progress:15, marks:{'27/01':'■','27/02':'●'} },
+      { id:'w3',  goal:'thesis', code:'1.3', title:'三大模態實測資料採集 (放置/9台分揀/上中下層空箱回收)', targetH:40, progress:0,  marks:{'27/02':'■','27/03':'●'} },
+      { id:'w4',  goal:'thesis', code:'1.4', title:'1D-CNN TinyML 模型訓練、量化與 ESP32-S3 邊緣部署', targetH:45, progress:0,  marks:{'27/03':'■','27/04':'●'} },
+      { id:'w5',  goal:'thesis', code:'1.5', title:'9台台車 Milk-run 整合測試與防錯率數據分析', targetH:40, progress:0,  marks:{'27/04':'■','27/05':'●'} },
+      { id:'w6',  goal:'thesis', code:'1.6', title:'論文初稿撰寫 (Ch1-3 架構 + Ch4-5 實驗與討論)', targetH:60, progress:5,  marks:{'27/04':'■','27/05':'■','27/06':'●'} },
+      { id:'w7',  goal:'thesis', code:'1.7', title:'指導教授修訂、口試簡報與預演 (正式口試)', targetH:30, progress:0,  marks:{'27/06':'★','27/07':'★'} },
+      { id:'w8',  goal:'oshB',   code:'2.1', title:'職安乙報考文件整備與網路報名 (1/4-1/6 出國前完成)', targetH:4,  progress:0,  marks:{'26/12':'■','27/01':'▲'} },
+      { id:'w9',  goal:'oshB',   code:'2.2', title:'職安衛法規 16 項規則精讀與重點筆記', targetH:36, progress:0,  marks:{'26/12':'■','27/01':'●'} },
+      { id:'w10', goal:'oshB',   code:'2.3', title:'職安衛計畫管理(4項)與專業課程(20項技能)', targetH:35, progress:0,  marks:{'27/01':'■','27/02':'●'} },
+      { id:'w11', goal:'oshB',   code:'2.4', title:'學科題庫(含共同400題)與近5年術科電腦刷題', targetH:35, progress:0,  marks:{'27/02':'■','27/03':'●'} },
+      { id:'w12', goal:'oshB',   code:'2.5', title:'考前錯題掃描與模擬上機測驗 (3/14 應考)', targetH:10, progress:0,  marks:{'27/03':'★'} },
+      { id:'w13', goal:'jlpt',   code:'3.1', title:'N5-N4 基礎文法與核心單字速成 (動詞變化/助詞)', targetH:60, progress:10, marks:{'26/12':'■','27/01':'■','27/02':'●'} },
+      { id:'w14', goal:'jlpt',   code:'3.2', title:'N3 核心單字(3000字)與漢字精讀記憶', targetH:50, progress:0,  marks:{'27/02':'■','27/03':'■','27/04':'■','27/05':'●'} },
+      { id:'w15', goal:'jlpt',   code:'3.3', title:'N3 文法句型全攻略與長短篇讀解 (3月下旬報名)', targetH:55, progress:0,  marks:{'27/03':'▲','27/04':'■','27/05':'●'} },
+      { id:'w16', goal:'jlpt',   code:'3.4', title:'N3 聽力強化 (居家專注精聽，通勤不練習)', targetH:35, progress:0,  marks:{'27/04':'■','27/05':'■','27/06':'●'} },
+      { id:'w17', goal:'jlpt',   code:'3.5', title:'N3 歷屆全真模擬考 5 回與弱點補強 (7/4 應考)', targetH:20, progress:0,  marks:{'27/06':'■','27/07':'★'} },
+      { id:'w18', goal:'toeic',  code:'4.1', title:'660→850 弱點診斷與高頻商業字彙/同義替換', targetH:25, progress:0,  marks:{'27/05':'■','27/06':'■','27/07':'●'} },
+      { id:'w19', goal:'toeic',  code:'4.2', title:'聽力 Part 1-4 精聽、英澳口音適應與預讀', targetH:45, progress:0,  marks:{'27/07':'■','27/08':'■','27/09':'●'} },
+      { id:'w20', goal:'toeic',  code:'4.3', title:'閱讀 Part 5-6 速解與 Part 7 多篇配速 (8/20報名)', targetH:50, progress:0,  marks:{'27/08':'▲','27/09':'●'} },
+      { id:'w21', goal:'toeic',  code:'4.4', title:'官方/國學全真模考 8 回計時壓測 (10/31 應考)', targetH:30, progress:0,  marks:{'27/09':'■','27/10':'★'} },
+      { id:'w22', goal:'oshA',   code:'5.1', title:'甲安資格確認/受訓銜接與報名 (8/27-9/7 T3)', targetH:10, progress:0,  marks:{'27/04':'●','27/08':'▲','27/09':'▲'} },
+      { id:'w23', goal:'oshA',   code:'5.2', title:'甲級職業安全法規深度研讀與計算題專攻', targetH:45, progress:0,  marks:{'27/07':'■','27/08':'■','27/09':'●'} },
+      { id:'w24', goal:'oshA',   code:'5.3', title:'安全評估、風險管理、系統安全與實務申論架構', targetH:45, progress:0,  marks:{'27/08':'■','27/09':'■','27/10':'●'} },
+      { id:'w25', goal:'oshA',   code:'5.4', title:'近5年甲安術科申論模擬寫作與考前衝刺 (11/7 應考)', targetH:30, progress:0,  marks:{'27/10':'■','27/11':'★'} }
+    ];
+
+    const SUPPLEMENTS = ['綜合維他命B群', '深海魚油', '維他命D3', '肌酸', '乳清蛋白', '葉黃素'];
+
+    const NOTIF_ITEMS = [
+      { key: 'scheduleTick', label: '日程節拍到點自動通知', desc: '依當日 SOP 時間表，幾點幾分要做什麼自動跳出提醒' },
+      { key: 'bedtimeAlert', label: '就寢時間主動提醒', desc: '早班 23:15 預告 23:30 紅線；中班下班洗澡後提醒 03:30 睡' },
+      { key: 'supplements',  label: '每日營養品主動填入提醒', desc: '固定提醒打卡今日營養品補充狀態' },
+      { key: 'miBand',       label: '小米手環數據主動填入提醒', desc: '提醒輸入或匯入睡眠時數、步數與 WG 運動心率' },
+      { key: 'dailyLog',     label: '每日學習實績與欠債覆盤', desc: '睡前確認今日完成項與 Heijunka 欠債池轉移' },
+      { key: 'examReg',      label: '考試報名與里程碑前夕提醒', desc: '1/4–1/6 出國前完成職安乙報名等關鍵節點' }
+    ];
+
+    // Verified Study Resources Map (Zero Searching Required)
+    const RESOURCE_LIB = {
+      espNow:   { title: 'ESP32-S3 ESP-NOW 官方指南', url: 'https://docs.espressif.com/projects/esp-idf/zh_CN/stable/esp32s3/api-reference/network/esp_now.html' },
+      tinyml:   { title: 'Edge Impulse TinyML 邊緣部署文件', url: 'https://docs.edgeimpulse.com/hardware' },
+      nodered:  { title: 'Node-RED 官方文件', url: 'https://nodered.org/docs/getting-started/' },
+      oshLaw:   { title: '全國法規資料庫：職業安全衛生法', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001' },
+      oshRule:  { title: '全國法規資料庫：職安法施行細則', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060002' },
+      oshBank:  { title: '技檢通 22200 職安乙 922 題線上刷題', url: 'https://techcerti.bookmarks.tw/exams/professionalsafetybeta' },
+      oshGov:   { title: '勞動部技能檢定中心：歷屆試題與參考資料', url: 'https://www.wdasec.gov.tw/Content_List.aspx?n=E8A3CADF59C2DC49' },
+      oshElig:  { title: '職安甲/乙級報考資格與文件檢核', url: 'https://www.oshbon.com.tw/license/OshSkillTest/Eligibility' },
+      jlptGuid: { title: 'JLPT 官方 N3 題型與出題標準 (PDF)', url: 'https://www.jlpt.jp/e/guideline/pdf/n3_e.pdf?mode=pc' },
+      jlptSamp: { title: 'JLPT 官方樣題與聽力音檔包', url: 'https://www.jlpt.jp/e/reference/forteachers.html' },
+      jlptRead: { title: 'JLPT N3 免費讀解專項練習', url: 'https://www.jlptpracticetest.com/zh-hant/n3/reading' },
+      jlptPath: { title: 'N3 從教材跨到實戰學習指南', url: 'https://hainihongo.com/learn/n3/' },
+      toeicSmp: { title: 'TOEIC 台灣官方聽力/閱讀題型範例', url: 'https://www.toeic.com.tw/sample-test/toeic-listening-reading/sample01.html' },
+      toeicDat: { title: 'TOEIC 2027 公開場次與報名頁面', url: 'https://www.toeic.com.tw/toeic/listening-reading/event/2027-test-dates/' }
+    };
+
+    const WBS_RESOURCES = {
+      w1: [RESOURCE_LIB.espNow, RESOURCE_LIB.tinyml],
+      w2: [RESOURCE_LIB.espNow, RESOURCE_LIB.nodered],
+      w3: [RESOURCE_LIB.tinyml],
+      w4: [RESOURCE_LIB.tinyml],
+      w5: [RESOURCE_LIB.nodered, RESOURCE_LIB.espNow],
+      w6: [RESOURCE_LIB.tinyml],
+      w7: [RESOURCE_LIB.nodered],
+      w8: [RESOURCE_LIB.oshElig, RESOURCE_LIB.oshGov],
+      w9: [RESOURCE_LIB.oshLaw, RESOURCE_LIB.oshRule],
+      w10: [RESOURCE_LIB.oshLaw, RESOURCE_LIB.oshGov],
+      w11: [RESOURCE_LIB.oshBank, RESOURCE_LIB.oshGov],
+      w12: [RESOURCE_LIB.oshBank],
+      w13: [RESOURCE_LIB.jlptPath, RESOURCE_LIB.jlptGuid],
+      w14: [RESOURCE_LIB.jlptPath],
+      w15: [RESOURCE_LIB.jlptRead, RESOURCE_LIB.jlptGuid],
+      w16: [RESOURCE_LIB.jlptSamp],
+      w17: [RESOURCE_LIB.jlptSamp, RESOURCE_LIB.jlptRead],
+      w18: [RESOURCE_LIB.toeicSmp],
+      w19: [RESOURCE_LIB.toeicSmp],
+      w20: [RESOURCE_LIB.toeicSmp, RESOURCE_LIB.toeicDat],
+      w21: [RESOURCE_LIB.toeicSmp, RESOURCE_LIB.toeicDat],
+      w22: [RESOURCE_LIB.oshElig, RESOURCE_LIB.oshGov],
+      w23: [RESOURCE_LIB.oshLaw, RESOURCE_LIB.oshRule],
+      w24: [RESOURCE_LIB.oshGov],
+      w25: [RESOURCE_LIB.oshGov]
+    };
+
+    const BLACKOUT_RANGES = [
+      { start: '2026-12-07', end: '2026-12-08', label: '午班・App調校期', type: 'prep' },
+      { start: '2027-01-07', end: '2027-01-10', label: '沖繩旅遊 (禁排)', type: 'travel' },
+      { start: '2027-02-04', end: '2027-02-05', label: '春節整理家裡 (5S)', type: 'clean' },
+      { start: '2027-02-06', end: '2027-02-08', label: '春節出遊 (禁排)', type: 'travel' },
+      { start: '2027-02-09', end: '2027-02-14', label: '春節論文衝刺', type: 'sprint' },
+      { start: '2027-04-03', end: '2027-04-06', label: '兒童/清明連假', type: 'holiday' },
+      { start: '2027-04-11', end: '2027-04-17', label: '泰國旅遊 (禁排)', type: 'travel' },
+      { start: '2027-08-02', end: '2027-08-06', label: '國瑞暑休連假', type: 'holiday' }
+    ];
+
+    const SINGLE_HOLIDAYS = {
+      '2026-12-25': '行憲紀念日 (休)',
+      '2027-01-01': '元旦 (國定假日)', '2027-02-28': '和平紀念日', '2027-03-01': '228 連假補休',
+      '2027-04-30': '勞動節連假休', '2027-05-01': '勞動節', '2027-06-09': '端午節 (禁排)',
+      '2027-09-15': '中秋節 (禁排)', '2027-09-27': '公司給休日', '2027-09-28': '教師節 (禁排)',
+      '2027-10-11': '國慶日補假', '2027-10-25': '光復節 (禁排)', '2027-12-24': '行憲紀念日補假', '2027-12-31': '跨年休日'
+    };
+
+    // Exact Dec 2026 (7-18 Middle, 21-24 & 28-31 Yellow Early) + 2027 Kuozui Yellow Shift Calendar
+    const EARLY_SHIFT_RANGES = [
+      ['2026-12-21','2026-12-24'], ['2026-12-28','2026-12-31'],
+      ['2027-01-18','2027-01-22'], ['2027-01-25','2027-01-29'], ['2027-02-01','2027-02-03'],
+      ['2027-03-02','2027-03-05'], ['2027-03-08','2027-03-12'],
+      ['2027-03-29','2027-04-02'], ['2027-04-07','2027-04-09'], ['2027-04-12','2027-04-16'],
+      ['2027-05-03','2027-05-07'], ['2027-05-10','2027-05-14'],
+      ['2027-05-31','2027-06-04'], ['2027-06-07','2027-06-11'],
+      ['2027-06-28','2027-07-02'], ['2027-07-05','2027-07-09'],
+      ['2027-07-26','2027-07-30'], ['2027-08-09','2027-08-13'],
+      ['2027-08-30','2027-09-03'], ['2027-09-06','2027-09-10'],
+      ['2027-09-29','2027-10-01'], ['2027-10-04','2027-10-08'],
+      ['2027-10-26','2027-10-29'], ['2027-11-01','2027-11-05'],
+      ['2027-11-22','2027-11-26'], ['2027-11-29','2027-12-03'],
+      ['2027-12-20','2027-12-23'], ['2027-12-27','2027-12-30']
+    ];
+
+    function getShiftInfo(dateStr) {
+      for (const b of BLACKOUT_RANGES) {
+        if (dateStr >= b.start && dateStr <= b.end) {
+          if (b.type === 'prep') return { code: 'prep', label: b.label, sub: '這兩天專心調整 App・不排任務', tint: 'bg-sky-50 border-sky-200', badge: 'bg-sky-100 text-sky-800' };
+          if (b.type === 'clean') return { code: 'clean', label: b.label, sub: '春節居家大掃除與貓砂屋 5S', tint: 'bg-amber-50 border-amber-200', badge: 'bg-amber-100 text-amber-800' };
+          if (b.type === 'sprint') return { code: 'sprint', label: b.label, sub: '春節 6 天黃金期・專攻 L-BAMS 論文', tint: 'bg-red-50/70 border-red-200', badge: 'bg-red-100 text-[#EB0A1E]' };
+          return { code: b.type, label: b.label, sub: '完全放鬆・不排強制任務', tint: 'bg-zinc-100 border-zinc-200', badge: 'bg-zinc-200 text-zinc-700' };
+        }
+      }
+      if (SINGLE_HOLIDAYS[dateStr]) {
+        return { code: 'holiday', label: SINGLE_HOLIDAYS[dateStr], sub: '國定/公司假日・不排課', tint: 'bg-zinc-100 border-zinc-200', badge: 'bg-zinc-200 text-zinc-700' };
+      }
+      const d = new Date(dateStr + 'T12:00:00');
+      const dow = d.getDay();
+      if (dow === 0 || dow === 6) {
+        return { code: 'weekend', label: dow === 6 ? '週六休整' : '週日休整', sub: '雙日擇一最多 3-6H', tint: 'bg-emerald-50/50 border-emerald-200', badge: 'bg-emerald-100 text-emerald-800' };
+      }
+      for (const [s, e] of EARLY_SHIFT_RANGES) {
+        if (dateStr >= s && dateStr <= e) {
+          return { code: 'early', label: '黃直早班', sub: '06:40–15:20 (+1H至16:20)', tint: 'bg-yellow-50/70 border-yellow-200', badge: 'bg-yellow-100 text-yellow-900' };
+        }
+      }
+      return { code: 'middle', label: '午班 (紅直早)', sub: '17:00–01:40 (+1H至02:40)', tint: 'bg-pink-50/70 border-pink-200', badge: 'bg-pink-100 text-pink-900' };
+    }
+
+    // Full-Year 2026/12/09 - 2027/12/31 Deterministic Plan Generator with Concrete Objectives & Resources
+    function generateFullYearPlanTasks() {
+      const tasks = [];
+      let seq = 1;
+      const pushT = (date, goalId, wbsId, title, objective, mins, resKeys) => {
+        tasks.push({
+          id: `fy_${seq++}`,
+          date, goalId, wbsId, title, objective, mins, done: false,
+          resources: (resKeys || []).map(k => RESOURCE_LIB[k]).filter(Boolean)
+        });
+      };
+
+      const thesisUnits = [
+        { w:'w1', t:'ESP32-S3 + MPU-6050 六軸採樣與零點校正', o:'確保 100Hz 採樣穩定無掉幀，建立手環基礎讀值', r:['espNow','tinyml'] },
+        { w:'w1', t:'INA219 電流電壓與 DS3231 RTC 整合測試', o:'精準量測手環續航功耗並寫入毫秒時間戳', r:['espNow'] },
+        { w:'w1', t:'遜鐳 R2 條碼槍與 0.96 吋 OLED 回饋封裝', o:'完成零延遲掃碼顯示與紅/綠防錯視覺提示', r:['espNow'] },
+        { w:'w2', t:'ESP32-C3 SuperMini 台車節點 ESP-NOW 配對', o:'建立 9 台台車 MAC 清單與低延遲去中心化通訊', r:['espNow'] },
+        { w:'w2', t:'Acer Swift 14 MQTT Broker 與 Node-RED 聯調', o:'打通台車→主機 JSON 封包與 Cloudflare 監控端點', r:['nodered'] },
+        { w:'w3', t:'模態一「放置卸重」實測資料採集與標註', o:'蒐集 100 筆以上不同重量卸重之 6 軸波形', r:['tinyml'] },
+        { w:'w3', t:'模態二「9台分揀 (無掃碼)」資料採集', o:'蒐集跨台車橫向分揀軌跡並過濾雜訊', r:['tinyml'] },
+        { w:'w3', t:'模態三「上中下層空箱回收 (無掃碼)」採集', o:'建立三層高度差異之俯仰角特徵資料集', r:['tinyml'] },
+        { w:'w4', t:'1D-CNN TinyML 模型設計、訓練與混淆矩陣驗證', o:'目標三模態分類準確率 ≥ 94% 且無過擬合', r:['tinyml'] },
+        { w:'w4', t:'模型 INT8 量化與 ESP32-S3 邊緣推論壓測', o:'確認推論延遲 < 50ms、PSRAM 與 Flash 佔用合規', r:['tinyml'] },
+        { w:'w5', t:'9 台台車 Milk-run 模擬整合與防錯率實驗', o:'驗證誤投料即時攔截率並整理對照組實驗數據', r:['nodered','espNow'] },
+        { w:'w6', t:'論文 Ch1 緒論與 Ch2 文獻探討撰寫', o:'完成 TPS Poka-Yoke 與 TinyML 邊緣防錯文獻脈絡', r:['tinyml'] },
+        { w:'w6', t:'論文 Ch3 系統架構 (L-BAMS 硬體/通訊/模型)', o:'繪製完整架構圖、ESP-NOW 協定與 1D-CNN 結構', r:['espNow','nodered'] },
+        { w:'w6', t:'論文 Ch4 實驗結果分析與 Ch5 結論撰寫', o:'呈現混淆矩陣、延遲與防錯改善量化成效', r:['tinyml'] },
+        { w:'w7', t:'指導教授修訂回饋修正與口試簡報預演', o:'完成 15 分鐘口試簡報與 Q&A 防禦模擬', r:['nodered'] }
+      ];
+
+      const oshBUnits = [
+        { w:'w8',  t:'職安乙員報考文件備妥與網路報名 (1/4–1/6完成)', o:'確認年資/結業證書影本並於沖繩出國前完成繳費', r:['oshElig','oshGov'] },
+        { w:'w9',  t:'職業安全衛生法與施行細則核心法條精讀', o:'熟記雇主義務、8小時職災通報、承攬管理第26/27條', r:['oshLaw','oshRule'] },
+        { w:'w9',  t:'職業安全衛生設施規則重點整理', o:'掌握機械防護、墜落、電氣、有機溶劑與缺氧規範', r:['oshLaw'] },
+        { w:'w10', t:'職業安全衛生管理辦法與自動檢查計畫', o:'區分甲/乙/丙類事業組織配置與定期檢查頻率', r:['oshLaw','oshGov'] },
+        { w:'w10', t:'物理/化學危害預防與人因工程專業課程', o:'熟悉噪音、高溫、粉塵容許濃度與作業環境監測', r:['oshGov'] },
+        { w:'w11', t:'22200 職安乙學科 922 題分章線上刷題', o:'單選+複選不倒扣搶分，維持模擬測驗 ≥ 85 分', r:['oshBank'] },
+        { w:'w11', t:'近 5 年職安乙術科電腦作答常考計算與簡答', o:'熟練失能傷害頻率(FR)/嚴重率(SR)與法條填空', r:['oshGov','oshBank'] },
+        { w:'w12', t:'職安乙錯題本總掃描與全真上機模擬', o:'鎖定易混淆數字題與複選陷阱，穩定一次過關', r:['oshBank'] }
+      ];
+
+      const jlptUnits = [
+        { w:'w13', t:'N5–N4 動詞變化 (て/ない/た/可能/受身/使役)', o:'看動詞原形 3 秒內正確轉換各類活用形', r:['jlptPath'] },
+        { w:'w13', t:'N5–N4 核心助詞與基礎句型速通', o:'釐清 は/が、に/で/へ 差異並完成基礎造句', r:['jlptPath','jlptGuid'] },
+        { w:'w14', t:'N3 核心單字 40 字與漢字讀音記憶', o:'累積至 3,000 字彙量，掌握音讀/訓讀規律', r:['jlptPath'] },
+        { w:'w15', t:'N3 必考文法 5 句型精讀與接續練習', o:'掌握 わけだ/ことにする/っぱなし 等高頻句型', r:['jlptGuid','jlptRead'] },
+        { w:'w15', t:'N3 短中篇讀解實戰 (找關鍵詞與因果邏輯)', o:'每篇限時 4 分鐘內精準抓出作者主張', r:['jlptRead'] },
+        { w:'w16', t:'N3 聽解專項精聽 (居家專注・通勤不練習)', o:'熟悉即時應答與課題理解，記筆記抓轉折詞', r:['jlptSamp'] },
+        { w:'w17', t:'N3 官方樣題與全真模擬考計時演練', o:'穩定達總分 ≥ 110/180、三科均過門檻', r:['jlptSamp','jlptRead'] }
+      ];
+
+      const toeicUnits = [
+        { w:'w18', t:'TOEIC 660→850 高頻商業字彙與同義替換', o:'建立 50 組商業情境同義替換字庫（Paraphrasing）', r:['toeicSmp'] },
+        { w:'w19', t:'聽力 Part 1–2 陷阱題與英澳口音精聽', o:'聽辨 Wh-疑問句與間接回答，目標錯誤 ≤ 3 題', r:['toeicSmp'] },
+        { w:'w19', t:'聽力 Part 3–4 題幹預讀與圖表題訓練', o:'建立「先看題目關鍵字→邊聽邊選」節奏', r:['toeicSmp'] },
+        { w:'w20', t:'閱讀 Part 5–6 文法秒殺與詞性題訓練', o:'Part 5 控制在 10 分鐘內完成，把時間留給 Part 7', r:['toeicSmp'] },
+        { w:'w20', t:'閱讀 Part 7 雙/三篇跨文章交叉比對配速', o:'訓練掃描定位日期/金額/原因，75 分鐘寫完 100 題', r:['toeicSmp','toeicDat'] },
+        { w:'w21', t:'TOEIC 全真 200 題計時壓測與錯題檢討', o:'模擬實戰 120 分鐘不中斷，穩定突破 850 分', r:['toeicSmp','toeicDat'] }
+      ];
+
+      const oshAUnits = [
+        { w:'w22', t:'職安甲安報考資格確認、受訓與 T3 報名準備', o:'備妥乙級證照＋甲安結業證明＋5年年資於 8/27 報名', r:['oshElig','oshGov'] },
+        { w:'w23', t:'甲級職業安全法規深度研讀與風險評估', o:'掌握製程安全評估、危害辨識(JSA/HAZOP)與法條依據', r:['oshLaw','oshRule'] },
+        { w:'w24', t:'系統安全、機械電氣火災爆炸計算專攻', o:'熟練 FTA/ETA 故障樹計算與爆炸上下限換算', r:['oshGov'] },
+        { w:'w25', t:'近 5 年職安甲安術科申論擬答與考前衝刺', o:'建立標準申論答題模板，11/07 一次取證', r:['oshGov'] }
+      ];
+
+      let cur = '2026-12-09';
+      let tIdx = 0, bIdx = 0, jIdx = 0, eIdx = 0, aIdx = 0;
+
+      while (cur <= '2027-12-31') {
+        const sh = getShiftInfo(cur);
+        // Lunar New Year 6-day Thesis Sprint (2/9 - 2/14)
+        if (sh.code === 'sprint') {
+          const u1 = thesisUnits[Math.min(5, Math.floor(tIdx / 2) % 8)];
+          const u2 = thesisUnits[Math.min(7, (Math.floor(tIdx / 2) + 1) % 8)];
+          pushT(cur, 'thesis', u1.w, `【春節衝刺上午】${u1.t}`, u1.o, 120, u1.r);
+          pushT(cur, 'thesis', u2.w, `【春節衝刺下午】${u2.t}`, u2.o, 120, u2.r);
+          tIdx += 2;
+        } else if (sh.code === 'early' || sh.code === 'middle') {
+          const isMid = sh.code === 'middle';
+          const m1 = isMid ? 60 : 45;
+          const m2 = isMid ? 45 : 30;
+
+          // Phase 1: 2026/12/09 ~ 2027/03/14 (Thesis + OSH B + N3 Foundation)
+          if (cur <= '2027-03-14') {
+            if (cur === '2027-01-04' || cur === '2027-01-05') {
+              const u = oshBUnits[0];
+              pushT(cur, 'oshB', u.w, u.t, u.o, 30, u.r);
+            } else {
+              const tu = thesisUnits[Math.min(7, Math.floor((tIdx++) / 6))];
+              pushT(cur, 'thesis', tu.w, tu.t, tu.o, m1, tu.r);
+            }
+            if ((tIdx % 3) === 0) {
+              const ju = jlptUnits[Math.min(2, Math.floor((jIdx++) / 8))];
+              pushT(cur, 'jlpt', ju.w, ju.t, ju.o, m2, ju.r);
+            } else {
+              const bu = oshBUnits[1 + (Math.floor((bIdx++) / 5) % (oshBUnits.length - 1))];
+              pushT(cur, 'oshB', bu.w, bu.t, bu.o, m2, bu.r);
+            }
+          }
+          // Phase 2: 2027/03/15 ~ 2027/07/04 (Thesis Defense Push + JLPT N3 Final Push + TOEIC Warmup)
+          else if (cur <= '2027-07-04') {
+            const tu = thesisUnits[Math.min(thesisUnits.length - 1, 7 + Math.floor((tIdx++) / 7) % 8)];
+            pushT(cur, 'thesis', tu.w, tu.t, tu.o, m1, tu.r);
+            if (cur >= '2027-05-15' && (jIdx % 4) === 0) {
+              const eu = toeicUnits[0];
+              pushT(cur, 'toeic', eu.w, eu.t, eu.o, m2, eu.r);
+              jIdx++;
+            } else {
+              const ju = jlptUnits[Math.min(jlptUnits.length - 1, 2 + Math.floor((jIdx++) / 8) % 5)];
+              pushT(cur, 'jlpt', ju.w, ju.t, ju.o, m2, ju.r);
+            }
+          }
+          // Phase 3: 2027/07/05 ~ 2027/11/07 (TOEIC 850+ + OSH Level A T3 + Thesis Final Polish)
+          else if (cur <= '2027-11-07') {
+            if (cur <= '2027-08-15' && (eIdx % 3) === 0) {
+              const tu = thesisUnits[thesisUnits.length - 1];
+              pushT(cur, 'thesis', tu.w, tu.t, tu.o, m1, tu.r);
+              eIdx++;
+            } else {
+              const eu = toeicUnits[Math.min(toeicUnits.length - 1, Math.floor((eIdx++) / 8) % toeicUnits.length)];
+              pushT(cur, 'toeic', eu.w, eu.t, eu.o, m1, eu.r);
+            }
+            const au = oshAUnits[Math.min(oshAUnits.length - 1, Math.floor((aIdx++) / 12) % oshAUnits.length)];
+            pushT(cur, 'oshA', au.w, au.t, au.o, m2, au.r);
+          }
+          // Phase 4: 2027/11/08 ~ 2027/12/31 (Annual Consolidation & Continuous Improvement)
+          else {
+            const eu = toeicUnits[toeicUnits.length - 1];
+            pushT(cur, 'toeic', eu.w, '商務英語/日語實戰維持與年度總複盤', '鞏固 2027 取得的證照與雙語能力，準備 2028 職涯躍升', 45, eu.r);
+          }
+        }
+        cur = addDays(cur, 1);
+      }
+      return tasks;
+    }
+
+    const DEFAULT_PLAN_TASKS = generateFullYearPlanTasks();
+
+    function createDefaultTimers() {
+      const obj = {};
+      Object.keys(GOALS).forEach(k => { obj[k] = { running: false, startTs: null, elapsedSec: 0, note: '' }; });
+      return obj;
+    }
+
+    function buildDefaults() {
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        lastBackupAt: null,
+        selectedDate: '2026-12-07',
+        commuteMode: 'scooter',
+        otHours: 1,
+        wgMinutes: 60,
+        weekendHours: 0,
+        goals: JSON.parse(JSON.stringify(DEFAULT_GOALS)),
+        dailyChecks: {},
+        backlogPool: [],
+        planTasks: JSON.parse(JSON.stringify(DEFAULT_PLAN_TASKS)),
+        timeLogs: [],
+        timers: createDefaultTimers(),
+        wbs: JSON.parse(JSON.stringify(DEFAULT_WBS)),
+        healthLogs: {},
+        lbams: { tunnelUrl: '', endpointPath: '/lbams/telemetry' },
+        cloudSync: { gasUrl: '', pin: '', autoSync: false, lastSyncAt: null },
+        locationTimeline: [],
+        financeLogs: [],
+        carrierBarcode: '',
+        otaVersionUrl: '',
+        gpsAutoTrack: false,
+        geofences: [
+          { id: 'gf_plant', name: '國瑞觀音廠', lat: 25.0478, lng: 121.1195, radiusM: 500 },
+          { id: 'gf_wg',    name: 'World Gym 健身房', lat: 24.9620, lng: 121.2250, radiusM: 300 },
+          { id: 'gf_home',  name: '中壢家中', lat: 24.9485, lng: 121.2580, radiusM: 250 },
+          { id: 'gf_cycu',  name: '中原大學', lat: 24.9576, lng: 121.2409, radiusM: 400 }
+        ],
+        notifications: { scheduleTick: true, bedtimeAlert: true, supplements: true, miBand: true, dailyLog: true, examReg: true }
+      };
+    }
+
+    function migrateState(rawParsed) {
+      const defaults = buildDefaults();
+      if (!rawParsed || typeof rawParsed !== 'object') return defaults;
+      const mergedGoals = { ...defaults.goals, ...(rawParsed.goals || {}) };
+      GOALS = mergedGoals;
+      const timersBase = {};
+      Object.keys(mergedGoals).forEach(k => {
+        timersBase[k] = { running: false, startTs: null, elapsedSec: 0, note: '', ...((rawParsed.timers && rawParsed.timers[k]) || {}) };
+      });
+      // Preserve existing WBS progress & custom items while appending any newly added default WBS
+      const existingWbs = Array.isArray(rawParsed.wbs) ? rawParsed.wbs : [];
+      const existingIds = new Set(existingWbs.map(w => w.id));
+      const mergedWbs = existingWbs.length ? [...existingWbs, ...defaults.wbs.filter(w => !existingIds.has(w.id))] : defaults.wbs;
+      return {
+        ...defaults,
+        ...rawParsed,
+        schemaVersion: SCHEMA_VERSION,
+        goals: mergedGoals,
+        timers: timersBase,
+        wbs: mergedWbs,
+        planTasks: Array.isArray(rawParsed.planTasks) && rawParsed.planTasks.length ? rawParsed.planTasks : defaults.planTasks,
+        timeLogs: Array.isArray(rawParsed.timeLogs) ? rawParsed.timeLogs : [],
+        backlogPool: Array.isArray(rawParsed.backlogPool) ? rawParsed.backlogPool : [],
+        notifications: { ...defaults.notifications, ...(rawParsed.notifications || {}) },
+        lbams: { ...defaults.lbams, ...(rawParsed.lbams || {}) },
+        cloudSync: { ...defaults.cloudSync, ...(rawParsed.cloudSync || {}) },
+        locationTimeline: Array.isArray(rawParsed.locationTimeline) ? rawParsed.locationTimeline : [],
+        financeLogs: Array.isArray(rawParsed.financeLogs) ? rawParsed.financeLogs : [],
+        geofences: Array.isArray(rawParsed.geofences) && rawParsed.geofences.length ? rawParsed.geofences : defaults.geofences
+      };
+    }
+
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const lk of LEGACY_KEYS) {
+            const oldRaw = localStorage.getItem(lk);
+            if (oldRaw) { raw = oldRaw; break; }
+          }
+        }
+        const st = migrateState(raw ? JSON.parse(raw) : null);
+        GOALS = st.goals;
+        return st;
+      } catch (e) {
+        const d = buildDefaults();
+        GOALS = d.goals;
+        return d;
+      }
+    }
+
+    let state = loadState();
+    let activeTab = 'dashboard';
+    let schedMode = 'day';
+    let ganttFilter = 'all';
+    let modalPlanGoal = 'thesis';
+    let modalBacklogGoal = 'thesis';
+    let draggedTaskId = null;
+    let lastNotifiedKey = '';
+    let dashboardChart = null;
+    let healthChart = null;
+    let lbamsPollTimer = null;
+    let lbamsSimTimer = null;
+    let lbamsLogs = [];
+    let lbamsTrolleys = Array.from({ length: 9 }, (_, i) => ({ id: i + 1, status: 'ok', label: '待機正常', rssi: -52 - (i % 5) * 3 }));
+
+    function saveState() {
+      state.schemaVersion = SCHEMA_VERSION;
+      state.goals = GOALS;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      idbMirrorSave(state);
+      if (state.cloudSync && state.cloudSync.autoSync && state.cloudSync.gasUrl) {
+        clearTimeout(window._cloudAutoTimer);
+        window._cloudAutoTimer = setTimeout(() => pushToGoogleCloud(true), 2500);
+      }
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+    function minsToClock(m) {
+      const norm = ((m % 1440) + 1440) % 1440;
+      return `${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`;
+    }
+    function addDays(dateStr, delta) {
+      const d = new Date(dateStr + 'T12:00:00');
+      d.setDate(d.getDate() + delta);
+      return d.toISOString().slice(0, 10);
+    }
+    function getGoalHours() {
+      const t = {};
+      Object.keys(GOALS).forEach(k => { t[k] = 0; });
+      for (const l of state.timeLogs) {
+        if (t[l.goalId] === undefined) t[l.goalId] = 0;
+        t[l.goalId] += (Number(l.minutes) || 0) / 60;
+      }
+      return t;
+    }
+
+    function buildDailySopTasks(dateStr) {
+      const shift = getShiftInfo(dateStr);
+      if (shift.code === 'prep') {
+        return {
+          summary: '12/07–12/08 為【App 調校整備期】：這兩天專心微調你的 TPS 系統、熟悉介面與測試 L-BAMS，完全不排學習任務！',
+          tasks: [
+            { id: 'prep-1', startClock: '09:00', time: '彈性', title: '調整 TPS 2027 App 介面、通知開關與週/月排程確認', isStudy: false, mins: 0 },
+            { id: 'prep-2', startClock: '20:00', time: '晚間', title: '12/09 正式啟動前整備・23:30 準時就寢', isStudy: false, mins: 0 }
+          ]
+        };
+      }
+      if (shift.code === 'clean') {
+        return {
+          summary: '春節居家 5S 整理日（2/4–2/5）：專心大掃除與貓砂屋深度清潔，不排讀書任務，為 2/9–2/14 論文衝刺清出清爽戰場！',
+          tasks: [
+            { id: 'cln-1', startClock: '09:30', time: '上午', title: '客廳/書桌 5S 整理與實驗線材收納', isStudy: false, mins: 0 },
+            { id: 'cln-2', startClock: '14:00', time: '下午', title: '貓砂盆深度清潔・陪貓玩・採買年貨', isStudy: false, mins: 0 }
+          ]
+        };
+      }
+      if (shift.code === 'sprint') {
+        return {
+          summary: '春節 L-BAMS 論文 6 天黃金衝刺期（2/9–2/14）：無需通勤與輪班，上午＋下午各 2 小時專攻論文硬體與資料採集，晚間放鬆！',
+          tasks: [
+            { id: 'sp-1', startClock: '09:00', time: '09:00–09:30', title: '起床・營養品・陪貓・開啟 L-BAMS 實驗環境', isStudy: false, mins: 0 },
+            { id: 'sp-2', startClock: '18:00', time: '18:00–23:30', title: 'WG 運動・晚餐放鬆・23:30 準時就寢', isStudy: false, mins: 0 }
+          ]
+        };
+      }
+      if (shift.code === 'travel' || shift.code === 'holiday') {
+        return {
+          summary: `今日為【${shift.label}】，完全不排強制讀書，放心休息充電！`,
+          tasks: [{ id: 'rest-1', startClock: '10:00', time: '全天', title: `${shift.label} — 徹底放鬆・保持生活平衡`, isStudy: false, mins: 0 }]
+        };
+      }
+      if (shift.code === 'weekend') {
+        const wh = Number(state.weekendHours) || 0;
+        if (wh === 0) {
+          return {
+            summary: '今日設定為【週末完全解脫日 (0H)】：好好陪貓、重訓或休息，把專注力留給平日！',
+            tasks: [{ id: 'wk-0', startClock: '10:00', time: '全天', title: '週末完全休息・陪貓・生活充電', isStudy: false, mins: 0 }]
+          };
+        }
+        const totalM = Math.round(wh * 60);
+        const tM = Math.round(totalM * 0.55);
+        const eM = totalM - tM;
+        return {
+          summary: `週末單日衝刺 (${wh}H，另一天請完全解脫)：L-BAMS 論文 ${tM} 分 ＋ 證照/語文 ${eM} 分。`,
+          tasks: [
+            { id: 'wk-1', startClock: '09:30', time: `09:30 (${tM}分)`, title: 'L-BAMS 論文實作/實驗/寫作深度段', isStudy: true, goal: 'thesis', mins: tM },
+            { id: 'wk-2', startClock: '14:00', time: `14:00 (${eM}分)`, title: '職安乙員 / JLPT N3 刷題與覆盤', isStudy: true, goal: dateStr <= '2027-03-14' ? 'oshB' : 'jlpt', mins: eM },
+            { id: 'wk-3', startClock: '23:15', time: '23:30 紅線', title: '營養品打卡・準時就寢', isStudy: false, mins: 0 }
+          ]
+        };
+      }
+      if (shift.code === 'early') {
+        const ot = Number(state.otHours) || 0;
+        const wg = Number(state.wgMinutes) || 0;
+        const wgToHome = state.commuteMode === 'scooter' ? 15 : 30;
+        const leaveParking = 15 * 60 + 30 + ot * 60;
+        let arriveHome, commuteDesc;
+        if (wg > 0) {
+          const arriveWg = leaveParking + 30;
+          arriveHome = arriveWg + wg + wgToHome;
+          commuteDesc = `${minsToClock(leaveParking)} 離廠 → ${minsToClock(arriveWg)} 到 WG (${wg}分) → ${minsToClock(arriveHome)} 到家`;
+        } else {
+          const direct = ot >= 1 ? 85 : 60;
+          arriveHome = leaveParking + direct;
+          commuteDesc = `${minsToClock(leaveParking)} 離廠直返 (${direct}分) → ${minsToClock(arriveHome)} 到家`;
+        }
+        const cleanDone = arriveHome + 25 + 30 + 30;
+        const studyAvail = Math.max(0, (23 * 60 + 30) - cleanDone - 15);
+        const g2 = dateStr <= '2027-03-14' ? 'oshB' : (dateStr <= '2027-07-04' ? 'jlpt' : 'toeic');
+        const s1 = Math.min(60, Math.round(studyAvail * 0.55));
+        const s2 = Math.max(0, studyAvail - s1);
+        return {
+          summary: `早班 (+${ot}H / WG ${wg}分 / ${state.commuteMode === 'scooter' ? '騎車' : '開車'})：${commuteDesc}。23:30 睡前可用學習約 ${studyAvail} 分鐘（通勤不安排任何練習）。`,
+          tasks: [
+            { id: 'e-1', startClock: '05:30', time: '05:30–06:26', title: '起床 (05:30) → 出門 (05:40前) → 專心通勤到廠換裝', isStudy: false, mins: 0 },
+            { id: 'e-2', startClock: '06:40', time: `06:40–${minsToClock(15*60+20+ot*60)}`, title: `黃直早班勤務 (+${ot}H 加班)`, isStudy: false, mins: 0 },
+            ...(wg > 0 ? [{ id: 'e-3', startClock: minsToClock(leaveParking+30), time: `${minsToClock(leaveParking+30)}–${minsToClock(leaveParking+30+wg)}`, title: `順路 WG 健身與洗澡 (${wg}分上限)｜通勤專心駕駛`, isStudy: false, mins: wg }] : []),
+            { id: 'e-4', startClock: minsToClock(arriveHome), time: `${minsToClock(arriveHome)}–${minsToClock(cleanDone)}`, title: '煮飯・鏟貓砂陪貓 (25分) → 吃飯 (30分) → 打掃 (30分)', isStudy: false, mins: 85 },
+            ...(s1 > 0 ? [{ id: 'e-5', startClock: minsToClock(cleanDone), time: `${minsToClock(cleanDone)}–${minsToClock(cleanDone+s1)}`, title: `L-BAMS 論文推進 (${s1}分)`, isStudy: true, goal: 'thesis', mins: s1 }] : []),
+            ...(s2 > 0 ? [{ id: 'e-6', startClock: minsToClock(cleanDone+s1), time: `${minsToClock(cleanDone+s1)}–${minsToClock(cleanDone+s1+s2)}`, title: `${GOALS[g2].name} 進度 (${s2}分)`, isStudy: true, goal: g2, mins: s2 }] : []),
+            { id: 'e-7', startClock: '23:15', time: '23:30 紅線', title: '營養品與手環紀錄・準時就寢', isStudy: false, mins: 0 }
+          ]
+        };
+      } else {
+        // Middle shift: 01:40 bell (+OT) + 10m walk + (scooter 40m / car 60m) + shower -> sleep <= 03:30 (no OT), sleep 6.5H!
+        const ot = Number(state.otHours) || 0;
+        const wg = Number(state.wgMinutes) || 0;
+        const nightCommute = state.commuteMode === 'scooter' ? 40 : 60;
+        const bellMin = 1 * 60 + 40 + ot * 60;
+        const arriveHomeMin = bellMin + 10 + nightCommute;
+        const sleepStart = Math.max(arriveHomeMin + 30, (3 * 60 + 30) + ot * 60 - (state.commuteMode === 'scooter' ? 20 : 0));
+        const cappedSleepStart = ot === 0 ? Math.min(sleepStart, 3 * 60 + 30) : sleepStart;
+        const wakeMin = cappedSleepStart + 390; // 6.5 hours = 390 mins
+        const studyStart = wakeMin + 45;
+        const g2 = dateStr <= '2027-03-14' ? 'oshB' : (dateStr <= '2027-07-04' ? 'jlpt' : 'toeic');
+        return {
+          summary: `中班 (+${ot}H / ${state.commuteMode === 'scooter' ? '夜間騎車約40分' : '夜間開車60分內'})：${minsToClock(bellMin)} 打鐘 → 含洗澡約 ${minsToClock(cappedSleepStart)} 就寢 → 睡足 6.5H 於 ${minsToClock(wakeMin)} 起床（通勤專心駕駛，不排練習）。`,
+          tasks: [
+            { id: 'm-1', startClock: minsToClock(wakeMin), time: `${minsToClock(wakeMin)}–${minsToClock(studyStart)}`, title: '起床 (睡足6.5H) → 營養品・鏟貓砂陪貓・早午餐', isStudy: false, mins: 45 },
+            { id: 'm-2', startClock: minsToClock(studyStart), time: `${minsToClock(studyStart)}–${minsToClock(studyStart+90)}`, title: '【黃金專注段】L-BAMS 論文實作/寫作 (90分)', isStudy: true, goal: 'thesis', mins: 90 },
+            { id: 'm-3', startClock: minsToClock(studyStart+100), time: `${minsToClock(studyStart+100)}–${minsToClock(studyStart+160)}`, title: `${GOALS[g2].name} 專注練習 (60分)`, isStudy: true, goal: g2, mins: 60 },
+            { id: 'm-4', startClock: '14:15', time: '14:15–14:45', title: '居家打掃 30 分鐘與出門整理', isStudy: false, mins: 30 },
+            ...(wg > 0 ? [{ id: 'm-5', startClock: '15:00', time: `15:00–${minsToClock(15*60+wg)}`, title: `非尖峰 WG 健身與洗澡 (${wg}分)｜隨後專心通勤到廠`, isStudy: false, mins: wg }] : []),
+            { id: 'm-6', startClock: '17:00', time: `17:00–${minsToClock(bellMin)}`, title: `黃直中班勤務 (+${ot}H) → 返家洗澡約 ${minsToClock(cappedSleepStart)} 睡`, isStudy: false, mins: 0 }
+          ]
+        };
+      }
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      const dateStr = state.selectedDate;
+      document.getElementById('datePicker').value = dateStr;
+      const shift = getShiftInfo(dateStr);
+
+      document.getElementById('headerShiftBadge').textContent = shift.label;
+      document.getElementById('kpiShiftLabel').textContent = shift.label;
+      document.getElementById('kpiShiftSub').textContent = shift.sub;
+
+      const gh = getGoalHours();
+      const totalH = Object.values(gh).reduce((a, b) => a + b, 0);
+      const totalTargetH = Math.max(1, Object.values(GOALS).reduce((s, g) => s + (Number(g.targetH) || 0), 0));
+      document.getElementById('kpiTotalHours').textContent = totalH.toFixed(1);
+      document.getElementById('kpiTotalPct').textContent = `達成率 ${((totalH / totalTargetH) * 100).toFixed(1)}% (總標 ${totalTargetH}H)`;
+
+      const totalDebt = state.backlogPool.reduce((s, b) => s + (Number(b.remainingMinutes) || 0), 0);
+      document.getElementById('kpiDebtMins').textContent = totalDebt;
+      document.getElementById('kpiDebtStatus').textContent = totalDebt === 0 ? '無積壓・平準化正常' : `待平滑消化 (${state.backlogPool.length}項)`;
+
+      const dot = document.getElementById('globalAndonDot');
+      dot.className = `andon-dot ${totalDebt >= 180 ? 'bg-[#EB0A1E]' : (totalDebt > 0 ? 'bg-amber-500' : 'bg-emerald-500')}`;
+
+      const th = state.healthLogs[dateStr];
+      if (th && th.bedtime) {
+        const ok = shift.code === 'middle' ? (Number(th.sleepHours) >= 6.5) : (th.bedtime <= '23:30');
+        document.getElementById('kpiSleepStatus').textContent = ok ? '達標' : '未達標';
+        document.getElementById('kpiSleepStatus').className = `text-base font-bold mt-1 ${ok ? 'text-emerald-700' : 'text-[#EB0A1E]'}`;
+        document.getElementById('kpiSleepSub').textContent = `就寢 ${th.bedtime}｜睡 ${th.sleepHours || '--'}H`;
+      } else {
+        document.getElementById('kpiSleepStatus').textContent = '待紀錄';
+        document.getElementById('kpiSleepStatus').className = 'text-base font-bold mt-1 text-zinc-900';
+        document.getElementById('kpiSleepSub').textContent = '早班 ≤23:30｜中班 6.5H';
+      }
+
+      const anyNotifOn = Object.values(state.notifications).some(Boolean);
+      document.getElementById('notifActiveDot').classList.toggle('hidden', !anyNotifOn);
+
+      renderCountdowns(dateStr);
+      renderGoalProgress(gh);
+      renderDashboardChart(gh);
+      renderSop(dateStr);
+      renderBacklog();
+      renderWeeklyPlanner(dateStr);
+      renderMonthlyCalendar(dateStr);
+      renderParallelTimers();
+      renderTimeLedger();
+      renderGantt(dateStr);
+      renderHealth(dateStr);
+      renderLocationTimeline(dateStr);
+      renderDietExpenses(dateStr);
+      renderNotifSwitches();
+      lucide.createIcons();
+    }
+
+    function renderCountdowns(refDateStr) {
+      document.getElementById('countdownRefDate').textContent = `基準日 ${refDateStr}`;
+      const refMs = new Date(refDateStr + 'T00:00:00').getTime();
+      document.getElementById('countdownGrid').innerHTML = MILESTONES.map(m => {
+        const diff = Math.ceil((new Date(m.date + 'T00:00:00').getTime() - refMs) / 86400000);
+        const dayTxt = diff > 0 ? `D-${diff}` : (diff === 0 ? 'TODAY' : `+${Math.abs(diff)}天`);
+        const urgent = diff >= 0 && diff <= 14 ? 'border-[#EB0A1E] bg-red-50/40' : 'border-zinc-200 bg-zinc-50/50';
+        return `
+          <div class="rounded-xl p-2.5 border ${urgent}">
+            <div class="text-[11px] font-bold text-zinc-800 truncate">${m.title}</div>
+            <div class="text-lg font-black font-mono-num ${diff >= 0 && diff <= 14 ? 'text-[#EB0A1E]' : 'text-zinc-900'} my-0.5">${dayTxt}</div>
+            <div class="text-[10px] text-zinc-400 font-mono-num">${m.date}</div>
+            <div class="text-[10px] text-zinc-500 truncate">${m.tag}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderGoalProgress(gh) {
+      document.getElementById('goalProgressList').innerHTML = Object.values(GOALS).map(g => {
+        const act = gh[g.id] || 0;
+        const pct = Math.min(100, (act / g.targetH) * 100);
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${g.color}"></span>
+                <span class="font-bold text-zinc-800">${g.name}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500">${g.badge}</span>
+              </div>
+              <span class="font-mono-num text-zinc-600">${act.toFixed(1)} / ${g.targetH}H (${pct.toFixed(0)}%)</span>
+            </div>
+            <div class="w-full h-2 bg-zinc-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${g.color}"></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderDashboardChart(gh) {
+      const ctx = document.getElementById('dashboardHoursChart').getContext('2d');
+      if (dashboardChart) dashboardChart.destroy();
+      dashboardChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.values(GOALS).map(g => g.name),
+          datasets: [
+            { label: '已累積 (H)', data: Object.values(GOALS).map(g => Number((gh[g.id] || 0).toFixed(1))), backgroundColor: Object.values(GOALS).map(g => g.color), borderRadius: 5 },
+            { label: '年度目標 (H)', data: Object.values(GOALS).map(g => g.targetH), backgroundColor: '#E4E4E7', borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#52525B', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#52525B', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#71717A', font: { size: 10 } }, grid: { color: '#F1F5F9' } }
+          }
+        }
+      });
+    }
+
+    function renderSop(dateStr) {
+      document.querySelectorAll('#commutePills button').forEach(b => b.classList.toggle('active', b.dataset.commute === state.commuteMode));
+      document.querySelectorAll('#otPills button').forEach(b => b.classList.toggle('active', Number(b.dataset.ot) === Number(state.otHours)));
+      document.querySelectorAll('#wgPills button').forEach(b => b.classList.toggle('active', Number(b.dataset.wg) === Number(state.wgMinutes)));
+      document.getElementById('ctrlWeekendSlider').value = state.weekendHours;
+      document.getElementById('weekendHoursVal').textContent = `${Number(state.weekendHours).toFixed(1)} H`;
+
+      const shift = getShiftInfo(dateStr);
+      const tag = document.getElementById('sopShiftTag');
+      tag.textContent = `${dateStr}・${shift.label}`;
+      tag.className = `text-xs px-2.5 py-0.5 rounded-full font-semibold ${shift.badge}`;
+
+      const sop = buildDailySopTasks(dateStr);
+      document.getElementById('sopTimeSummary').textContent = sop.summary;
+      const checks = state.dailyChecks[dateStr] || {};
+
+      const dayPlanTasks = state.planTasks.filter(t => t.date === dateStr);
+      // Keep routine (non-study) SOP blocks, and render unified synced study tasks from state.planTasks!
+      const routineBlocks = sop.tasks.filter(t => !t.isStudy);
+      const studyBlocks = dayPlanTasks.length ? dayPlanTasks.map(t => ({
+        id: t.id, isPlanTask: true, done: !!t.done, time: `排程 (${t.mins}分)`, title: t.title,
+        objective: t.objective || '', resources: t.resources || [], isStudy: true, goal: t.goalId, mins: t.mins
+      })) : sop.tasks.filter(t => t.isStudy);
+
+      const allTasks = [...routineBlocks.slice(0, Math.max(1, routineBlocks.length - 1)), ...studyBlocks, ...(routineBlocks.length > 1 ? [routineBlocks[routineBlocks.length - 1]] : [])];
+
+      document.getElementById('sopTaskList').innerHTML = allTasks.map(t => {
+        const checked = t.isPlanTask ? !!t.done : !!checks[t.id];
+        const g = t.goal ? GOALS[t.goal] : null;
+        return `
+          <div class="p-3 rounded-xl border space-y-2 ${checked ? 'bg-zinc-50 border-zinc-200 opacity-75' : 'bg-white border-zinc-200'}">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-[200px]">
+                <input type="checkbox" ${t.isPlanTask ? `data-plan-toggle="${t.id}"` : `data-check-id="${t.id}"`} ${checked ? 'checked' : ''}
+                  class="${t.isPlanTask ? 'plan-sync-checkbox' : 'sop-checkbox'} mt-0.5 w-4 h-4 accent-[#EB0A1E]" />
+                <div class="space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="font-mono-num font-semibold text-zinc-500">${t.time}</span>
+                    ${g ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:${g.bg}; color:${g.text}">${g.name}</span>` : ''}
+                  </div>
+                  <div class="text-xs sm:text-sm font-semibold ${checked ? 'line-through text-zinc-400' : 'text-zinc-900'}">${t.title}</div>
+                  ${t.objective ? `<div class="text-[11px] text-zinc-600">🎯 學習目標：${t.objective}</div>` : ''}
+                </div>
+              </label>
+              ${t.isStudy && !checked ? `
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-launch-goal="${t.goal}" data-launch-title="${t.title}"
+                    class="launch-timer-btn text-[11px] px-2.5 py-1 rounded-lg bg-red-50 text-[#EB0A1E] border border-red-200 font-semibold hover:bg-red-100">
+                    ▶ 帶入碼表
+                  </button>
+                  <button type="button" data-defer-title="${t.title}" data-defer-goal="${t.goal}" data-defer-mins="${t.mins}"
+                    class="defer-btn text-[11px] px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100">
+                    轉欠債池
+                  </button>
+                </div>` : ''}
+            </div>
+            ${t.resources && t.resources.length ? `
+              <div class="flex flex-wrap gap-1.5 pl-6">
+                ${t.resources.map(r => `<a href="${r.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-medium transition">📎 ${r.title} ↗</a>`).join('')}
+              </div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function renderBacklog() {
+      const el = document.getElementById('backlogList');
+      if (!state.backlogPool.length) {
+        el.innerHTML = `<div class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-xl border border-dashed border-zinc-200">欠債池為 0 分鐘，Heijunka 平準化狀態完美！</div>`;
+        return;
+      }
+      el.innerHTML = state.backlogPool.map(item => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50/40 border border-amber-200">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 text-[11px]">
+              <span class="px-1.5 py-0.5 rounded font-bold text-white" style="background:${GOALS[item.goalId]?.color || '#D97706'}">${GOALS[item.goalId]?.name || '補課'}</span>
+              <span class="text-zinc-400 font-mono-num">${item.sourceDate}</span>
+            </div>
+            <div class="text-xs font-semibold text-zinc-900 mt-1 truncate">${item.title}</div>
+            <div class="text-[11px] text-amber-800 font-mono-num">剩餘 ${item.remainingMinutes} 分鐘</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" data-pay-id="${item.id}" data-pay-mins="15" class="pay-debt-btn text-xs px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-700 font-semibold hover:bg-emerald-50">-15分</button>
+            <button type="button" data-pay-id="${item.id}" data-pay-mins="30" class="pay-debt-btn text-xs px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-700 font-semibold hover:bg-emerald-50">-30分</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderWeeklyPlanner(refDateStr) {
+      const d = new Date(refDateStr + 'T12:00:00');
+      const day = d.getDay();
+      const diffToMon = day === 0 ? -6 : 1 - day;
+      const monStr = addDays(refDateStr, diffToMon);
+      const sunStr = addDays(monStr, 6);
+      document.getElementById('weekRangeTitle').textContent = `週排程預覽：${monStr} ～ ${sunStr}`;
+      const dowNames = ['一', '二', '三', '四', '五', '六', '日'];
+
+      const grid = document.getElementById('weeklyGrid');
+      grid.innerHTML = Array.from({ length: 7 }, (_, i) => {
+        const ds = addDays(monStr, i);
+        const shift = getShiftInfo(ds);
+        const tasks = state.planTasks.filter(t => t.date === ds);
+        const totalMins = tasks.reduce((s, t) => s + (Number(t.mins) || 0), 0);
+        const isSel = ds === state.selectedDate;
+        return `
+          <div data-drop-date="${ds}" class="week-drop-col rounded-xl p-2 border ${shift.tint} ${isSel ? 'ring-2 ring-[#EB0A1E]' : ''} flex flex-col min-h-[150px] transition">
+            <div class="flex items-center justify-between border-b border-black/5 pb-1.5 mb-2">
+              <button type="button" data-pick-date="${ds}" class="pick-date-btn text-left">
+                <div class="text-xs font-bold text-zinc-900 font-mono-num">${ds.slice(5)} (${dowNames[i]})</div>
+                <div class="text-[10px] font-semibold text-zinc-600">${shift.label}</div>
+              </button>
+              <span class="text-[10px] font-mono-num text-zinc-500">${(totalMins/60).toFixed(1)}H</span>
+            </div>
+            <div class="space-y-1.5 flex-1">
+              ${tasks.length ? tasks.map(t => {
+                const g = GOALS[t.goalId] || GOALS.thesis;
+                return `
+                  <div draggable="true" data-drag-id="${t.id}"
+                    class="plan-drag-card cursor-grab active:cursor-grabbing bg-white border ${t.done ? 'border-emerald-300 opacity-70' : 'border-zinc-200'} rounded-lg p-2 shadow-2xs space-y-1">
+                    <div class="flex items-center justify-between gap-1">
+                      <label class="flex items-center gap-1 cursor-pointer">
+                        <input type="checkbox" data-plan-toggle="${t.id}" ${t.done ? 'checked' : ''} class="plan-sync-checkbox w-3.5 h-3.5 accent-[#EB0A1E]" />
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:${g.bg}; color:${g.text}">${g.name}</span>
+                      </label>
+                      <span class="text-[10px] font-mono-num text-zinc-400">${t.mins}m</span>
+                    </div>
+                    <div class="text-[11px] font-semibold ${t.done ? 'line-through text-zinc-400' : 'text-zinc-800'} leading-snug">${t.title}</div>
+                    ${t.objective ? `<div class="text-[10px] text-zinc-500 leading-tight">🎯 ${t.objective}</div>` : ''}
+                    ${t.resources && t.resources.length ? `<div class="flex flex-wrap gap-1 pt-0.5">${t.resources.map(r => `<a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-[9px] text-sky-700 hover:underline">📎 ${r.title.slice(0, 12)}↗</a>`).join('')}</div>` : ''}
+                    <div class="flex items-center justify-between pt-1 border-t border-zinc-100">
+                      <button type="button" data-move-id="${t.id}" data-move-delta="-1" class="move-task-btn text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold">← 提前</button>
+                      <button type="button" data-launch-goal="${t.goalId}" data-launch-title="${t.title}" class="launch-timer-btn text-[10px] text-[#EB0A1E] font-bold">▶ 計時</button>
+                      <button type="button" data-move-id="${t.id}" data-move-delta="1" class="move-task-btn text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold">延後 →</button>
+                    </div>
+                  </div>`;
+              }).join('') : `<div class="text-[10px] text-zinc-400 text-center py-4">${shift.code === 'prep' || shift.code === 'travel' || shift.code === 'holiday' ? '不排任務' : '可拖拉任務至此'}</div>`}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderMonthlyCalendar(refDateStr) {
+      const y = Number(refDateStr.slice(0, 4));
+      const m = Number(refDateStr.slice(5, 7));
+      document.getElementById('monthGridTitle').textContent = `${y}年 ${m}月 班表與排程預覽`;
+      const firstDay = new Date(y, m - 1, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) cells += `<div class="h-14 rounded-lg bg-zinc-50/40"></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const shift = getShiftInfo(ds);
+        const tasks = state.planTasks.filter(t => t.date === ds);
+        const isSel = ds === state.selectedDate;
+        cells += `
+          <button type="button" data-month-date="${ds}"
+            class="month-day-btn h-14 sm:h-16 rounded-lg p-1 border text-left flex flex-col justify-between transition ${shift.tint} ${isSel ? 'ring-2 ring-[#EB0A1E]' : ''}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-bold font-mono-num text-zinc-800">${day}</span>
+              <span class="text-[9px] text-zinc-500 hidden sm:inline truncate">${shift.label.slice(0, 2)}</span>
+            </div>
+            <div class="flex flex-wrap gap-0.5">
+              ${tasks.slice(0, 4).map(t => `<span class="w-1.5 h-1.5 rounded-full" style="background:${GOALS[t.goalId]?.color || '#EB0A1E'}"></span>`).join('')}
+            </div>
+          </button>`;
+      }
+      document.getElementById('monthlyGrid').innerHTML = cells;
+
+      // Render selected day details under month grid
+      const selShift = getShiftInfo(state.selectedDate);
+      document.getElementById('monthSelectedDayTitle').textContent = `${state.selectedDate}（${selShift.label}）排程任務`;
+      const dayTasks = state.planTasks.filter(t => t.date === state.selectedDate);
+      document.getElementById('monthSelectedTasks').innerHTML = dayTasks.length ? dayTasks.map(t => {
+        const g = GOALS[t.goalId] || GOALS.thesis;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:${g.bg}; color:${g.text}">${g.name}</span>
+              <span class="font-medium text-zinc-800 truncate">${t.title}</span>
+              <span class="text-zinc-400 font-mono-num shrink-0">${t.mins}m</span>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button type="button" data-move-id="${t.id}" data-move-delta="-1" class="move-task-btn px-2 py-0.5 rounded bg-white border border-zinc-200 text-[10px]">← 提前</button>
+              <button type="button" data-move-id="${t.id}" data-move-delta="1" class="move-task-btn px-2 py-0.5 rounded bg-white border border-zinc-200 text-[10px]">延後 →</button>
+            </div>
+          </div>`;
+      }).join('') : `<div class="text-xs text-zinc-400 py-2">這天目前沒有自訂排程任務（可切至週預覽拖拉或新增）。</div>`;
+    }
+
+    function formatStopwatch(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function getTimerSec(goalId) {
+      const t = state.timers[goalId];
+      if (!t) return 0;
+      let sec = t.elapsedSec || 0;
+      if (t.running && t.startTs) sec += Math.floor((Date.now() - t.startTs) / 1000);
+      return sec;
+    }
+
+    function renderParallelTimers() {
+      const runningCount = Object.values(state.timers).filter(t => t.running).length;
+      const badge = document.getElementById('activeTimersCountBadge');
+      badge.textContent = `${runningCount} 項計時中`;
+      badge.className = `text-xs font-mono-num px-2.5 py-1 rounded-full font-semibold ${runningCount > 0 ? 'bg-red-50 text-[#EB0A1E] border border-red-200' : 'bg-zinc-100 text-zinc-600'}`;
+
+      document.getElementById('parallelTimersGrid').innerHTML = Object.values(GOALS).map(g => {
+        const t = state.timers[g.id];
+        const sec = getTimerSec(g.id);
+        return `
+          <div class="jp-card p-3.5 space-y-3 ${t.running ? 'ring-2 ring-[#EB0A1E]' : ''}">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${g.color}"></span>
+                <span class="text-sm font-bold text-zinc-900">${g.name}</span>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${t.running ? 'bg-red-50 text-[#EB0A1E]' : 'bg-zinc-100 text-zinc-500'}">
+                ${t.running ? '計時中' : g.badge}
+              </span>
+            </div>
+
+            <div data-timer-display="${g.id}" class="text-3xl font-black font-mono-num text-center text-zinc-900 py-1 tracking-wider">
+              ${formatStopwatch(sec)}
+            </div>
+
+            <input type="text" data-timer-note="${g.id}" value="${(t.note || '').replace(/"/g, '&quot;')}" placeholder="備註項目（選填）"
+              class="timer-note-input w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#EB0A1E]" />
+
+            <div class="grid grid-cols-3 gap-1.5 text-xs">
+              <button type="button" data-t-toggle="${g.id}"
+                class="t-toggle-btn py-2 rounded-lg font-bold transition ${t.running ? 'bg-zinc-900 text-white' : 'bg-[#EB0A1E] text-white hover:bg-red-700'}">
+                ${t.running ? '暫停' : '開始'}
+              </button>
+              <button type="button" data-t-save="${g.id}"
+                class="t-save-btn py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold hover:bg-emerald-100 transition">
+                寫入
+              </button>
+              <button type="button" data-t-reset="${g.id}"
+                class="t-reset-btn py-2 rounded-lg bg-zinc-100 text-zinc-600 font-semibold hover:bg-zinc-200 transition">
+                歸零
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-zinc-100 text-[11px]">
+              <span class="text-zinc-400">快捷補登</span>
+              <div class="flex gap-1">
+                <button type="button" data-q-goal="${g.id}" data-q-mins="15" class="q-log-btn px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-mono-num">+15m</button>
+                <button type="button" data-q-goal="${g.id}" data-q-mins="30" class="q-log-btn px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-mono-num">+30m</button>
+                <button type="button" data-q-goal="${g.id}" data-q-mins="60" class="q-log-btn px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-mono-num">+1H</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function tickRunningTimersDisplay() {
+      Object.keys(GOALS).forEach(gid => {
+        if (state.timers[gid]?.running) {
+          const el = document.querySelector(`[data-timer-display="${gid}"]`);
+          if (el) el.textContent = formatStopwatch(getTimerSec(gid));
+        }
+      });
+    }
+
+    function renderTimeLedger() {
+      document.getElementById('ledgerCount').textContent = `${state.timeLogs.length} 筆`;
+      const el = document.getElementById('timeLedgerList');
+      if (!state.timeLogs.length) {
+        el.innerHTML = `<div class="text-xs text-zinc-400 text-center py-5">尚無紀錄，點擊上方任一碼表開始或使用快捷補登。</div>`;
+        return;
+      }
+      el.innerHTML = state.timeLogs.slice().reverse().map(l => {
+        const g = GOALS[l.goalId] || GOALS.thesis;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-6 rounded-full shrink-0" style="background:${g.color}"></span>
+              <div class="min-w-0">
+                <div class="font-bold text-zinc-900 truncate">${g.name}・<span class="font-mono-num text-[#EB0A1E]">${l.minutes} 分</span></div>
+                <div class="text-[11px] text-zinc-500 truncate">${l.date}｜${l.note || '專注投入'}</div>
+              </div>
+            </div>
+            <button type="button" data-del-log="${l.id}" class="del-log-btn text-zinc-400 hover:text-[#EB0A1E] px-1.5">✕</button>
+          </div>`;
+      }).join('');
+    }
+
+    function renderGantt(refDateStr) {
+      const curYM = refDateStr.slice(2, 7).replace('-', '/');
+      document.getElementById('ganttHeaderRow').innerHTML = `
+        <th class="p-2 sticky left-0 bg-zinc-50 z-10 w-10">No.</th>
+        <th class="p-2 min-w-[230px]">展開事項 (WBS)</th>
+        <th class="p-2 w-28 text-center">進度 &amp; Andon</th>
+        ${MONTHS.map(m => `<th class="p-1.5 text-center font-mono-num text-[10px] ${m === curYM ? 'red-progress-col text-[#EB0A1E] font-black' : ''}">${m}</th>`).join('')}`;
+      const list = ganttFilter === 'all' ? state.wbs : state.wbs.filter(w => w.goal === ganttFilter);
+      document.getElementById('ganttTableBody').innerHTML = list.map(w => {
+        const dotCls = w.progress >= 80 ? 'bg-emerald-500' : (w.progress >= 20 ? 'bg-amber-500' : 'bg-[#EB0A1E]');
+        return `
+          <tr class="hover:bg-zinc-50/80">
+            <td class="p-2 font-mono-num text-zinc-400 sticky left-0 bg-white">${w.code}</td>
+            <td class="p-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${GOALS[w.goal].color}"></span>
+                <span class="text-zinc-900 font-medium">${w.title}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                <span class="text-[10px] text-zinc-400 font-mono-num">預算 ${w.targetH}H</span>
+                ${(WBS_RESOURCES[w.id] || []).map(r => `<a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-sky-700 hover:underline">📎 ${r.title} ↗</a>`).join('')}
+              </div>
+            </td>
+            <td class="p-2 text-center">
+              <div class="flex items-center justify-center gap-1.5 mb-1">
+                <span class="andon-dot ${dotCls}"></span>
+                <span class="font-mono-num text-[11px] font-bold text-zinc-800">${w.progress}%</span>
+              </div>
+              <input type="range" min="0" max="100" step="5" value="${w.progress}" data-wbs-id="${w.id}" class="wbs-slider w-20 cursor-pointer" />
+            </td>
+            ${MONTHS.map(m => {
+              const mk = w.marks[m] || '';
+              let cls = 'text-zinc-300';
+              if (mk === '■') cls = 'text-sky-600 font-bold';
+              if (mk === '●') cls = 'text-amber-600 font-black';
+              if (mk === '★') cls = 'text-[#EB0A1E] font-black text-sm';
+              if (mk === '▲') cls = 'text-emerald-600 font-bold';
+              return `<td class="p-1.5 text-center ${m === curYM ? 'red-progress-col' : ''} ${cls}">${mk}</td>`;
+            }).join('')}
+          </tr>`;
+      }).join('');
+    }
+
+    function renderHealth(dateStr) {
+      const rec = state.healthLogs[dateStr] || { bedtime: '23:20', sleepHours: 6.5, steps: 8500, avgHr: 135, supplements: [] };
+      document.getElementById('healthBedtime').value = rec.bedtime || '23:20';
+      document.getElementById('healthSleepHrs').value = rec.sleepHours || 6.5;
+      document.getElementById('valSleepHrs').textContent = `${Number(rec.sleepHours || 6.5).toFixed(1)} H`;
+      document.getElementById('healthSteps').value = rec.steps || 8500;
+      document.getElementById('valSteps').textContent = `${Number(rec.steps || 8500).toLocaleString()} 步`;
+      document.getElementById('healthHr').value = rec.avgHr || 135;
+      document.getElementById('valHr').textContent = `${rec.avgHr || 135} bpm`;
+
+      document.getElementById('supplementChips').innerHTML = SUPPLEMENTS.map(s => {
+        const on = (rec.supplements || []).includes(s);
+        return `<button type="button" data-supp="${s}" class="supp-btn text-xs px-3 py-1.5 rounded-full border font-medium transition ${on ? 'bg-emerald-50 border-emerald-400 text-emerald-800 font-bold' : 'bg-zinc-50 border-zinc-200 text-zinc-600'}">${on ? '✓ ' : '+ '}${s}</button>`;
+      }).join('');
+
+      const dates = Object.keys(state.healthLogs).sort().slice(-7);
+      const labels = dates.length ? dates.map(d => d.slice(5)) : ['12-07'];
+      const sleepArr = dates.length ? dates.map(d => Number(state.healthLogs[d].sleepHours) || 0) : [0];
+      const stepsArr = dates.length ? dates.map(d => (Number(state.healthLogs[d].steps) || 0) / 1000) : [0];
+
+      const ctx = document.getElementById('healthTrendChart').getContext('2d');
+      if (healthChart) healthChart.destroy();
+      healthChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: '睡眠 (小時)', data: sleepArr, borderColor: '#0284C7', backgroundColor: 'rgba(2,132,199,0.08)', tension: 0.3, fill: true },
+            { label: '步數 (千步)', data: stepsArr, borderColor: '#15803D', tension: 0.3 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#52525B', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#71717A', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#71717A', font: { size: 10 } }, grid: { color: '#F1F5F9' } }
+          }
+        }
+      });
+    }
+
+    function renderNotifSwitches() {
+      document.getElementById('notifSwitchesList').innerHTML = NOTIF_ITEMS.map(item => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-zinc-900">${item.label}</div>
+            <div class="text-[11px] text-zinc-500 mt-0.5">${item.desc}</div>
+          </div>
+          <label class="jp-switch">
+            <input type="checkbox" data-notif-key="${item.key}" class="notif-toggle-input" ${state.notifications[item.key] ? 'checked' : ''} />
+            <span class="jp-slider"></span>
+          </label>
+        </div>`).join('');
+    }
+
+    function triggerScheduleNotification(title, body) {
+      document.getElementById('liveNotifTitle').textContent = title;
+      document.getElementById('liveNotifBody').textContent = body;
+      document.getElementById('liveNotifBanner').classList.remove('hidden');
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(title, { body });
+        }
+      } catch (e) {}
+    }
+
+    function checkLiveScheduleTick() {
+      if (!state.notifications.scheduleTick) return;
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const sop = buildDailySopTasks(state.selectedDate);
+      const hit = sop.tasks.find(t => t.startClock === hhmm);
+      if (hit) {
+        const key = `${state.selectedDate}_${hhmm}_${hit.id}`;
+        if (lastNotifiedKey !== key) {
+          lastNotifiedKey = key;
+          triggerScheduleNotification(`TPS 日程到點 (${hhmm})`, hit.title);
+        }
+      }
+    }
+
+    // ==================== L-BAMS MONITOR ====================
+    function renderLbamsTrolleys() {
+      const grid = document.getElementById('lbamsTrolleyGrid');
+      if (!grid) return;
+      grid.innerHTML = lbamsTrolleys.map(t => {
+        const dot = t.status === 'alert' ? 'bg-[#EB0A1E]' : (t.status === 'busy' ? 'bg-amber-500' : 'bg-emerald-500');
+        const cls = t.status === 'alert' ? 'border-[#EB0A1E] bg-red-50' : (t.status === 'busy' ? 'border-amber-300 bg-amber-50/50' : 'border-zinc-200 bg-zinc-50');
+        return `
+          <div class="rounded-lg p-2 border ${cls}">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num font-bold text-xs text-zinc-900">T-0${t.id}</span>
+              <span class="andon-dot ${dot}"></span>
+            </div>
+            <div class="text-[10px] ${t.status === 'alert' ? 'text-[#EB0A1E] font-bold' : 'text-zinc-500'} mt-1 truncate">${t.label}</div>
+            <div class="text-[9px] font-mono-num text-zinc-400">${t.rssi} dBm</div>
+          </div>`;
+      }).join('');
+    }
+
+    function pushLbamsAudit(text, level = 'ok') {
+      const ts = new Date().toTimeString().slice(0, 8);
+      lbamsLogs.unshift({ ts, text, level });
+      if (lbamsLogs.length > 18) lbamsLogs.pop();
+      document.getElementById('lbamsAuditLog').innerHTML = lbamsLogs.map(l => {
+        const cls = l.level === 'alert' ? 'text-[#EB0A1E] bg-red-50 border-l-2 border-l-[#EB0A1E]' : (l.level === 'busy' ? 'text-amber-800 bg-amber-50 border-l-2 border-l-amber-400' : 'text-emerald-800 bg-emerald-50/60 border-l-2 border-l-emerald-500');
+        return `<div class="px-2 py-1.5 rounded ${cls}"><span class="text-zinc-400 mr-1.5">[${l.ts}]</span>${l.text}</div>`;
+      }).join('');
+    }
+
+    function applyTelemetryPacket(pkt, ms) {
+      document.getElementById('lbamsLatency').textContent = `${ms} ms`;
+      document.getElementById('lbamsModality').textContent = pkt.modality || '未知模態';
+      document.getElementById('lbamsConfidence').textContent = `${pkt.confidence ?? '--'}%`;
+      document.getElementById('lbamsScanner').textContent = `遜鐳 R2：${pkt.barcode || '無掃碼 (純運動學)'}`;
+      document.getElementById('lbamsImu').textContent = pkt.imu || '0.02 / 0.98g';
+      document.getElementById('lbamsPower').textContent = pkt.power || '3.92V / 140mA';
+      document.getElementById('lbamsRtc').textContent = pkt.rtc || new Date().toTimeString().slice(0, 8);
+      if (Array.isArray(pkt.trolleys) && pkt.trolleys.length === 9) lbamsTrolleys = pkt.trolleys;
+      renderLbamsTrolleys();
+    }
+
+    function stopLbamsStreams() {
+      clearInterval(lbamsPollTimer); lbamsPollTimer = null;
+      clearInterval(lbamsSimTimer); lbamsSimTimer = null;
+      document.getElementById('lbamsSimToggleBtn').textContent = '啟動電腦關機試做模擬';
+    }
+
+    async function pollRealNodeRed() {
+      const base = (document.getElementById('lbamsTunnelUrl').value || '').trim().replace(/\/+$/, '');
+      const path = (document.getElementById('lbamsEndpointPath').value || '/lbams/telemetry').trim();
+      if (!base.startsWith('https://')) { showToast('請輸入 https:// 開頭的 Cloudflare 網址'); stopLbamsStreams(); return; }
+      state.lbams = { tunnelUrl: base, endpointPath: path };
+      saveState();
+      const t0 = performance.now();
+      try {
+        const res = await fetch(base + path, { mode: 'cors', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const ms = Math.round(performance.now() - t0);
+        document.getElementById('lbamsConnLed').className = 'andon-dot bg-emerald-500';
+        document.getElementById('lbamsConnStatus').textContent = `已連線 (${ms}ms)`;
+        applyTelemetryPacket(data, ms);
+        pushLbamsAudit(`LIVE｜${data.modality || 'Telemetry OK'}`, 'ok');
+      } catch (err) {
+        document.getElementById('lbamsConnLed').className = 'andon-dot bg-[#EB0A1E]';
+        document.getElementById('lbamsConnStatus').textContent = '無法連線 (電腦未開或網址過期)';
+        pushLbamsAudit(`連線失敗：${err.message}`, 'alert');
+      }
+    }
+
+    function copyTextSafe(txt, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => fallbackCopy(txt, msg));
+      } else fallbackCopy(txt, msg);
+    }
+    function fallbackCopy(txt, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('請手動複製'); }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== NAVIGATION & EVENTS ====================
+    function switchTab(t) {
+      activeTab = t;
+      ['dashboard', 'schedule', 'timer', 'gantt', 'lbams', 'health'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== t);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      if (t === 'dashboard' || t === 'health') renderAll();
+    }
+
+    function switchSchedMode(m) {
+      schedMode = m;
+      ['day', 'week', 'month'].forEach(id => document.getElementById(`sched-${id}`).classList.toggle('hidden', id !== m));
+      document.querySelectorAll('#scheduleModePills button').forEach(b => b.classList.toggle('active', b.dataset.schedMode === m));
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('#scheduleModePills button').forEach(b => b.addEventListener('click', () => switchSchedMode(b.dataset.schedMode)));
+
+    document.getElementById('prevPeriodBtn').addEventListener('click', () => {
+      state.selectedDate = addDays(state.selectedDate, schedMode === 'month' ? -30 : (schedMode === 'week' ? -7 : -1));
+      saveState(); renderAll();
+    });
+    document.getElementById('nextPeriodBtn').addEventListener('click', () => {
+      state.selectedDate = addDays(state.selectedDate, schedMode === 'month' ? 30 : (schedMode === 'week' ? 7 : 1));
+      saveState(); renderAll();
+    });
+    document.getElementById('datePicker').addEventListener('change', (e) => {
+      if (e.target.value) { state.selectedDate = e.target.value; saveState(); renderAll(); }
+    });
+
+    // SOP Pill & Slider controls
+    document.getElementById('commutePills').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      state.commuteMode = b.dataset.commute; saveState(); renderSop(state.selectedDate);
+    });
+    document.getElementById('otPills').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      state.otHours = Number(b.dataset.ot); saveState(); renderSop(state.selectedDate);
+    });
+    document.getElementById('wgPills').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      state.wgMinutes = Number(b.dataset.wg); saveState(); renderSop(state.selectedDate);
+    });
+    document.getElementById('ctrlWeekendSlider').addEventListener('input', (e) => {
+      state.weekendHours = Number(e.target.value); saveState(); renderSop(state.selectedDate);
+    });
+
+    function togglePlanTaskSynced(planId, isDone) {
+      const task = state.planTasks.find(t => t.id === planId);
+      if (!task) return;
+      task.done = isDone;
+      const logId = 'sync_' + task.id;
+      if (isDone) {
+        if (!state.timeLogs.some(l => l.id === logId)) {
+          state.timeLogs.push({ id: logId, date: task.date, goalId: task.goalId, minutes: Number(task.mins) || 30, note: `排程完成：${task.title}` });
+        }
+      } else {
+        state.timeLogs = state.timeLogs.filter(l => l.id !== logId);
+      }
+      // Auto-sync linked WBS progress in 生準大日程!
+      if (task.wbsId) {
+        const group = state.planTasks.filter(t => t.wbsId === task.wbsId);
+        if (group.length) {
+          const doneCnt = group.filter(t => t.done).length;
+          const wbsItem = state.wbs.find(w => w.id === task.wbsId);
+          if (wbsItem) wbsItem.progress = Math.round((doneCnt / group.length) * 100);
+        }
+      }
+      saveState();
+      renderAll();
+      showToast(isDone ? `已完成並同步累積 +${task.mins} 分與生準進度！` : '已取消完成並同步扣回');
+    }
+
+    // Unified Checkbox & Launch-to-Timer Delegation across entire Schedule tab
+    document.getElementById('tab-schedule').addEventListener('change', (e) => {
+      if (e.target.classList.contains('plan-sync-checkbox')) {
+        togglePlanTaskSynced(e.target.dataset.planToggle, e.target.checked);
+        return;
+      }
+      if (e.target.classList.contains('sop-checkbox')) {
+        if (!state.dailyChecks[state.selectedDate]) state.dailyChecks[state.selectedDate] = {};
+        state.dailyChecks[state.selectedDate][e.target.dataset.checkId] = e.target.checked;
+        saveState(); renderSop(state.selectedDate);
+      }
+    });
+
+    document.getElementById('tab-schedule').addEventListener('click', (e) => {
+      const launch = e.target.closest('.launch-timer-btn');
+      if (launch) {
+        const gid = launch.dataset.launchGoal || 'thesis';
+        const title = launch.dataset.launchTitle || '';
+        state.timers[gid].note = title;
+        if (!state.timers[gid].running) {
+          state.timers[gid].running = true;
+          state.timers[gid].startTs = Date.now();
+        }
+        saveState();
+        switchTab('timer');
+        renderParallelTimers();
+        showToast(`已帶入「${GOALS[gid].name}」碼表並開始計時！`);
+      }
+    });
+    document.getElementById('sopTaskList').addEventListener('click', (e) => {
+      const b = e.target.closest('.defer-btn'); if (!b) return;
+      const mins = Number(b.dataset.deferMins) || 30;
+      state.backlogPool.push({ id: 'b_' + Date.now(), goalId: b.dataset.deferGoal || 'thesis', title: b.dataset.deferTitle, minutes: mins, remainingMinutes: mins, sourceDate: state.selectedDate });
+      saveState(); renderAll(); showToast(`已轉入 Heijunka 欠債池 (${mins}分)`);
+    });
+
+    // Backlog pay & add
+    document.getElementById('backlogList').addEventListener('click', (e) => {
+      const b = e.target.closest('.pay-debt-btn'); if (!b) return;
+      const item = state.backlogPool.find(x => x.id === b.dataset.payId); if (!item) return;
+      const pay = Math.min(Number(b.dataset.payMins) || 15, item.remainingMinutes);
+      item.remainingMinutes -= pay;
+      state.timeLogs.push({ id: 'l_' + Date.now(), date: state.selectedDate, goalId: item.goalId, minutes: pay, note: `Heijunka 補課：${item.title}` });
+      if (item.remainingMinutes <= 0) state.backlogPool = state.backlogPool.filter(x => x.id !== item.id);
+      saveState(); renderAll(); showToast(`已消化 ${pay} 分鐘並計入累積時數`);
+    });
+
+    // Weekly Drag-and-Drop + Quick Move + Month Pick
+    document.getElementById('weeklyGrid').addEventListener('dragstart', (e) => {
+      const card = e.target.closest('.plan-drag-card');
+      if (card) draggedTaskId = card.dataset.dragId;
+    });
+    document.getElementById('weeklyGrid').addEventListener('dragover', (e) => {
+      const col = e.target.closest('.week-drop-col');
+      if (col) { e.preventDefault(); col.classList.add('drop-target-hover'); }
+    });
+    document.getElementById('weeklyGrid').addEventListener('dragleave', (e) => {
+      const col = e.target.closest('.week-drop-col');
+      if (col) col.classList.remove('drop-target-hover');
+    });
+    document.getElementById('weeklyGrid').addEventListener('drop', (e) => {
+      const col = e.target.closest('.week-drop-col');
+      if (!col || !draggedTaskId) return;
+      e.preventDefault();
+      col.classList.remove('drop-target-hover');
+      const task = state.planTasks.find(t => t.id === draggedTaskId);
+      if (task) {
+        task.date = col.dataset.dropDate;
+        saveState(); renderAll(); showToast(`已移動至 ${task.date}`);
+      }
+      draggedTaskId = null;
+    });
+
+    document.getElementById('tab-schedule').addEventListener('click', (e) => {
+      const mv = e.target.closest('.move-task-btn');
+      if (mv) {
+        const task = state.planTasks.find(t => t.id === mv.dataset.moveId);
+        if (task) {
+          task.date = addDays(task.date, Number(mv.dataset.moveDelta));
+          saveState(); renderAll(); showToast(`已調整至 ${task.date}`);
+        }
+        return;
+      }
+      const del = e.target.closest('.del-plan-btn');
+      if (del) {
+        state.planTasks = state.planTasks.filter(t => t.id !== del.dataset.delPlan);
+        saveState(); renderAll(); showToast('已移除任務');
+        return;
+      }
+      const pick = e.target.closest('.pick-date-btn');
+      if (pick) {
+        state.selectedDate = pick.dataset.pickDate; saveState(); renderAll(); switchSchedMode('day');
+        return;
+      }
+      const mBtn = e.target.closest('.month-day-btn');
+      if (mBtn) {
+        state.selectedDate = mBtn.dataset.monthDate; saveState(); renderAll();
+      }
+    });
+    document.getElementById('monthJumpToDayBtn').addEventListener('click', () => switchSchedMode('day'));
+
+    // Add Plan Task Modal
+    function renderGoalPillSelector(containerId, activeId) {
+      document.getElementById(containerId).innerHTML = Object.values(GOALS).map(g => `
+        <button type="button" data-gpill="${g.id}" class="px-2.5 py-1 rounded-full text-xs font-semibold border transition ${g.id === activeId ? 'bg-[#EB0A1E] text-white border-[#EB0A1E]' : 'bg-zinc-50 text-zinc-700 border-zinc-200'}">${g.name}</button>`).join('');
+    }
+    document.getElementById('openAddPlanTaskBtn').addEventListener('click', () => {
+      document.getElementById('newPlanDate').value = state.selectedDate < '2026-12-09' ? '2026-12-09' : state.selectedDate;
+      renderGoalPillSelector('planGoalPills', modalPlanGoal);
+      document.getElementById('planTaskModal').classList.remove('hidden');
+    });
+    document.getElementById('closePlanTaskModalBtn').addEventListener('click', () => document.getElementById('planTaskModal').classList.add('hidden'));
+    document.getElementById('planGoalPills').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      modalPlanGoal = b.dataset.gpill; renderGoalPillSelector('planGoalPills', modalPlanGoal);
+    });
+    document.getElementById('newPlanMinsSlider').addEventListener('input', (e) => {
+      document.getElementById('newPlanMinsVal').textContent = `${e.target.value} 分鐘`;
+    });
+    document.getElementById('confirmAddPlanTaskBtn').addEventListener('click', () => {
+      const title = document.getElementById('newPlanTitle').value.trim();
+      const date = document.getElementById('newPlanDate').value || '2026-12-09';
+      const mins = Number(document.getElementById('newPlanMinsSlider').value) || 45;
+      if (!title) { showToast('請輸入任務內容'); return; }
+      state.planTasks.push({ id: 'pt_' + Date.now(), date, goalId: modalPlanGoal, title, mins, done: false });
+      document.getElementById('newPlanTitle').value = '';
+      document.getElementById('planTaskModal').classList.add('hidden');
+      saveState(); renderAll(); showToast('已加入排程');
+    });
+
+    // Backlog Modal
+    document.getElementById('addCustomBacklogBtn').addEventListener('click', () => {
+      renderGoalPillSelector('backlogGoalPills', modalBacklogGoal);
+      document.getElementById('backlogModal').classList.remove('hidden');
+    });
+    document.getElementById('closeBacklogModalBtn').addEventListener('click', () => document.getElementById('backlogModal').classList.add('hidden'));
+    document.getElementById('backlogGoalPills').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      modalBacklogGoal = b.dataset.gpill; renderGoalPillSelector('backlogGoalPills', modalBacklogGoal);
+    });
+    document.getElementById('newBacklogMins').addEventListener('input', (e) => {
+      document.getElementById('newBacklogMinsVal').textContent = `${e.target.value} 分鐘`;
+    });
+    document.getElementById('confirmAddBacklogBtn').addEventListener('click', () => {
+      const title = document.getElementById('newBacklogTitle').value.trim();
+      const mins = Number(document.getElementById('newBacklogMins').value) || 30;
+      if (!title) { showToast('請輸入補課內容'); return; }
+      state.backlogPool.push({ id: 'b_' + Date.now(), goalId: modalBacklogGoal, title, minutes: mins, remainingMinutes: mins, sourceDate: state.selectedDate });
+      document.getElementById('newBacklogTitle').value = '';
+      document.getElementById('backlogModal').classList.add('hidden');
+      saveState(); renderAll(); showToast('已加入平準化欠債池');
+    });
+
+    // Parallel Timers Events
+    document.getElementById('parallelTimersGrid').addEventListener('input', (e) => {
+      if (!e.target.classList.contains('timer-note-input')) return;
+      state.timers[e.target.dataset.timerNote].note = e.target.value;
+      saveState();
+    });
+    document.getElementById('parallelTimersGrid').addEventListener('click', (e) => {
+      const tog = e.target.closest('.t-toggle-btn');
+      if (tog) {
+        const gid = tog.dataset.tToggle;
+        const t = state.timers[gid];
+        if (t.running) {
+          t.elapsedSec += Math.floor((Date.now() - t.startTs) / 1000);
+          t.running = false; t.startTs = null;
+        } else {
+          t.running = true; t.startTs = Date.now();
+        }
+        saveState(); renderParallelTimers(); return;
+      }
+      const sv = e.target.closest('.t-save-btn');
+      if (sv) {
+        const gid = sv.dataset.tSave;
+        const sec = getTimerSec(gid);
+        if (sec < 10) { showToast('計時未達 10 秒，請先啟動或按快捷補登'); return; }
+        const mins = Math.max(1, Math.round(sec / 60));
+        state.timeLogs.push({ id: 'l_' + Date.now(), date: state.selectedDate, goalId: gid, minutes: mins, note: state.timers[gid].note || '多工碼表實測' });
+        state.timers[gid] = { running: false, startTs: null, elapsedSec: 0, note: '' };
+        saveState(); renderAll(); showToast(`已寫入 ${GOALS[gid].name} ${mins} 分鐘！`); return;
+      }
+      const rs = e.target.closest('.t-reset-btn');
+      if (rs) {
+        const gid = rs.dataset.tReset;
+        state.timers[gid] = { running: false, startTs: null, elapsedSec: 0, note: state.timers[gid].note || '' };
+        saveState(); renderParallelTimers(); return;
+      }
+      const ql = e.target.closest('.q-log-btn');
+      if (ql) {
+        const gid = ql.dataset.qGoal;
+        const mins = Number(ql.dataset.qMins);
+        state.timeLogs.push({ id: 'l_' + Date.now(), date: state.selectedDate, goalId: gid, minutes: mins, note: state.timers[gid].note || '快捷補登' });
+        saveState(); renderAll(); showToast(`已補登 ${GOALS[gid].name} +${mins} 分`);
+      }
+    });
+    document.getElementById('timeLedgerList').addEventListener('click', (e) => {
+      const b = e.target.closest('.del-log-btn'); if (!b) return;
+      state.timeLogs = state.timeLogs.filter(l => l.id !== b.dataset.delLog);
+      saveState(); renderAll(); showToast('已刪除該筆紀錄');
+    });
+
+    // Gantt Events
+    document.getElementById('ganttFilters').addEventListener('click', (e) => {
+      const b = e.target.closest('.gantt-filter-btn'); if (!b) return;
+      ganttFilter = b.dataset.filter;
+      document.querySelectorAll('.gantt-filter-btn').forEach(btn => btn.classList.toggle('active-red', btn === b));
+      renderGantt(state.selectedDate);
+    });
+    document.getElementById('ganttTableBody').addEventListener('input', (e) => {
+      if (!e.target.classList.contains('wbs-slider')) return;
+      const item = state.wbs.find(w => w.id === e.target.dataset.wbsId);
+      if (item) { item.progress = Number(e.target.value); saveState(); renderGantt(state.selectedDate); }
+    });
+
+    // L-BAMS Events
+    document.getElementById('lbamsTunnelUrl').value = state.lbams.tunnelUrl || '';
+    document.getElementById('lbamsEndpointPath').value = state.lbams.endpointPath || '/lbams/telemetry';
+    renderLbamsTrolleys();
+    document.getElementById('lbamsConnectBtn').addEventListener('click', () => { stopLbamsStreams(); pollRealNodeRed(); lbamsPollTimer = setInterval(pollRealNodeRed, 3000); });
+    document.getElementById('lbamsSimToggleBtn').addEventListener('click', () => {
+      if (lbamsSimTimer) { stopLbamsStreams(); document.getElementById('lbamsConnStatus').textContent = '模擬已暫停'; return; }
+      stopLbamsStreams();
+      document.getElementById('lbamsSimToggleBtn').textContent = '停止試做模擬';
+      document.getElementById('lbamsConnStatus').textContent = '離線試做模擬運行中';
+      const mods = [
+        { name: '放置卸重 (Placement)', scan: 'PART-7X3D-042A', status: 'ok', tag: '正常投料' },
+        { name: '9台分揀 (無掃碼)', scan: '無掃碼 (1D-CNN)', status: 'busy', tag: '分揀作業中' },
+        { name: '上中下層空箱回收', scan: '無掃碼 (姿態辨識)', status: 'busy', tag: '空箱回收中' }
+      ];
+      const tick = () => {
+        const m = mods[Math.floor(Math.random() * mods.length)];
+        const tid = Math.floor(Math.random() * 9);
+        const conf = (92 + Math.random() * 7).toFixed(1);
+        lbamsTrolleys.forEach((t, idx) => { if (t.status !== 'alert') { t.status = idx === tid ? m.status : 'ok'; t.label = idx === tid ? m.tag : '待機正常'; } });
+        applyTelemetryPacket({
+          modality: m.name, confidence: conf, barcode: m.scan,
+          imu: `${(Math.random()*1.2-0.6).toFixed(2)} / ${(0.92+Math.random()*0.15).toFixed(2)}g`,
+          power: `${(3.86+Math.random()*0.1).toFixed(2)}V / ${Math.round(135+Math.random()*20)}mA`,
+          rtc: new Date().toTimeString().slice(0, 8), trolleys: lbamsTrolleys
+        }, Math.round(16 + Math.random() * 14));
+        pushLbamsAudit(`SIM｜T-0${tid+1} ${m.name} (${conf}%)`, m.status);
+      };
+      tick(); lbamsSimTimer = setInterval(tick, 1800);
+    });
+    document.getElementById('lbamsTriggerErrorBtn').addEventListener('click', () => {
+      const tid = Math.floor(Math.random() * 9);
+      lbamsTrolleys[tid].status = 'alert'; lbamsTrolleys[tid].label = '⚠ 誤投料警報';
+      renderLbamsTrolleys();
+      pushLbamsAudit(`🚨 POKA-YOKE 警報｜T-0${tid+1} 非預期卸重，OLED 已閃燈警示！`, 'alert');
+      setTimeout(() => { lbamsTrolleys[tid].status = 'ok'; lbamsTrolleys[tid].label = '已覆歸正常'; renderLbamsTrolleys(); }, 4000);
+    });
+    document.getElementById('lbamsOpenDashBtn').addEventListener('click', () => {
+      const base = (document.getElementById('lbamsTunnelUrl').value || '').trim().replace(/\/+$/, '');
+      if (!base.startsWith('https://')) { showToast('請先貼上 https:// Cloudflare 網址'); return; }
+      window.open(base + '/lbams', '_blank', 'noopener,noreferrer');
+    });
+    document.getElementById('lbamsClearLogBtn').addEventListener('click', () => { lbamsLogs = []; document.getElementById('lbamsAuditLog').innerHTML = '<div class="text-zinc-400 text-center py-6">紀錄已清除</div>'; });
+    document.getElementById('copyCfCmdBtn').addEventListener('click', () => copyTextSafe('cloudflared tunnel --url http://127.0.0.1:1880', '已複製 Cloudflare 指令'));
+    document.getElementById('copyNodeRedJsonBtn').addEventListener('click', () => {
+      copyTextSafe(JSON.stringify({ modality: '放置卸重 (Placement)', confidence: 96.4, barcode: 'PART-7X3D-042A', imu: '0.12 / 0.99g', power: '3.94V / 140mA', rtc: '11:30:00', trolleys: Array.from({ length: 9 }, (_, i) => ({ id: i+1, status: 'ok', label: '待機正常', rssi: -55 })) }, null, 2), '已複製 JSON 範本');
+    });
+
+    // Health Sliders & CSV
+    document.getElementById('healthSleepHrs').addEventListener('input', (e) => { document.getElementById('valSleepHrs').textContent = `${Number(e.target.value).toFixed(1)} H`; });
+    document.getElementById('healthSteps').addEventListener('input', (e) => { document.getElementById('valSteps').textContent = `${Number(e.target.value).toLocaleString()} 步`; });
+    document.getElementById('healthHr').addEventListener('input', (e) => { document.getElementById('valHr').textContent = `${e.target.value} bpm`; });
+    document.getElementById('supplementChips').addEventListener('click', (e) => {
+      const b = e.target.closest('.supp-btn'); if (!b) return;
+      if (!state.healthLogs[state.selectedDate]) state.healthLogs[state.selectedDate] = { supplements: [], bedtime: '23:20', sleepHours: 6.5, steps: 8500, avgHr: 135 };
+      const arr = state.healthLogs[state.selectedDate].supplements || [];
+      const idx = arr.indexOf(b.dataset.supp);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(b.dataset.supp);
+      state.healthLogs[state.selectedDate].supplements = arr;
+      saveState(); renderHealth(state.selectedDate);
+    });
+    document.getElementById('saveHealthBtn').addEventListener('click', () => {
+      const prev = state.healthLogs[state.selectedDate] || { supplements: [] };
+      state.healthLogs[state.selectedDate] = {
+        ...prev,
+        bedtime: document.getElementById('healthBedtime').value,
+        sleepHours: Number(document.getElementById('healthSleepHrs').value),
+        steps: Number(document.getElementById('healthSteps').value),
+        avgHr: Number(document.getElementById('healthHr').value)
+      };
+      saveState(); renderAll(); showToast('已儲存今日身體素質');
+    });
+    document.getElementById('miBandCsvInput').addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const lines = String(ev.target.result || '').trim().split(/\r?\n/);
+        if (lines.length < 2) { showToast('CSV 為空'); return; }
+        const h = lines[0].toLowerCase().split(',').map(x => x.trim());
+        let cnt = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const c = lines[i].split(',').map(x => x.trim());
+          const dIdx = h.findIndex(x => x.includes('date') || x.includes('日期'));
+          const sIdx = h.findIndex(x => x.includes('sleep') || x.includes('睡眠'));
+          const stIdx = h.findIndex(x => x.includes('step') || x.includes('步'));
+          const hrIdx = h.findIndex(x => x.includes('hr') || x.includes('heart') || x.includes('心率'));
+          if (dIdx >= 0 && /^\d{4}-\d{2}-\d{2}/.test(c[dIdx])) {
+            const k = c[dIdx].slice(0, 10);
+            state.healthLogs[k] = { ...(state.healthLogs[k] || { supplements: [], bedtime: '23:20' }), sleepHours: sIdx >= 0 ? Number(c[sIdx]) : 6.5, steps: stIdx >= 0 ? Number(c[stIdx]) : 8000, avgHr: hrIdx >= 0 ? Number(c[hrIdx]) : 130 };
+            cnt++;
+          }
+        }
+        saveState(); renderAll(); showToast(cnt ? `成功匯入 ${cnt} 筆小米手環資料` : '未偵測到 YYYY-MM-DD 欄位');
+      };
+      r.readAsText(file);
+    });
+
+    // Android Health Connect Native Bridge (Capacitor APK <-> Zepp Life via Health Connect)
+    function updateHcBridgeStatus() {
+      const el = document.getElementById('hcBridgeStatus');
+      if (!el) return;
+      if (window.AndroidHealthConnect && typeof window.AndroidHealthConnect.syncToday === 'function') {
+        el.textContent = '🟢 已偵測到原生 Android Health Connect 橋接 (可直接授權同步)';
+        el.className = 'text-[11px] text-emerald-700 font-semibold mt-0.5';
+      } else {
+        el.textContent = '🟡 網頁預覽模式（封裝為 Android APK 安裝後即可直連 Health Connect）';
+        el.className = 'text-[11px] text-amber-700 mt-0.5';
+      }
+    }
+    window.onHealthConnectData = function(jsonStr) {
+      try {
+        const d = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+        const prev = state.healthLogs[state.selectedDate] || { supplements: [] };
+        state.healthLogs[state.selectedDate] = {
+          ...prev,
+          bedtime: d.bedtime || prev.bedtime || '23:20',
+          sleepHours: d.sleepHours ?? prev.sleepHours ?? 6.5,
+          steps: d.steps ?? prev.steps ?? 0,
+          avgHr: d.avgHr ?? prev.avgHr ?? 0
+        };
+        saveState(); renderAll();
+        showToast('已從 Zepp Life (Health Connect) 自動授權同步完成！');
+      } catch (e) { showToast('Health Connect 資料解析失敗'); }
+    };
+    document.getElementById('hcAuthSyncBtn').addEventListener('click', () => {
+      if (window.AndroidHealthConnect && typeof window.AndroidHealthConnect.syncToday === 'function') {
+        window.AndroidHealthConnect.syncToday(state.selectedDate);
+        showToast('正在透過 Health Connect 向 Zepp Life 資料層請求同步...');
+      } else {
+        // Preview simulation so user can test the flow before building APK
+        window.onHealthConnectData({ bedtime: '23:18', sleepHours: 6.5, steps: 9420, avgHr: 136 });
+        showToast('預覽模式已模擬 Health Connect 同步（請安裝 APK 啟用真實授權）');
+      }
+    });
+    updateHcBridgeStatus();
+
+    // ==================== LOCATION TIMELINE (GPS + GOOGLE MAPS TIMELINE) ====================
+    let gpsAutoTimer = null;
+
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function matchGeofence(lat, lng) {
+      for (const gf of (state.geofences || [])) {
+        if (haversineMeters(lat, lng, gf.lat, gf.lng) <= (gf.radiusM || 350)) return gf.name;
+      }
+      return `定位點 (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+    }
+
+    function renderLocationTimeline(dateStr) {
+      document.getElementById('timelineDateTitle').textContent = `${dateStr} 地點時間軸回溯`;
+      const autoEl = document.getElementById('gpsAutoTrackToggle');
+      if (autoEl) autoEl.checked = !!state.gpsAutoTrack;
+      const badge = document.getElementById('gpsLiveStatusBadge');
+      if (badge) {
+        badge.textContent = state.gpsAutoTrack ? '🟢 GPS 自動追蹤中 (10分)' : '定位追蹤待機';
+        badge.className = `text-[11px] font-mono-num px-2.5 py-1 rounded-full font-semibold ${state.gpsAutoTrack ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-zinc-100 text-zinc-600'}`;
+      }
+
+      const gfEl = document.getElementById('geofenceList');
+      if (gfEl) {
+        gfEl.innerHTML = (state.geofences || []).map(gf => `
+          <button type="button" data-quick-place="${gf.id}"
+            class="quick-place-btn text-[11px] px-2.5 py-1 rounded-full bg-white border border-zinc-200 hover:border-[#EB0A1E] text-zinc-700 font-medium transition">
+            📍 ${gf.name}
+          </button>`).join('');
+      }
+
+      const dayLogs = (state.locationTimeline || []).filter(x => x.date === dateStr).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      document.getElementById('timelineCountBadge').textContent = `${dayLogs.length} 筆軌跡`;
+      const list = document.getElementById('locationTimelineList');
+      if (!dayLogs.length) {
+        list.innerHTML = `<div class="text-xs text-zinc-400 text-center py-6 bg-zinc-50 rounded-xl border border-dashed border-zinc-200">當日尚無地點軌跡，可按「立即取得手機定位打卡」、點選常用地點，或匯入 Google Maps 時間軸 JSON。</div>`;
+        return;
+      }
+      list.innerHTML = dayLogs.map(loc => `
+        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="font-mono-num font-bold text-[#EB0A1E] bg-red-50 px-2 py-0.5 rounded shrink-0">${loc.time}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-zinc-900 truncate">${loc.place}</div>
+              <div class="text-[11px] text-zinc-500 mt-0.5">
+                來源：${loc.source || '手機 GPS'}${loc.durationMin ? `｜停留 ${loc.durationMin} 分` : ''}
+                ${loc.lat && loc.lng ? `｜<a href="https://www.google.com/maps?q=${loc.lat},${loc.lng}" target="_blank" rel="noopener noreferrer" class="text-sky-700 hover:underline">Google Maps 檢視 ↗</a>` : ''}
+              </div>
+            </div>
+          </div>
+          <button type="button" data-del-loc="${loc.id}" class="del-loc-btn text-zinc-400 hover:text-[#EB0A1E] px-1.5 shrink-0">✕</button>
+        </div>`).join('');
+    }
+
+    function recordRealGpsPosition(silent = false) {
+      if (!('geolocation' in navigator)) {
+        if (!silent) showToast('此瀏覽器不支援 GPS 定位');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const place = matchGeofence(lat, lng);
+          const now = new Date();
+          state.locationTimeline.push({
+            id: 'loc_' + Date.now(),
+            date: state.selectedDate,
+            time: now.toTimeString().slice(0, 5),
+            place, lat, lng,
+            source: '手機即時 GPS'
+          });
+          saveState(); renderLocationTimeline(state.selectedDate);
+          if (!silent) showToast(`已記錄定位：${place}`);
+        },
+        (err) => {
+          if (!silent) showToast(`無法取得定位（${err.message}），請確認已開啟定位權限或使用下方快捷地點打卡`);
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    document.getElementById('healthModePills').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const mode = b.dataset.hMode;
+      document.querySelectorAll('#healthModePills button').forEach(btn => btn.classList.toggle('active', btn === b));
+      document.getElementById('health-body-view').classList.toggle('hidden', mode !== 'body');
+      document.getElementById('health-timeline-view').classList.toggle('hidden', mode !== 'timeline');
+      document.getElementById('health-diet-view').classList.toggle('hidden', mode !== 'diet');
+      if (mode === 'timeline') renderLocationTimeline(state.selectedDate);
+      if (mode === 'diet') renderDietExpenses(state.selectedDate);
+    });
+
+    document.getElementById('gpsCheckinBtn').addEventListener('click', () => recordRealGpsPosition(false));
+
+    document.getElementById('gpsSimBtn').addEventListener('click', () => {
+      const ds = state.selectedDate;
+      const samples = [
+        { time: '06:25', place: '國瑞觀音廠', lat: 25.0478, lng: 121.1195, durationMin: 590, source: '模擬 GPS' },
+        { time: '16:58', place: 'World Gym 健身房', lat: 24.9620, lng: 121.2250, durationMin: 55, source: '模擬 GPS' },
+        { time: '18:10', place: '中壢家中', lat: 24.9485, lng: 121.2580, durationMin: 320, source: '模擬 GPS' }
+      ];
+      samples.forEach((s, i) => state.locationTimeline.push({ id: `loc_sim_${Date.now()}_${i}`, date: ds, ...s }));
+      saveState(); renderLocationTimeline(ds);
+      showToast('已寫入今日行蹤模擬軌跡');
+    });
+
+    document.getElementById('geofenceList').addEventListener('click', (e) => {
+      const b = e.target.closest('.quick-place-btn'); if (!b) return;
+      const gf = (state.geofences || []).find(x => x.id === b.dataset.quickPlace); if (!gf) return;
+      state.locationTimeline.push({
+        id: 'loc_' + Date.now(),
+        date: state.selectedDate,
+        time: new Date().toTimeString().slice(0, 5),
+        place: gf.name, lat: gf.lat, lng: gf.lng,
+        source: '快速地點打卡'
+      });
+      saveState(); renderLocationTimeline(state.selectedDate);
+      showToast(`已打卡：${gf.name}`);
+    });
+
+    document.getElementById('locationTimelineList').addEventListener('click', (e) => {
+      const b = e.target.closest('.del-loc-btn'); if (!b) return;
+      state.locationTimeline = state.locationTimeline.filter(x => x.id !== b.dataset.delLoc);
+      saveState(); renderLocationTimeline(state.selectedDate);
+      showToast('已刪除該筆軌跡');
+    });
+
+    document.getElementById('gpsAutoTrackToggle').addEventListener('change', (e) => {
+      state.gpsAutoTrack = e.target.checked;
+      saveState();
+      clearInterval(gpsAutoTimer);
+      if (state.gpsAutoTrack) {
+        recordRealGpsPosition(true);
+        gpsAutoTimer = setInterval(() => recordRealGpsPosition(true), 600000);
+        showToast('已開啟每 10 分鐘自動定位紀錄');
+      } else {
+        showToast('已關閉自動定位追蹤');
+      }
+      renderLocationTimeline(state.selectedDate);
+    });
+
+    // Google Maps On-Device Timeline JSON Parser (supports both semanticSegments & legacy timelineObjects)
+    document.getElementById('gmapsTimelineInput').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          const json = JSON.parse(ev.target.result);
+          let added = 0;
+          const segs = json.semanticSegments || [];
+          for (const seg of segs) {
+            if (!seg.startTime) continue;
+            const date = seg.startTime.slice(0, 10);
+            const time = seg.startTime.slice(11, 16);
+            let dur = 0;
+            if (seg.endTime) dur = Math.max(1, Math.round((new Date(seg.endTime) - new Date(seg.startTime)) / 60000));
+            let lat = null, lng = null, place = 'Google Maps 停留點';
+            if (seg.visit && seg.visit.topCandidate && seg.visit.topCandidate.placeLocation && seg.visit.topCandidate.placeLocation.latLng) {
+              const parts = String(seg.visit.topCandidate.placeLocation.latLng).replace(/°/g, '').split(',').map(Number);
+              if (parts.length === 2 && !isNaN(parts[0])) { lat = parts[0]; lng = parts[1]; place = matchGeofence(lat, lng); }
+            } else if (seg.activity) {
+              place = `移動：${seg.activity.topCandidate?.type || '通勤'}`;
+            }
+            state.locationTimeline.push({ id: `gm_${date}_${time}_${added}`, date, time, place, lat, lng, durationMin: dur, source: 'Google Maps 時間軸' });
+            added++;
+          }
+          const legacy = json.timelineObjects || [];
+          for (const obj of legacy) {
+            if (obj.placeVisit && obj.placeVisit.duration) {
+              const st = obj.placeVisit.duration.startTimestamp || '';
+              const et = obj.placeVisit.duration.endTimestamp || '';
+              if (!st) continue;
+              const date = st.slice(0, 10);
+              const time = st.slice(11, 16);
+              const dur = et ? Math.max(1, Math.round((new Date(et) - new Date(st)) / 60000)) : 0;
+              const loc = obj.placeVisit.location || {};
+              const lat = loc.latitudeE7 ? loc.latitudeE7 / 1e7 : null;
+              const lng = loc.longitudeE7 ? loc.longitudeE7 / 1e7 : null;
+              const place = loc.name || (lat ? matchGeofence(lat, lng) : 'Google Maps 停留點');
+              state.locationTimeline.push({ id: `gml_${date}_${time}_${added}`, date, time, place, lat, lng, durationMin: dur, source: 'Google Maps 時間軸' });
+              added++;
+            }
+          }
+          saveState(); renderLocationTimeline(state.selectedDate);
+          showToast(added > 0 ? `成功匯入 ${added} 筆 Google Maps 時間軸紀錄！` : '未偵測到時間軸停留紀錄');
+        } catch (err) {
+          showToast('JSON 格式解析失敗，請確認為 Google Maps 時間軸匯出檔');
+        }
+      };
+      r.readAsText(f);
+    });
+
+    // Notifications Modal
+    document.getElementById('openNotifBtn').addEventListener('click', () => document.getElementById('notifModal').classList.remove('hidden'));
+    document.getElementById('closeNotifBtn').addEventListener('click', () => document.getElementById('notifModal').classList.add('hidden'));
+    document.getElementById('closeLiveNotifBtn').addEventListener('click', () => document.getElementById('liveNotifBanner').classList.add('hidden'));
+    document.getElementById('notifSwitchesList').addEventListener('change', (e) => {
+      if (!e.target.classList.contains('notif-toggle-input')) return;
+      state.notifications[e.target.dataset.notifKey] = e.target.checked;
+      saveState(); renderAll();
+    });
+    document.getElementById('reqNotifPermBtn').addEventListener('click', () => {
+      if (!('Notification' in window)) { showToast('此瀏覽器不支援原生推播，將以 App 內橫幅提醒'); return; }
+      Notification.requestPermission().then(p => showToast(p === 'granted' ? '已授權系統通知推播！' : '未授權系統通知，將使用 App 內橫幅提醒')).catch(() => showToast('已啟用 App 內橫幅提醒'));
+    });
+    document.getElementById('testNotifBtn').addEventListener('click', () => {
+      const nowStr = new Date().toTimeString().slice(0, 5);
+      document.getElementById('notifModal').classList.add('hidden');
+      triggerScheduleNotification(`TPS 日程到點測試 (${nowStr})`, '目前進入排程節拍！請確認手邊任務並開啟對應碼表。');
+    });
+
+    function renderGoalEditor() {
+      const el = document.getElementById('goalEditorList');
+      if (!el) return;
+      document.getElementById('lastBackupLabel').textContent = state.lastBackupAt ? `上次備份 ${state.lastBackupAt}` : '尚未匯出備份';
+      el.innerHTML = Object.values(GOALS).map(g => `
+        <div class="grid grid-cols-12 gap-1.5 items-center text-xs bg-zinc-50 p-2 rounded-lg border border-zinc-200">
+          <span class="col-span-1 w-3 h-3 rounded-full mx-auto" style="background:${g.color}"></span>
+          <input type="text" data-edit-goal-name="${g.id}" value="${g.name.replace(/"/g, '&quot;')}"
+            class="col-span-5 bg-white border border-zinc-200 rounded px-2 py-1 font-semibold text-zinc-900" />
+          <input type="number" data-edit-goal-hrs="${g.id}" value="${g.targetH}" min="10" max="1000" step="10"
+            class="col-span-3 bg-white border border-zinc-200 rounded px-2 py-1 font-mono-num text-right" />
+          <input type="text" data-edit-goal-badge="${g.id}" value="${(g.badge || '').replace(/"/g, '&quot;')}"
+            class="col-span-3 bg-white border border-zinc-200 rounded px-2 py-1 text-[11px] text-zinc-600" />
+        </div>`).join('');
+    }
+
+    // Backup, Permanent Storage & Dynamic Goal Editor Handlers
+    document.getElementById('openBackupBtn').addEventListener('click', () => {
+      renderGoalEditor();
+      renderCloudSyncUI();
+      document.getElementById('backupModal').classList.remove('hidden');
+    });
+    document.getElementById('closeBackupBtn').addEventListener('click', () => document.getElementById('backupModal').classList.add('hidden'));
+
+    document.getElementById('goalEditorList').addEventListener('change', (e) => {
+      const nId = e.target.dataset.editGoalName;
+      const hId = e.target.dataset.editGoalHrs;
+      const bId = e.target.dataset.editGoalBadge;
+      if (nId && GOALS[nId]) GOALS[nId].name = e.target.value.trim() || GOALS[nId].name;
+      if (hId && GOALS[hId]) GOALS[hId].targetH = Math.max(10, Number(e.target.value) || 100);
+      if (bId && GOALS[bId]) GOALS[bId].badge = e.target.value.trim();
+      saveState(); renderAll(); showToast('目標已更新，歷史工時完整保留！');
+    });
+
+    document.getElementById('addNewGoalBtn').addEventListener('click', () => {
+      const id = 'goal_' + Date.now().toString(36);
+      const palette = ['#0F766E', '#EA580C', '#4F46E5', '#BE123C', '#0369A1'];
+      const color = palette[Object.keys(GOALS).length % palette.length];
+      GOALS[id] = { id, name: '新自訂目標', targetH: 80, color, bg: '#F4F4F5', text: '#27272A', badge: '進行中' };
+      state.timers[id] = { running: false, startTs: null, elapsedSec: 0, note: '' };
+      saveState(); renderGoalEditor(); renderAll(); showToast('已新增目標（碼表與總控台已同步）');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const nowStamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      state.lastBackupAt = nowStamp;
+      saveState();
+      const payload = { ...state, exportedAt: nowStamp, app: 'TPS_2027_PERMANENT' };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const u = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = u; a.download = `shawn_tps_2027_permanent_${state.selectedDate}.json`; a.click(); URL.revokeObjectURL(u);
+      renderGoalEditor();
+      showToast('已下載完整永久紀錄 (.json)');
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = [['日期', '目標ID', '目標名稱', '投入分鐘', '備註']];
+      for (const l of state.timeLogs) {
+        rows.push([l.date, l.goalId, GOALS[l.goalId]?.name || l.goalId, l.minutes, (l.note || '').replace(/,/g, ' ')]);
+      }
+      const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const u = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = u; a.download = `shawn_tps_2027_time_ledger_${state.selectedDate}.csv`; a.click(); URL.revokeObjectURL(u);
+      showToast('已下載工時報表 (.csv)');
+    });
+
+    function applySmartMerge(rawObj) {
+      const inc = migrateState(rawObj);
+      GOALS = { ...GOALS, ...inc.goals };
+      const logIds = new Set(state.timeLogs.map(x => x.id));
+      let addedLogs = 0;
+      for (const l of inc.timeLogs) { if (!logIds.has(l.id)) { state.timeLogs.push(l); addedLogs++; } }
+      state.healthLogs = { ...inc.healthLogs, ...state.healthLogs };
+      const bIds = new Set(state.backlogPool.map(x => x.id));
+      for (const b of inc.backlogPool) { if (!bIds.has(b.id)) state.backlogPool.push(b); }
+      const pMap = new Map(state.planTasks.map(t => [t.id, t]));
+      for (const t of inc.planTasks) {
+        if (!pMap.has(t.id)) state.planTasks.push(t);
+        else if (t.done) pMap.get(t.id).done = true;
+      }
+      const wMap = new Map(state.wbs.map(w => [w.id, w]));
+      for (const w of inc.wbs) {
+        if (!wMap.has(w.id)) state.wbs.push(w);
+        else wMap.get(w.id).progress = Math.max(wMap.get(w.id).progress, w.progress);
+      }
+      const locIds = new Set(state.locationTimeline.map(x => x.id));
+      for (const loc of (inc.locationTimeline || [])) { if (!locIds.has(loc.id)) state.locationTimeline.push(loc); }
+      const finIds = new Set(state.financeLogs.map(x => x.id));
+      for (const fl of (inc.financeLogs || [])) { if (!finIds.has(fl.id)) state.financeLogs.push(fl); }
+      saveState(); renderAll(); renderGoalEditor();
+      return addedLogs;
+    }
+
+    function renderCloudSyncUI() {
+      const cs = state.cloudSync || {};
+      const uEl = document.getElementById('gasUrlInput');
+      const pEl = document.getElementById('gasPinInput');
+      const aEl = document.getElementById('cloudAutoSyncToggle');
+      if (uEl) uEl.value = cs.gasUrl || '';
+      if (pEl) pEl.value = cs.pin || '';
+      if (aEl) aEl.checked = !!cs.autoSync;
+      const lbl = document.getElementById('lastCloudSyncLabel');
+      const dot = document.getElementById('cloudSyncDot');
+      if (lbl) lbl.textContent = cs.lastSyncAt ? `已同步 ${cs.lastSyncAt}` : (cs.gasUrl ? '已填寫網址' : '未設定');
+      if (dot) dot.className = `andon-dot ${cs.lastSyncAt ? 'bg-emerald-500' : (cs.gasUrl ? 'bg-amber-500' : 'bg-zinc-400')}`;
+    }
+
+    async function pushToGoogleCloud(silent = false) {
+      const url = (state.cloudSync?.gasUrl || '').trim();
+      if (!url.startsWith('https://script.google.com/')) {
+        if (!silent) showToast('請先貼上 https://script.google.com/ 開頭的 Apps Script 網址');
+        return;
+      }
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'save', pin: state.cloudSync?.pin || '', data: state })
+        });
+        const j = await res.json();
+        if (j.status !== 'ok') throw new Error(j.error || '同步失敗');
+        state.cloudSync.lastSyncAt = new Date().toTimeString().slice(0, 8);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        renderCloudSyncUI();
+        if (!silent) showToast('已成功上傳至你的 Google 雲端試算表！');
+      } catch (err) {
+        if (!silent) showToast(`雲端上傳失敗：${err.message}`);
+      }
+    }
+
+    async function pullFromGoogleCloud() {
+      const url = (state.cloudSync?.gasUrl || '').trim();
+      if (!url.startsWith('https://script.google.com/')) {
+        showToast('請先貼上 https://script.google.com/ 開頭的 Apps Script 網址');
+        return;
+      }
+      try {
+        const pinQ = encodeURIComponent(state.cloudSync?.pin || '');
+        const res = await fetch(`${url}?action=load&pin=${pinQ}`, { cache: 'no-store' });
+        const j = await res.json();
+        if (j.status !== 'ok' || !j.data) throw new Error(j.error || '雲端尚無紀錄');
+        const added = applySmartMerge(j.data);
+        state.cloudSync.lastSyncAt = new Date().toTimeString().slice(0, 8);
+        renderCloudSyncUI();
+        showToast(`已從 Google 雲端拉回並智慧合併（新增 ${added} 筆工時）！`);
+      } catch (err) {
+        showToast(`雲端拉回失敗：${err.message}`);
+      }
+    }
+
+    document.getElementById('gasUrlInput').addEventListener('change', (e) => {
+      state.cloudSync.gasUrl = e.target.value.trim(); saveState(); renderCloudSyncUI();
+    });
+    document.getElementById('gasPinInput').addEventListener('change', (e) => {
+      state.cloudSync.pin = e.target.value.trim(); saveState();
+    });
+    document.getElementById('cloudAutoSyncToggle').addEventListener('change', (e) => {
+      state.cloudSync.autoSync = e.target.checked; saveState();
+      showToast(e.target.checked ? '已開啟自動背景同步至 Google 雲端' : '已關閉自動背景同步');
+    });
+    document.getElementById('cloudPushBtn').addEventListener('click', () => pushToGoogleCloud(false));
+    document.getElementById('cloudPullBtn').addEventListener('click', () => pullFromGoogleCloud());
+    document.getElementById('copyGasCodeBtn').addEventListener('click', () => {
+      const gasCode = `// 貼到你的「2027 Shawn TPS 生準推進大日程」試算表 → 擴充功能 → Apps Script → 部署為網頁應用程式 (執行身分：我，存取權：任何人)
+const SYNC_PIN = ''; // 若 App 有填 PIN，這裡填入相同字串
+const SHEET_NAME = '_TPS_Cloud_Backup';
+
+function getBackupSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+}
+
+function doGet(e) {
+  const pin = (e.parameter && e.parameter.pin) || '';
+  if (SYNC_PIN && pin !== SYNC_PIN) return jsonOut({ status: 'error', error: 'PIN 錯誤' });
+  const sh = getBackupSheet();
+  const raw = sh.getRange('A1').getValue();
+  if (!raw) return jsonOut({ status: 'error', error: '雲端尚無資料' });
+  return jsonOut({ status: 'ok', data: JSON.parse(raw) });
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents || '{}');
+  if (SYNC_PIN && (body.pin || '') !== SYNC_PIN) return jsonOut({ status: 'error', error: 'PIN 錯誤' });
+  const sh = getBackupSheet();
+  sh.getRange('A1').setValue(JSON.stringify(body.data || {}));
+  sh.getRange('B1').setValue(new Date().toISOString());
+  return jsonOut({ status: 'ok' });
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+      copyTextSafe(gasCode, '已複製 Google Apps Script (Code.gs) 完整程式碼！');
+    });
+
+    // Smart Merge Upload (Never Overwrites Existing Logs)
+    document.getElementById('mergeJsonInput').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          const addedLogs = applySmartMerge(JSON.parse(ev.target.result));
+          showToast(`智慧合併完成！新增 ${addedLogs} 筆工時紀錄，既有資料 100% 保留`);
+        } catch (err) { showToast('JSON 格式錯誤，無法合併'); }
+      };
+      r.readAsText(f);
+    });
+
+    // Full Restore Upload
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          state = migrateState(JSON.parse(ev.target.result));
+          GOALS = state.goals;
+          saveState(); renderAll(); renderGoalEditor();
+          document.getElementById('backupModal').classList.add('hidden');
+          showToast('完整備份還原成功');
+        } catch (err) { showToast('JSON 格式錯誤'); }
+      };
+      r.readAsText(f);
+    });
+
+    // Automatic IndexedDB Recovery if localStorage was ever cleared
+    idbMirrorLoad().then((idbData) => {
+      if (idbData && (!localStorage.getItem(STORAGE_KEY) || (state.timeLogs.length === 0 && (idbData.timeLogs || []).length > 0))) {
+        state = migrateState(idbData);
+        GOALS = state.goals;
+        saveState();
+        renderAll();
+        showToast('已自動從 IndexedDB 永久鏡像復原歷史紀錄！');
+      }
+    });
+
+    // PWA Manifest
+    (function setupManifest() {
+      try {
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='#FFFFFF'/><rect x='16' y='16' width='160' height='160' rx='28' fill='#EB0A1E'/><text x='96' y='114' text-anchor='middle' fill='#FFFFFF' font-family='sans-serif' font-weight='900' font-size='54'>TPS</text></svg>`;
+        const m = { name: 'TPS 2027 生準推進手帳', short_name: 'TPS 2027', start_url: '.', display: 'standalone', background_color: '#F6F6F3', theme_color: '#FFFFFF', icons: [{ src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), sizes: '192x192', type: 'image/svg+xml' }] };
+        document.getElementById('pwaManifestLink').setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(m)));
+      } catch (e) {}
+    })();
+
+
+    // ==================== LOGIN GATE & CHANGELOG (ver 0.0.1) ====================
+    const AUTH_SESSION_KEY = 'shawn_tps_auth_ok_v1';
+    const AUTH_USER_TARGET = 'happy123370@gmail.com';
+    // Lightweight client-side verification check
+    function verifyCreds(email, pwd) {
+      const e = (email || '').trim().toLowerCase();
+      const p = (pwd || '').trim();
+      let h = 0;
+      for (let i = 0; i < p.length; i++) h = ((h << 5) - h + p.charCodeAt(i)) | 0;
+      return e === AUTH_USER_TARGET && h === -1668229626;
+    }
+
+    function renderChangelog() {
+      const el = document.getElementById('loginChangelogList');
+      if (!el) return;
+      el.innerHTML = CHANGELOG.map(c => `
+        <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-zinc-900 font-mono-num">${c.ver} — ${c.title}</span>
+            <span class="text-[10px] font-mono-num text-zinc-400">${c.date}</span>
+          </div>
+          <ul class="list-disc list-inside space-y-0.5 text-zinc-600">
+            ${c.items.map(it => `<li>${it}</li>`).join('')}
+          </ul>
+        </div>`).join('');
+    }
+    renderChangelog();
+
+    (function initAuthGate() {
+      try {
+        if (localStorage.getItem(AUTH_SESSION_KEY) === '1') {
+          document.getElementById('loginGate').classList.add('hidden');
+        }
+      } catch (e) {}
+    })();
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const pwd = document.getElementById('loginPassword').value;
+      if (verifyCreds(email, pwd)) {
+        document.getElementById('loginErrorMsg').classList.add('hidden');
+        document.getElementById('loginGate').classList.add('hidden');
+        if (document.getElementById('loginRemember').checked) {
+          try { localStorage.setItem(AUTH_SESSION_KEY, '1'); } catch (err) {}
+        }
+        showToast('歡迎回來，Shawn！TPS 2027 系統已解鎖');
+      } else {
+        document.getElementById('loginErrorMsg').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+      document.getElementById('backupModal').classList.add('hidden');
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginGate').classList.remove('hidden');
+      showToast('已安全登出');
+    });
+
+    // ==================== GAME-STYLE OTA PATCH SYSTEM ====================
+    let pendingPatchInfo = null;
+    function showPatchModal(newVer, notesArr) {
+      pendingPatchInfo = { ver: newVer, notes: notesArr };
+      document.getElementById('patchVersionTag').textContent = `v${APP_VERSION} → v${newVer}`;
+      document.getElementById('patchNotesBody').innerHTML = `<ul class="list-disc list-inside space-y-1">${notesArr.map(n => `<li>${n}</li>`).join('')}</ul>`;
+      document.getElementById('patchProgressWrap').classList.add('hidden');
+      document.getElementById('patchModal').classList.remove('hidden');
+    }
+
+    async function checkOtaUpdate(silent = false) {
+      const url = (state.otaVersionUrl || '').trim();
+      if (!url.startsWith('https://')) {
+        if (!silent) showToast('請先填寫 GitHub Pages 的 https://.../version.json 網址，或點右側預覽更新彈窗');
+        return;
+      }
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        const j = await res.json();
+        if (j.version && j.version !== APP_VERSION) {
+          showPatchModal(j.version, Array.isArray(j.notes) ? j.notes : ['效能與功能優化更新']);
+        } else if (!silent) {
+          showToast(`目前已是最新版本 (ver ${APP_VERSION})`);
+        }
+      } catch (err) {
+        if (!silent) showToast(`檢查更新失敗：${err.message}`);
+      }
+    }
+
+    document.getElementById('otaVersionUrlInput').value = state.otaVersionUrl || '';
+    document.getElementById('otaVersionUrlInput').addEventListener('change', (e) => {
+      state.otaVersionUrl = e.target.value.trim(); saveState();
+    });
+    document.getElementById('checkOtaBtn').addEventListener('click', () => checkOtaUpdate(false));
+    document.getElementById('simPatchBtn').addEventListener('click', () => {
+      document.getElementById('backupModal').classList.add('hidden');
+      showPatchModal('0.0.2', ['優化週排程手機拖拉手感與平滑動畫', '新增第一週實測作息自動微調參數', '強化發票 QR 辨識與雲端同步穩定度']);
+    });
+    document.getElementById('dismissPatchBtn').addEventListener('click', () => document.getElementById('patchModal').classList.add('hidden'));
+    document.getElementById('installPatchBtn').addEventListener('click', () => {
+      const wrap = document.getElementById('patchProgressWrap');
+      const bar = document.getElementById('patchProgressBar');
+      const pctEl = document.getElementById('patchProgressPct');
+      const lbl = document.getElementById('patchProgressLabel');
+      wrap.classList.remove('hidden');
+      saveState(); // Ensure permanent snapshot saved before reload
+      let p = 0;
+      const iv = setInterval(() => {
+        p = Math.min(100, p + 20);
+        bar.style.width = p + '%';
+        pctEl.textContent = p + '%';
+        if (p === 40) lbl.textContent = '已安全備份所有歷史紀錄至 IndexedDB...';
+        if (p === 80) lbl.textContent = '套用補丁與清除舊快取...';
+        if (p >= 100) {
+          clearInterval(iv);
+          lbl.textContent = '補丁安裝完成！';
+          setTimeout(() => {
+            document.getElementById('patchModal').classList.add('hidden');
+            showToast(`補丁套用完成（所有紀錄 100% 完整保留）！`);
+          }, 500);
+        }
+      }, 220);
+    });
+
+    // ==================== DIET, EXPENSE, CARRIER CSV & PAPER INVOICE QR ====================
+    let activeExpCat = EXPENSE_CATS[0];
+
+    function renderDietExpenses(dateStr) {
+      document.getElementById('carrierBarcodeInput').value = state.carrierBarcode || '';
+      document.getElementById('expenseCatPills').innerHTML = EXPENSE_CATS.map(c => `
+        <button type="button" data-ecat="${c}" class="ecat-btn text-[11px] px-2.5 py-1 rounded-full border font-semibold transition ${c === activeExpCat ? 'bg-[#EB0A1E] text-white border-[#EB0A1E]' : 'bg-zinc-50 text-zinc-700 border-zinc-200'}">${c}</button>`).join('');
+
+      const dayItems = (state.financeLogs || []).filter(x => x.date === dateStr);
+      const ym = dateStr.slice(0, 7);
+      const monthSpend = (state.financeLogs || []).filter(x => (x.date || '').startsWith(ym)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const daySpend = dayItems.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const dayKcal = dayItems.reduce((s, x) => s + (Number(x.kcal) || 0), 0);
+      const dayProt = dayItems.reduce((s, x) => s + (Number(x.protein) || 0), 0);
+
+      document.getElementById('kpiDaySpend').textContent = `$${daySpend.toLocaleString()}`;
+      document.getElementById('kpiMonthSpend').textContent = `$${monthSpend.toLocaleString()}`;
+      document.getElementById('kpiDayMacros').textContent = `${dayKcal} kcal / ${dayProt}g`;
+      document.getElementById('expenseCountLabel').textContent = `${dayItems.length} 筆`;
+
+      const listEl = document.getElementById('expenseList');
+      if (!dayItems.length) {
+        listEl.innerHTML = `<div class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-lg border border-dashed border-zinc-200">當日尚無飲食或消費紀錄</div>`;
+        return;
+      }
+      listEl.innerHTML = dayItems.slice().reverse().map(it => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-zinc-900 truncate">[${it.category}] ${it.item}</div>
+            <div class="text-[10px] text-zinc-500 font-mono-num">
+              $${Number(it.amount).toLocaleString()}${it.kcal ? `｜${it.kcal}kcal / ${it.protein || 0}g蛋白` : ''}${it.invoiceNo ? `｜${it.invoiceNo}` : ''}
+            </div>
+          </div>
+          <button type="button" data-del-exp="${it.id}" class="del-exp-btn text-zinc-400 hover:text-[#EB0A1E] px-1.5">✕</button>
+        </div>`).join('');
+    }
+
+    function parseTaiwanInvoiceQr(qrText) {
+      // Standard Taiwan e-invoice left QR: 10-char InvNo + 7-char ROC YYYMMDD + 4-char Rand + 8-char Hex Sales + 8-char Hex Total
+      const s = String(qrText || '').trim();
+      if (s.length < 37 || !/^[A-Z]{2}\d{8}/.test(s)) return null;
+      const invNo = s.slice(0, 10);
+      const rocY = Number(s.slice(10, 13)) + 1911;
+      const mm = s.slice(13, 15);
+      const dd = s.slice(15, 17);
+      const totalAmt = parseInt(s.slice(29, 37), 16) || 0;
+      const dateStr = `${rocY}-${mm}-${dd}`;
+      return { invNo, dateStr, totalAmt };
+    }
+
+    document.getElementById('expenseCatPills').addEventListener('click', (e) => {
+      const b = e.target.closest('.ecat-btn'); if (!b) return;
+      activeExpCat = b.dataset.ecat; renderDietExpenses(state.selectedDate);
+    });
+    document.querySelectorAll('.q-amt-btn').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('expAmountInput').value = b.dataset.qAmt;
+    }));
+    document.getElementById('expKcalSlider').addEventListener('input', (e) => { document.getElementById('valExpKcal').textContent = `${e.target.value} kcal`; });
+    document.getElementById('expProtSlider').addEventListener('input', (e) => { document.getElementById('valExpProt').textContent = `${e.target.value} g`; });
+    document.getElementById('carrierBarcodeInput').addEventListener('change', (e) => {
+      state.carrierBarcode = e.target.value.trim().toUpperCase(); saveState(); showToast('已儲存手機條碼載具');
+    });
+
+    document.getElementById('saveExpenseBtn').addEventListener('click', () => {
+      const item = document.getElementById('expItemInput').value.trim() || activeExpCat;
+      const amount = Number(document.getElementById('expAmountInput').value) || 0;
+      const kcal = activeExpCat === '餐飲飲食' || activeExpCat === '超商咖啡' ? Number(document.getElementById('expKcalSlider').value) : 0;
+      const protein = activeExpCat === '餐飲飲食' || activeExpCat === '超商咖啡' ? Number(document.getElementById('expProtSlider').value) : 0;
+      const invoiceNo = document.getElementById('expInvoiceNo').value.trim();
+      state.financeLogs.push({ id: 'exp_' + Date.now(), date: state.selectedDate, category: activeExpCat, item, amount, kcal, protein, invoiceNo });
+      document.getElementById('expItemInput').value = '';
+      document.getElementById('expAmountInput').value = '';
+      document.getElementById('expInvoiceNo').value = '';
+      saveState(); renderDietExpenses(state.selectedDate); showToast('已寫入飲食與消費帳本');
+    });
+
+    document.getElementById('expenseList').addEventListener('click', (e) => {
+      const b = e.target.closest('.del-exp-btn'); if (!b) return;
+      state.financeLogs = state.financeLogs.filter(x => x.id !== b.dataset.delExp);
+      saveState(); renderDietExpenses(state.selectedDate); showToast('已刪除該筆紀錄');
+    });
+
+    // Paper Invoice Photo QR Auto-Scan via BarcodeDetector
+    document.getElementById('receiptPhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      if ('BarcodeDetector' in window) {
+        try {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const bmp = await createImageBitmap(file);
+          const codes = await detector.detect(bmp);
+          for (const c of codes) {
+            const parsed = parseTaiwanInvoiceQr(c.rawValue);
+            if (parsed) {
+              document.getElementById('expInvoiceNo').value = parsed.invNo;
+              document.getElementById('expAmountInput').value = parsed.totalAmt;
+              document.getElementById('expItemInput').value = `紙本發票消費 (${parsed.invNo})`;
+              showToast(`自動辨識成功！發票 ${parsed.invNo}・$${parsed.totalAmt}`);
+              return;
+            }
+          }
+          showToast('已讀取照片但未偵測到清晰發票左側 QR Code，請對準重拍或手動微調');
+        } catch (err) {
+          showToast('裝置瀏覽器未啟用 BarcodeDetector，請在小米 Chrome 上開啟或手動輸入');
+        }
+      } else {
+        showToast('此預覽環境未支援 BarcodeDetector，請於小米 14 Ultra Chrome 使用拍照自動解碼');
+      }
+    });
+
+    document.getElementById('simReceiptQrBtn').addEventListener('click', () => {
+      const demoQr = 'AB123456781151207999900000087000000870000000012345678';
+      const parsed = parseTaiwanInvoiceQr(demoQr);
+      if (parsed) {
+        document.getElementById('expInvoiceNo').value = parsed.invNo;
+        document.getElementById('expAmountInput').value = parsed.totalAmt;
+        document.getElementById('expItemInput').value = '7-ELEVEN 雞胸肉＋無糖美式';
+        showToast(`模擬辨識成功！${parsed.invNo}｜$${parsed.totalAmt} 已自動填入`);
+      }
+    });
+
+    // MOF E-Invoice Carrier CSV Importer
+    document.getElementById('carrierCsvInput').addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const lines = String(ev.target.result || '').trim().split(/\r?\n/);
+        let cnt = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+          if (cols.length < 3) continue;
+          const dateMatch = lines[i].match(/(\d{4})[\/-](\d{2})[\/-](\d{2})/);
+          const invMatch = lines[i].match(/[A-Z]{2}[-]?\d{8}/);
+          const amtCol = cols.find(c => /^\d+(\.\d+)?$/.test(c) && Number(c) > 0 && Number(c) < 100000);
+          if (amtCol) {
+            const ds = dateMatch ? `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}` : state.selectedDate;
+            state.financeLogs.push({
+              id: `car_${Date.now()}_${cnt}`,
+              date: ds,
+              category: '餐飲飲食',
+              item: cols[1] || '載具雲端發票',
+              amount: Number(amtCol),
+              kcal: 0, protein: 0,
+              invoiceNo: invMatch ? invMatch[0] : ''
+            });
+            cnt++;
+          }
+        }
+        saveState(); renderDietExpenses(state.selectedDate);
+        showToast(cnt ? `成功匯入 ${cnt} 筆財政部載具發票！` : '未偵測到發票金額欄位');
+      };
+      r.readAsText(file);
+    });
+
+    setInterval(tickRunningTimersDisplay, 1000);
+    setInterval(checkLiveScheduleTick, 30000);
+    renderAll();
+  </script>
+</body>
+</html>

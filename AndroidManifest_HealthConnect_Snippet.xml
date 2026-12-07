@@ -1,0 +1,17 @@
+<!-- 加入 android/app/src/main/AndroidManifest.xml 的 <manifest> 內 -->
+<uses-permission android:name="android.permission.health.READ_SLEEP" />
+<uses-permission android:name="android.permission.health.READ_STEPS" />
+<uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+<queries>
+    <package android:name="com.google.android.apps.healthdata" />
+</queries>
+
+<!-- 加入 MainActivity 的 <activity> 內，讓 Android 14+ Health Connect 顯示授權開關 -->
+<intent-filter>
+    <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+</intent-filter>
+
+<!-- 手機即時定位與背景地點時間軸權限 -->
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
