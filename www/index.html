@@ -12,6 +12,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
   <style>
     :root {
       --toyota-red: #EB0A1E;
@@ -141,10 +142,10 @@
             <div class="w-10 h-10 rounded-xl bg-[#EB0A1E] text-white flex items-center justify-center font-black text-sm">TPS</div>
             <div>
               <h1 class="text-base font-bold text-zinc-900">2027 生準推進手帳</h1>
-              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.1 ・ 國瑞觀音 黃直專屬</p>
+              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.2 ・ 國瑞觀音 黃直專屬</p>
             </div>
           </div>
-          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.1</span>
+          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.2</span>
         </div>
 
         <form id="loginForm" class="space-y-3 text-xs">
@@ -220,7 +221,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span id="globalAndonDot" class="andon-dot bg-emerald-500"></span>
-            <h1 class="text-sm sm:text-base font-bold text-zinc-900 truncate tracking-tight">2027 生準推進手帳</h1><span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 font-semibold">v0.0.1</span>
+            <h1 class="text-sm sm:text-base font-bold text-zinc-900 truncate tracking-tight">2027 生準推進手帳</h1><span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 font-semibold">v0.0.2</span>
           </div>
           <div class="text-[11px] text-zinc-500 flex items-center gap-1.5 truncate">
             <span>國瑞觀音・黃直</span>
@@ -700,7 +701,7 @@
             </div>
           </div>
           <div class="text-[11px] text-zinc-600 bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 leading-relaxed">
-            <strong class="text-zinc-900">免匯入自動授權路徑：</strong>在小米 14 Ultra 的 Zepp Life 開啟「授權寫入 Android Health Connect」，再將本 App 封裝為 Android APK 後點擊上方「授權並同步手環」，即可直接讀取睡眠、步數與心率。
+            <strong class="text-zinc-900">小米手環 5 / Zepp Life 實測授權路徑：</strong>① 在 Zepp Life → Add accounts 綁定 <strong>Google Fit</strong>；② 開啟 Google Fit App → 設定 → 開啟「<strong>將 Fit 與 Health Connect 同步</strong>」；③ 回到本 App 點「授權並同步手環」即可讀取睡眠、步數與心率。
           </div>
           <div class="relative h-52 w-full">
             <canvas id="healthTrendChart"></canvas>
@@ -846,7 +847,7 @@
                 模擬掃描台灣電子發票 QR (測試自動填入)
               </button>
               <p class="text-[10px] text-zinc-500 leading-relaxed">
-                拍攝紙本電子發票左側 QR Code 會透過瀏覽器原生 BarcodeDetector 自動解碼發票號碼、日期與金額填入左側表單；財政部載具明細可匯出 CSV 直接批次匯入。
+                支援<strong>雙引擎拍照辨識</strong>：電子發票自動掃左側 QR Code，<strong>傳統長條發票</strong>自動啟動 OCR 擷取發票號碼與金額填入表單。註：財政部基於隱私法規，單靠手機條碼無法免授權直連查詢明細，載具紀錄請點上方「匯入財政部載具 CSV」批次匯入。
               </p>
             </div>
 
@@ -1053,7 +1054,7 @@
       <!-- Game-Style OTA Patch Checker & Account -->
       <div class="space-y-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.1)</span>
+          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.2)</span>
           <button id="logoutBtn" type="button" class="text-[11px] text-[#EB0A1E] font-semibold hover:underline">登出帳號</button>
         </div>
         <input id="otaVersionUrlInput" type="url" placeholder="GitHub Pages version.json 網址（選填）"
@@ -1079,9 +1080,19 @@
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
 
   <script>
-    const APP_VERSION = '0.0.1';
+    const APP_VERSION = '0.0.2';
     const SCHEMA_VERSION = 5;
     const CHANGELOG = [
+      {
+        ver: 'ver 0.0.2',
+        date: '2026-12-07',
+        title: '傳統長條發票 OCR 辨識 & Zepp Life→Google Fit 橋接更新',
+        items: [
+          '紙本發票拍照升級「雙引擎」：先掃電子發票 QR Code，無 QR 時自動切換 Tesseract OCR 辨識傳統長條統一發票號碼、日期與金額',
+          '更新小米手環 5 / Zepp Life 實測授權流程：Zepp Life → 連結 Google Fit → 開啟 Google Fit 同步至 Health Connect',
+          '補充載具條碼僅供結帳顯示與記錄，財政部明細請透過 CSV 匯入或 Gmail 自動解析橋接'
+        ]
+      },
       {
         ver: 'ver 0.0.1',
         date: '2026-12-07',
@@ -3405,9 +3416,10 @@ function jsonOut(obj) {
       saveState(); renderDietExpenses(state.selectedDate); showToast('已刪除該筆紀錄');
     });
 
-    // Paper Invoice Photo QR Auto-Scan via BarcodeDetector
+    // Dual-Engine Paper Invoice Scanner: (1) QR BarcodeDetector -> (2) Traditional Receipt OCR Fallback
     document.getElementById('receiptPhotoInput').addEventListener('change', async (e) => {
       const file = e.target.files[0]; if (!file) return;
+      // Engine 1: Try QR Code first (Electronic Invoice)
       if ('BarcodeDetector' in window) {
         try {
           const detector = new BarcodeDetector({ formats: ['qr_code'] });
@@ -3418,17 +3430,32 @@ function jsonOut(obj) {
             if (parsed) {
               document.getElementById('expInvoiceNo').value = parsed.invNo;
               document.getElementById('expAmountInput').value = parsed.totalAmt;
-              document.getElementById('expItemInput').value = `紙本發票消費 (${parsed.invNo})`;
-              showToast(`自動辨識成功！發票 ${parsed.invNo}・$${parsed.totalAmt}`);
+              document.getElementById('expItemInput').value = `電子發票消費 (${parsed.invNo})`;
+              showToast(`QR 辨識成功！發票 ${parsed.invNo}・$${parsed.totalAmt}`);
               return;
             }
           }
-          showToast('已讀取照片但未偵測到清晰發票左側 QR Code，請對準重拍或手動微調');
+        } catch (err) {}
+      }
+      // Engine 2: Traditional Long Paper Receipt OCR via Tesseract.js
+      if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
+        showToast('未偵測到 QR，自動切換傳統發票 OCR 辨識中（約 5 秒）...');
+        try {
+          const { data: { text } } = await window.Tesseract.recognize(file, 'eng+chi_tra');
+          const clean = String(text || '').replace(/\s+/g, ' ');
+          const invMatch = clean.match(/([A-Z]{2})[\s-]?(\d{8})/);
+          const amtMatch = clean.match(/(?:金額|實收|發票金額|合計|總計|TX)[^\d]{0,8}(\d{1,6})(?:\.0)?/i) || clean.match(/(\d{2,5})\.0/);
+          const invNo = invMatch ? (invMatch[1] + invMatch[2]) : '';
+          const amt = amtMatch ? Number(amtMatch[1]) : 0;
+          if (invNo) document.getElementById('expInvoiceNo').value = invNo;
+          if (amt > 0) document.getElementById('expAmountInput').value = amt;
+          document.getElementById('expItemInput').value = invNo ? `傳統發票消費 (${invNo})` : '傳統紙本發票消費';
+          showToast(invNo || amt ? `傳統發票 OCR 完成！${invNo || '號碼請微調'}・$${amt || '金額請確認'}` : 'OCR 完成但字跡偏淡，請手動微調金額');
         } catch (err) {
-          showToast('裝置瀏覽器未啟用 BarcodeDetector，請在小米 Chrome 上開啟或手動輸入');
+          showToast('OCR 辨識失敗，請確認網路連線或手動填入');
         }
       } else {
-        showToast('此預覽環境未支援 BarcodeDetector，請於小米 14 Ultra Chrome 使用拍照自動解碼');
+        showToast('未偵測到 QR Code，請手動填入傳統發票金額');
       }
     });
 
