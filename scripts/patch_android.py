@@ -26,7 +26,7 @@ perms = """
 if 'POST_NOTIFICATIONS' not in manifest:
     manifest = manifest.replace('<application', perms + '\n    <application', 1)
 if 'ACTION_SHOW_PERMISSIONS_RATIONALE' not in manifest:
-    manifest = manifest.replace('</activity>', '<intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" /></intent-filter></activity>', 1)
+    manifest = manifest.replace('</activity>', '<intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" /></intent-filter></activity>\n        <activity-alias android:name="ViewPermissionUsageActivity" android:exported="true" android:targetActivity=".MainActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE"><intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE" /><category android:name="android.intent.category.HEALTH_PERMISSIONS" /></intent-filter></activity-alias>', 1)
 open(manifest_path, 'w', encoding='utf-8').write(manifest)
 
 gradle = open(gradle_path, 'r', encoding='utf-8').read()
