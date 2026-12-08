@@ -135,16 +135,23 @@
   <!-- CLEAN JAPANESE LOGIN GATE + DEV & PATCH NOTES (ver 0.0.1) -->
   <div id="loginGate" class="fixed inset-0 z-50 bg-[#F6F6F3] overflow-y-auto flex items-center justify-center p-4">
     <div class="w-full max-w-md space-y-4 my-auto py-4">
+      <div id="loginUpdateBanner" class="hidden jp-card border-l-4 border-l-[#EB0A1E] bg-red-50/80 p-3 flex items-center justify-between gap-2">
+        <div class="text-xs">
+          <div class="font-bold text-[#EB0A1E]" id="loginUpdateTitle">發現新版本補丁！</div>
+          <div class="text-zinc-600 text-[11px]" id="loginUpdateSub">點擊右側立即查看更新內容並套用</div>
+        </div>
+        <button id="loginOpenPatchBtn" type="button" class="px-3 py-1.5 rounded-sm bg-[#EB0A1E] text-white text-xs font-bold shrink-0">立即更新</button>
+      </div>
       <div class="jp-card p-6 space-y-5">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <div class="w-10 h-10 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-sm">TPS</div>
             <div>
               <h1 class="text-base font-bold text-zinc-900">2027 生準推進手帳</h1>
-              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.9 ・ 國瑞觀音 黃直專屬</p>
+              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.1.0 ・ 國瑞觀音 黃直專屬</p>
             </div>
           </div>
-          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.9</span>
+          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.1.0</span>
         </div>
 
         <form id="loginForm" class="space-y-3 text-xs">
@@ -219,9 +226,13 @@
           <div class="w-7 h-7 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-[10px] tracking-tight shrink-0">TPS</div>
           <span id="globalAndonDot" class="andon-dot bg-emerald-500 shrink-0"></span>
           <h1 class="text-sm sm:text-base font-bold text-zinc-900 tracking-tight whitespace-nowrap">2027 生準推進手帳</h1>
-          <span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-semibold shrink-0">v0.0.9</span>
+          <span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-semibold shrink-0">v0.1.0</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="headerQuickSyncBtn" type="button" title="一鍵上傳同步至 Google 雲端"
+            class="p-1.5 rounded-sm bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-[#EB0A1E] transition">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+          </button>
           <button id="openNotifBtn" type="button" title="通知與推播開關"
             class="relative p-1.5 rounded-sm bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-zinc-900 transition">
             <i data-lucide="bell" class="w-4 h-4"></i>
@@ -249,6 +260,17 @@
       </div>
     </div>
   </header>
+
+  <!-- FLOATING RUNNING STOPWATCH STRIP (VISIBLE ACROSS ALL TABS) -->
+  <div id="floatingTimerStrip" class="hidden sticky top-[77px] z-30 bg-zinc-900 text-white border-b border-zinc-800">
+    <div class="max-w-5xl mx-auto px-3.5 py-1.5 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="andon-dot bg-[#EB0A1E] shrink-0"></span>
+        <span id="floatingTimerText" class="font-mono-num font-bold truncate">計時中...</span>
+      </div>
+      <button id="floatingTimerJumpBtn" type="button" class="text-[11px] px-2 py-0.5 rounded-sm bg-[#EB0A1E] text-white font-semibold shrink-0">切回碼表</button>
+    </div>
+  </div>
 
   <!-- IN-APP LIVE SCHEDULE NOTIFICATION BANNER -->
   <div id="liveNotifBanner" class="hidden max-w-5xl mx-auto px-3.5 pt-3">
@@ -310,6 +332,15 @@
           <div id="kpiSleepStatus" class="text-base font-bold mt-1 text-zinc-900">待紀錄</div>
           <div id="kpiSleepSub" class="text-[11px] text-zinc-500 mt-0.5">早班 ≤23:30｜中班 6.5H</div>
         </div>
+      </div>
+
+      <!-- Today's Focus Quick Tasks Card -->
+      <div class="jp-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-zinc-900">今日優先任務快覽</h2>
+          <button id="dashJumpScheduleBtn" type="button" class="text-xs text-[#EB0A1E] font-semibold hover:underline">完整排程 SOP →</button>
+        </div>
+        <div id="dashTodayTasks" class="space-y-1.5"></div>
       </div>
 
       <!-- Milestones Countdown -->
@@ -662,7 +693,7 @@
                 <span class="text-zinc-600 font-medium">睡眠時數（中班目標 6.5H）</span>
                 <span id="valSleepHrs" class="font-mono-num font-bold text-zinc-900">6.5 H</span>
               </div>
-              <input id="healthSleepHrs" type="range" min="3" max="11" step="0.5" value="6.5" class="w-full cursor-pointer" />
+              <input id="healthSleepHrs" type="range" min="3" max="12" step="0.1" value="6.5" class="w-full cursor-pointer" />
             </div>
 
             <div class="space-y-1">
@@ -1037,7 +1068,7 @@
       <!-- Game-Style OTA Patch Checker & Account -->
       <div class="space-y-2 bg-zinc-50 p-3 rounded-sm border border-zinc-200 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.9)</span>
+          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.1.0)</span>
           <button id="logoutBtn" type="button" class="text-[11px] text-[#EB0A1E] font-semibold hover:underline">登出帳號</button>
         </div>
         <input id="otaVersionUrlInput" type="url" placeholder="GitHub Pages version.json 網址（選填）"
@@ -1064,9 +1095,20 @@
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
 
   <script>
-    const APP_VERSION = '0.0.9';
+    const APP_VERSION = '0.1.0';
     const SCHEMA_VERSION = 5;
     const CHANGELOG = [
+      {
+        ver: 'ver 0.1.0',
+        date: '2026-12-08',
+        title: '12/09 正式啟動里程碑版：登入頁主動更新、頂部懸浮碼表、總控台今日任務快覽與圖表優化',
+        items: [
+          '啟動時自動靜默比對雲端版本，有新版時直接於登入頁與總控台跳出主動更新提示橫幅',
+          '總控台新增「今日優先任務快覽」卡片，開 App 免切分頁即可直接勾選完成或一鍵帶入碼表',
+          '新增跨分頁「頂部運行中碼表懸浮條」與 Header「一鍵雲端同步」按鈕，操作更流暢',
+          '修正健康趨勢圖 Y 軸不再出現負數刻度，睡眠滑桿精度提升至 0.1 小時完整承接手環數據'
+        ]
+      },
       {
         ver: 'ver 0.0.9',
         date: '2026-12-08',
@@ -1820,6 +1862,7 @@
       const anyNotifOn = Object.values(state.notifications).some(Boolean);
       document.getElementById('notifActiveDot').classList.toggle('hidden', !anyNotifOn);
 
+      renderDashTodayTasks(dateStr);
       renderCountdowns(dateStr);
       renderGoalProgress(gh);
       renderDashboardChart(gh);
@@ -1892,7 +1935,7 @@
           plugins: { legend: { labels: { color: '#52525B', font: { size: 11 } } } },
           scales: {
             x: { ticks: { color: '#52525B', font: { size: 10 } }, grid: { display: false } },
-            y: { ticks: { color: '#71717A', font: { size: 10 } }, grid: { color: '#F1F5F9' } }
+            y: { beginAtZero: true, suggestedMax: 10, ticks: { color: '#71717A', font: { size: 10 } }, grid: { color: '#F1F5F9' } }
           }
         }
       });
@@ -2160,13 +2203,48 @@
       }).join('');
     }
 
+    function renderDashTodayTasks(dateStr) {
+      const el = document.getElementById('dashTodayTasks');
+      if (!el) return;
+      const tasks = state.planTasks.filter(t => t.date === dateStr);
+      if (!tasks.length) {
+        const sh = getShiftInfo(dateStr);
+        el.innerHTML = `<div class="text-xs text-zinc-500 bg-zinc-50 border border-zinc-200 rounded-sm p-2.5">${sh.label}：${sh.sub}（今日無強制學習任務）</div>`;
+        return;
+      }
+      el.innerHTML = tasks.slice(0, 4).map(t => {
+        const g = GOALS[t.goalId] || GOALS.thesis;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-sm border ${t.done ? 'bg-zinc-50 border-zinc-200 opacity-70' : 'bg-white border-zinc-200'} text-xs">
+            <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
+              <input type="checkbox" data-dash-toggle="${t.id}" ${t.done ? 'checked' : ''} class="dash-task-cb w-4 h-4 accent-[#EB0A1E] shrink-0" />
+              <span class="px-1.5 py-0.5 rounded-sm text-[10px] font-bold shrink-0" style="background:${g.bg}; color:${g.text}">${g.name}</span>
+              <span class="font-medium truncate ${t.done ? 'line-through text-zinc-400' : 'text-zinc-900'}">${t.title}</span>
+            </label>
+            ${!t.done ? `<button type="button" data-dash-launch="${t.goalId}" data-dash-title="${t.title}" class="dash-launch-btn text-[11px] px-2 py-0.5 rounded-sm bg-red-50 text-[#EB0A1E] font-bold shrink-0">▶ 計時</button>` : '<span class="text-[10px] text-emerald-700 font-bold shrink-0">完成</span>'}
+          </div>`;
+      }).join('');
+    }
+
     function tickRunningTimersDisplay() {
+      const activeParts = [];
       Object.keys(GOALS).forEach(gid => {
         if (state.timers[gid]?.running) {
+          const formatted = formatStopwatch(getTimerSec(gid));
           const el = document.querySelector(`[data-timer-display="${gid}"]`);
-          if (el) el.textContent = formatStopwatch(getTimerSec(gid));
+          if (el) el.textContent = formatted;
+          activeParts.push(`${GOALS[gid].name} ${formatted}`);
         }
       });
+      const strip = document.getElementById('floatingTimerStrip');
+      if (strip) {
+        if (activeParts.length) {
+          strip.classList.remove('hidden');
+          document.getElementById('floatingTimerText').textContent = '計時中：' + activeParts.join(' ｜ ');
+        } else {
+          strip.classList.add('hidden');
+        }
+      }
     }
 
     function renderTimeLedger() {
@@ -3544,7 +3622,16 @@ function jsonOut(obj) {
         clearTimeout(timer);
         if (!res.ok) throw new Error(`HTTP ${res.status}（請確認 GitHub Pages 已開啟且 www/version.json 存在）`);
         const j = await res.json();
-        if (j.version && j.version !== APP_VERSION) {
+        const isNewer = (rem, loc) => {
+          const a = String(rem || '').split('.').map(Number);
+          const b = String(loc || '').split('.').map(Number);
+          for (let i = 0; i < Math.max(a.length, b.length); i++) {
+            if ((a[i] || 0) > (b[i] || 0)) return true;
+            if ((a[i] || 0) < (b[i] || 0)) return false;
+          }
+          return false;
+        };
+        if (j.version && isNewer(j.version, APP_VERSION)) {
           if (msgEl) { msgEl.textContent = `🟢 發現新版 ver ${j.version}！`; msgEl.className = 'text-[11px] font-mono-num text-emerald-700 font-bold pt-0.5'; }
           document.getElementById('backupModal').classList.add('hidden');
           showPatchModal(j.version, Array.isArray(j.notes) ? j.notes : ['效能與功能優化更新']);
@@ -3655,9 +3742,55 @@ function jsonOut(obj) {
       saveState(); renderDietExpenses(state.selectedDate); showToast('已刪除該筆飲食紀錄');
     });
 
+    document.getElementById('headerQuickSyncBtn').addEventListener('click', () => pushToGoogleCloud(false));
+    document.getElementById('floatingTimerJumpBtn').addEventListener('click', () => switchTab('timer'));
+    document.getElementById('dashJumpScheduleBtn').addEventListener('click', () => switchTab('schedule'));
+    document.getElementById('dashTodayTasks').addEventListener('change', (e) => {
+      if (e.target.classList.contains('dash-task-cb')) togglePlanTaskSynced(e.target.dataset.dashToggle, e.target.checked);
+    });
+    document.getElementById('dashTodayTasks').addEventListener('click', (e) => {
+      const b = e.target.closest('.dash-launch-btn'); if (!b) return;
+      const gid = b.dataset.dashLaunch || 'thesis';
+      state.timers[gid].note = b.dataset.dashTitle || '';
+      if (!state.timers[gid].running) { state.timers[gid].running = true; state.timers[gid].startTs = Date.now(); }
+      saveState(); switchTab('timer'); renderParallelTimers(); tickRunningTimersDisplay();
+      showToast(`已啟動「${GOALS[gid].name}」碼表`);
+    });
+    document.getElementById('loginOpenPatchBtn').addEventListener('click', () => {
+      if (pendingPatchInfo) showPatchModal(pendingPatchInfo.ver, pendingPatchInfo.notes);
+    });
+
+    // Proactive silent OTA check on App Launch (surfaces banner on Login Page & Dashboard if newer version found)
+    (async function silentStartupVersionCheck() {
+      const url = (state.otaVersionUrl || '').trim();
+      if (!url.startsWith('https://')) return;
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const j = await res.json();
+        const a = String(j.version || '').split('.').map(Number);
+        const b = String(APP_VERSION).split('.').map(Number);
+        let newer = false;
+        for (let i = 0; i < Math.max(a.length, b.length); i++) {
+          if ((a[i] || 0) > (b[i] || 0)) { newer = true; break; }
+          if ((a[i] || 0) < (b[i] || 0)) break;
+        }
+        if (newer) {
+          pendingPatchInfo = { ver: j.version, notes: Array.isArray(j.notes) ? j.notes : ['新版本功能與優化更新'] };
+          const lb = document.getElementById('loginUpdateBanner');
+          if (lb) {
+            document.getElementById('loginUpdateTitle').textContent = `發現新版本 ver ${j.version}！`;
+            lb.classList.remove('hidden');
+          }
+          showToast(`發現新版本 ver ${j.version}，請至設定套用更新！`);
+        }
+      } catch (e) {}
+    })();
+
     setInterval(tickRunningTimersDisplay, 1000);
     setInterval(checkLiveScheduleTick, 30000);
     renderAll();
+    tickRunningTimersDisplay();
   </script>
 </body>
 </html>
