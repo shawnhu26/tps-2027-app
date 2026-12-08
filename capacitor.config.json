@@ -2,7 +2,8 @@
   "appId": "com.shawnhu.tps2027",
   "appName": "TPS 2027",
   "webDir": "www",
-  "android": {
-    "allowMixedContent": false
+  "server": {
+    "url": "https://shawnhu26.github.io/tps-2027-app/www/",
+    "cleartext": false
   }
 }
