@@ -11,19 +11,18 @@ if os.path.exists(vars_path):
     v = re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 26', v)
     open(vars_path, 'w', encoding='utf-8').write(v)
 
-# 1. Root build.gradle 加入 Kotlin 1.9.22 外掛
 rg = open(root_gradle_path, 'r', encoding='utf-8').read()
 if 'kotlin-gradle-plugin' not in rg:
     rg = rg.replace('dependencies {', 'dependencies {\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22"', 1)
 open(root_gradle_path, 'w', encoding='utf-8').write(rg)
 
-# 2. AndroidManifest 加入通知、Health Connect (Android 14+) 與定位權限
 manifest = open(manifest_path, 'r', encoding='utf-8').read()
 perms = """
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
@@ -31,13 +30,12 @@ perms = """
         <package android:name="com.google.android.apps.healthdata" />
     </queries>
 """
-if 'POST_NOTIFICATIONS' not in manifest:
+if 'READ_EXERCISE' not in manifest:
     manifest = manifest.replace('<application', perms + '\n    <application', 1)
 if 'ACTION_SHOW_PERMISSIONS_RATIONALE' not in manifest:
     manifest = manifest.replace('</activity>', '<intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" /></intent-filter></activity>\n        <activity-alias android:name="ViewPermissionUsageActivity" android:exported="true" android:targetActivity=".MainActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE"><intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE" /><category android:name="android.intent.category.HEALTH_PERMISSIONS" /></intent-filter></activity-alias>', 1)
 open(manifest_path, 'w', encoding='utf-8').write(manifest)
 
-# 3. app/build.gradle 啟用 kotlin-android + Health Connect + Coroutines
 gradle = open(gradle_path, 'r', encoding='utf-8').read()
 if "kotlin-android" not in gradle:
     gradle = gradle.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'", 1)
@@ -47,16 +45,18 @@ if 'androidx.health.connect:connect-client' not in gradle:
     gradle = gradle.replace('dependencies {', 'dependencies {\n    implementation "androidx.health.connect:connect-client:1.1.0-alpha07"\n    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3"', 1)
 open(gradle_path, 'w', encoding='utf-8').write(gradle)
 
-# 4. 寫入真實讀取 Health Connect 的 Kotlin 模組
 os.makedirs(pkg_dir, exist_ok=True)
 hc_reader_kt = """package com.shawnhu.tps2027
 
 import android.app.Activity
 import android.webkit.WebView
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.metadata.DataOrigin
+import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import kotlinx.coroutines.CoroutineScope
@@ -68,6 +68,12 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 object HealthConnectReader {
+    private fun pickPrimaryOrigin(origins: List<String>): String? {
+        return origins.firstOrNull { it.contains("xiaomi") || it.contains("mi.health") || it.contains("zepp") }
+            ?: origins.firstOrNull { it == "com.google.android.apps.fitness" }
+            ?: origins.firstOrNull()
+    }
+
     @JvmStatic
     fun readAndReturn(activity: Activity, webView: WebView, dateStr: String) {
         CoroutineScope(Dispatchers.IO).launch {
@@ -79,32 +85,55 @@ object HealthConnectReader {
                 val end = date.plusDays(1).atStartOfDay(zone).toInstant()
                 val sleepStart = date.minusDays(1).atTime(12, 0).atZone(zone).toInstant()
 
-                // 1. 官方去重聚合步數（不再把 Fit + Mi Fitness 重複相加）
-                val aggSteps = client.aggregate(
-                    androidx.health.connect.client.request.AggregateRequest(
+                // 1. 步數：僅取單一小手環/Fit 來源去重，避免重複加總
+                val rawSteps = client.readRecords(ReadRecordsRequest(StepsRecord::class, TimeRangeFilter.between(start, end))).records
+                val stepOrigin = pickPrimaryOrigin(rawSteps.map { it.metadata.dataOrigin.packageName }.distinct())
+                val totalSteps = if (stepOrigin != null) {
+                    client.aggregate(AggregateRequest(
                         metrics = setOf(StepsRecord.COUNT_TOTAL),
-                        timeRangeFilter = TimeRangeFilter.between(start, end)
-                    )
-                )
-                val totalSteps = aggSteps[StepsRecord.COUNT_TOTAL] ?: 0L
+                        timeRangeFilter = TimeRangeFilter.between(start, end),
+                        dataOriginFilter = setOf(DataOrigin(stepOrigin))
+                    ))[StepsRecord.COUNT_TOTAL] ?: 0L
+                } else 0L
 
-                // 2. 放寬跨夜/中班睡眠窗口並加總所有睡眠段
-                val sleepResp = client.readRecords(ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(sleepStart, end)))
-                val totalSleepMins = sleepResp.records.sumOf { (it.endTime.epochSecond - it.startTime.epochSecond) / 60 }
-                val bedtime = sleepResp.records.firstOrNull()?.startTime?.atZone(zone)?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: ""
+                // 2. 睡眠：涵蓋中班跨夜窗口，優先抓單一來源並相容 aggregate
+                val rawSleep = client.readRecords(ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(sleepStart, end))).records
+                val sleepOrigin = pickPrimaryOrigin(rawSleep.map { it.metadata.dataOrigin.packageName }.distinct())
+                val filteredSleep = if (sleepOrigin != null) rawSleep.filter { it.metadata.dataOrigin.packageName == sleepOrigin } else rawSleep
+                var totalSleepMins = filteredSleep.sumOf { (it.endTime.epochSecond - it.startTime.epochSecond) / 60 }
+                if (totalSleepMins == 0L) {
+                    val aggSleep = client.aggregate(AggregateRequest(
+                        metrics = setOf(SleepSessionRecord.SLEEP_DURATION_TOTAL),
+                        timeRangeFilter = TimeRangeFilter.between(sleepStart, end)
+                    ))[SleepSessionRecord.SLEEP_DURATION_TOTAL]
+                    if (aggSleep != null) totalSleepMins = aggSleep.toMinutes()
+                }
+                val bedtime = filteredSleep.minByOrNull { it.startTime }?.startTime?.atZone(zone)?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: ""
 
-                // 3. 心率平均
-                val hrResp = client.readRecords(ReadRecordsRequest(HeartRateRecord::class, TimeRangeFilter.between(start, end)))
-                val samples = hrResp.records.flatMap { it.samples }.map { it.beatsPerMinute }
-                val avgHr = if (samples.isNotEmpty()) samples.average().toInt() else 0
+                // 3. 心率
+                val rawHr = client.readRecords(ReadRecordsRequest(HeartRateRecord::class, TimeRangeFilter.between(start, end))).records
+                val hrOrigin = pickPrimaryOrigin(rawHr.map { it.metadata.dataOrigin.packageName }.distinct())
+                val hrSamples = (if (hrOrigin != null) rawHr.filter { it.metadata.dataOrigin.packageName == hrOrigin } else rawHr)
+                    .flatMap { it.samples }.map { it.beatsPerMinute }
+                val avgHr = if (hrSamples.isNotEmpty()) hrSamples.average().toInt() else 0
+
+                // 4. 運動時長 (ExerciseSessionRecord)
+                var workoutMins = 0L
+                try {
+                    val rawEx = client.readRecords(ReadRecordsRequest(ExerciseSessionRecord::class, TimeRangeFilter.between(start, end))).records
+                    val exOrigin = pickPrimaryOrigin(rawEx.map { it.metadata.dataOrigin.packageName }.distinct())
+                    val filteredEx = if (exOrigin != null) rawEx.filter { it.metadata.dataOrigin.packageName == exOrigin } else rawEx
+                    workoutMins = filteredEx.sumOf { (it.endTime.epochSecond - it.startTime.epochSecond) / 60 }
+                } catch (_: Exception) {}
 
                 val payload = JSONObject().apply {
                     if (bedtime.isNotEmpty()) put("bedtime", bedtime)
                     if (totalSleepMins > 0) put("sleepHours", String.format("%.1f", totalSleepMins / 60.0).toDouble())
                     put("steps", totalSteps)
                     if (avgHr > 0) put("avgHr", avgHr)
+                    put("workoutMins", workoutMins)
                 }
-                val dbg = JSONObject.quote("同步完成：步數 ${totalSteps}｜睡眠 ${String.format("%.1f", totalSleepMins / 60.0)}H (${sleepResp.records.size}筆)｜心率 ${avgHr}bpm")
+                val dbg = JSONObject.quote("同步成功｜步數 ${totalSteps}｜睡眠 ${String.format("%.1f", totalSleepMins / 60.0)}H｜運動 ${workoutMins}分｜心率 ${avgHr}")
                 activity.runOnUiThread {
                     webView.evaluateJavascript("window.onHealthConnectData(${JSONObject.quote(payload.toString())}); showToast($dbg);", null)
                 }
@@ -118,7 +147,6 @@ object HealthConnectReader {
 """
 open(os.path.join(pkg_dir, 'HealthConnectReader.kt'), 'w', encoding='utf-8').write(hc_reader_kt)
 
-# 5. NativeBridge.java 接上 syncHealthData(dateStr)
 bridge_java = """package com.shawnhu.tps2027;
 
 import android.Manifest;
@@ -205,4 +233,4 @@ public class MainActivity extends BridgeActivity {
 }
 """
 open(os.path.join(pkg_dir, 'MainActivity.java'), 'w', encoding='utf-8').write(main_act)
-print('ANDROID_REAL_HC_V007_OK')
+print('ANDROID_REAL_HC_V008_OK')
