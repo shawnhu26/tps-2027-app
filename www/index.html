@@ -141,10 +141,10 @@
             <div class="w-10 h-10 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-sm">TPS</div>
             <div>
               <h1 class="text-base font-bold text-zinc-900">2027 生準推進手帳</h1>
-              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.7 ・ 國瑞觀音 黃直專屬</p>
+              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.9 ・ 國瑞觀音 黃直專屬</p>
             </div>
           </div>
-          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.7</span>
+          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.9</span>
         </div>
 
         <form id="loginForm" class="space-y-3 text-xs">
@@ -219,7 +219,7 @@
           <div class="w-7 h-7 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-[10px] tracking-tight shrink-0">TPS</div>
           <span id="globalAndonDot" class="andon-dot bg-emerald-500 shrink-0"></span>
           <h1 class="text-sm sm:text-base font-bold text-zinc-900 tracking-tight whitespace-nowrap">2027 生準推進手帳</h1>
-          <span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-semibold shrink-0">v0.0.7</span>
+          <span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-semibold shrink-0">v0.0.9</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="openNotifBtn" type="button" title="通知與推播開關"
@@ -675,6 +675,14 @@
 
             <div class="space-y-1">
               <div class="flex justify-between">
+                <span class="text-zinc-600 font-medium">WG / 手環運動時長</span>
+                <span id="valWorkoutMins" class="font-mono-num font-bold text-zinc-900">0 分鐘</span>
+              </div>
+              <input id="healthWorkoutMins" type="range" min="0" max="180" step="5" value="0" class="w-full cursor-pointer" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between">
                 <span class="text-zinc-600 font-medium">WG 運動平均心率</span>
                 <span id="valHr" class="font-mono-num font-bold text-zinc-900">135 bpm</span>
               </div>
@@ -1029,15 +1037,16 @@
       <!-- Game-Style OTA Patch Checker & Account -->
       <div class="space-y-2 bg-zinc-50 p-3 rounded-sm border border-zinc-200 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.7)</span>
+          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.9)</span>
           <button id="logoutBtn" type="button" class="text-[11px] text-[#EB0A1E] font-semibold hover:underline">登出帳號</button>
         </div>
         <input id="otaVersionUrlInput" type="url" placeholder="GitHub Pages version.json 網址（選填）"
           class="w-full bg-white border border-zinc-200 rounded-sm px-2.5 py-1.5 font-mono-num text-[11px]" />
         <div class="grid grid-cols-2 gap-2">
           <button id="checkOtaBtn" type="button" class="py-2 rounded-sm bg-zinc-900 text-white font-bold hover:bg-zinc-800">檢查新版本補丁</button>
-          <button id="simPatchBtn" type="button" class="py-2 rounded-sm bg-white border border-zinc-300 text-zinc-800 font-semibold hover:bg-zinc-100">預覽更新彈窗 (v0.0.2)</button>
+          <button id="simPatchBtn" type="button" class="py-2 rounded-sm bg-white border border-zinc-300 text-zinc-800 font-semibold hover:bg-zinc-100">預覽更新彈窗</button>
         </div>
+        <div id="otaStatusMsg" class="text-[11px] font-mono-num text-zinc-500 pt-0.5">點擊「檢查新版本補丁」會立即比對雲端版本</div>
       </div>
 
       <!-- Standalone Android PWA Guide -->
@@ -1055,9 +1064,28 @@
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
 
   <script>
-    const APP_VERSION = '0.0.7';
+    const APP_VERSION = '0.0.9';
     const SCHEMA_VERSION = 5;
     const CHANGELOG = [
+      {
+        ver: 'ver 0.0.9',
+        date: '2026-12-08',
+        title: '全站已知網址自動預填（Google 雲端、補丁更新、L-BAMS Tunnel）',
+        items: [
+          '自動預填 Google Apps Script /exec 雲端同步網址、GitHub Pages version.json 更新網址、以及當次 L-BAMS Cloudflare Tunnel 網址',
+          '修正舊版空字串覆蓋新預設網址的問題：若本機欄位為空即自動帶入最新預設網址，免再手動複製貼上'
+        ]
+      },
+      {
+        ver: 'ver 0.0.8',
+        date: '2026-12-08',
+        title: '補丁檢查即時回饋、小米手環單一來源去重與運動時長同步',
+        items: [
+          '修復「檢查新版本補丁」無即時反應問題：改為即時顯示「檢查中...」、10 秒逾時保護與明確結果狀態列，並預填 GitHub Pages version.json 網址',
+          '健康分頁新增「今日運動時長（分鐘）」滑桿與同步顯示，完整承接 Health Connect 運動紀錄 (ExerciseSession)',
+          '搭配新版 patch_android.py 過濾單一小手環/Fit 來源，解決步數重複累加問題並完整讀取睡眠與運動紀錄'
+        ]
+      },
       {
         ver: 'ver 0.0.7',
         date: '2026-12-08',
@@ -1510,12 +1538,12 @@
         timers: createDefaultTimers(),
         wbs: JSON.parse(JSON.stringify(DEFAULT_WBS)),
         healthLogs: {},
-        lbams: { tunnelUrl: '', endpointPath: '/lbams/telemetry' },
+        lbams: { tunnelUrl: 'https://processors-promote-retreat-copying.trycloudflare.com', endpointPath: '/lbams/telemetry' },
         cloudSync: { gasUrl: 'https://script.google.com/macros/s/AKfycbw4xjJOMGJaFMoYkYFNYTcZyA8DUcmFd3yhwoB-74UdH3_vU-OiIyCjDykJj8WUoh_W/exec', pin: '', autoSync: false, lastSyncAt: null },
         locationTimeline: [],
         financeLogs: [],
         carrierBarcode: '',
-        otaVersionUrl: '',
+        otaVersionUrl: 'https://shawnhu26.github.io/tps-2027-app/www/version.json',
         gpsAutoTrack: false,
         geofences: [
           { id: 'gf_plant', name: '國瑞觀音廠', lat: 25.0478, lng: 121.1195, radiusM: 500 },
@@ -1551,8 +1579,16 @@
         timeLogs: Array.isArray(rawParsed.timeLogs) ? rawParsed.timeLogs : [],
         backlogPool: Array.isArray(rawParsed.backlogPool) ? rawParsed.backlogPool : [],
         notifications: { ...defaults.notifications, ...(rawParsed.notifications || {}) },
-        lbams: { ...defaults.lbams, ...(rawParsed.lbams || {}) },
-        cloudSync: { ...defaults.cloudSync, ...(rawParsed.cloudSync || {}) },
+        lbams: {
+          tunnelUrl: (rawParsed.lbams && rawParsed.lbams.tunnelUrl) ? rawParsed.lbams.tunnelUrl : defaults.lbams.tunnelUrl,
+          endpointPath: (rawParsed.lbams && rawParsed.lbams.endpointPath) ? rawParsed.lbams.endpointPath : defaults.lbams.endpointPath
+        },
+        cloudSync: {
+          ...defaults.cloudSync,
+          ...(rawParsed.cloudSync || {}),
+          gasUrl: (rawParsed.cloudSync && rawParsed.cloudSync.gasUrl && !rawParsed.cloudSync.gasUrl.includes('/library/')) ? rawParsed.cloudSync.gasUrl : defaults.cloudSync.gasUrl
+        },
+        otaVersionUrl: rawParsed.otaVersionUrl ? rawParsed.otaVersionUrl : defaults.otaVersionUrl,
         locationTimeline: Array.isArray(rawParsed.locationTimeline) ? rawParsed.locationTimeline : [],
         financeLogs: Array.isArray(rawParsed.financeLogs) ? rawParsed.financeLogs : [],
         geofences: Array.isArray(rawParsed.geofences) && rawParsed.geofences.length ? rawParsed.geofences : defaults.geofences
@@ -2208,6 +2244,8 @@
       document.getElementById('valSleepHrs').textContent = `${Number(rec.sleepHours || 6.5).toFixed(1)} H`;
       document.getElementById('healthSteps').value = rec.steps || 8500;
       document.getElementById('valSteps').textContent = `${Number(rec.steps || 8500).toLocaleString()} 步`;
+      document.getElementById('healthWorkoutMins').value = rec.workoutMins || 0;
+      document.getElementById('valWorkoutMins').textContent = `${rec.workoutMins || 0} 分鐘`;
       document.getElementById('healthHr').value = rec.avgHr || 135;
       document.getElementById('valHr').textContent = `${rec.avgHr || 135} bpm`;
 
@@ -2786,6 +2824,7 @@
     // Health Sliders & CSV
     document.getElementById('healthSleepHrs').addEventListener('input', (e) => { document.getElementById('valSleepHrs').textContent = `${Number(e.target.value).toFixed(1)} H`; });
     document.getElementById('healthSteps').addEventListener('input', (e) => { document.getElementById('valSteps').textContent = `${Number(e.target.value).toLocaleString()} 步`; });
+    document.getElementById('healthWorkoutMins').addEventListener('input', (e) => { document.getElementById('valWorkoutMins').textContent = `${e.target.value} 分鐘`; });
     document.getElementById('healthHr').addEventListener('input', (e) => { document.getElementById('valHr').textContent = `${e.target.value} bpm`; });
     document.getElementById('supplementChips').addEventListener('click', (e) => {
       const b = e.target.closest('.supp-btn'); if (!b) return;
@@ -2803,6 +2842,7 @@
         bedtime: document.getElementById('healthBedtime').value,
         sleepHours: Number(document.getElementById('healthSleepHrs').value),
         steps: Number(document.getElementById('healthSteps').value),
+        workoutMins: Number(document.getElementById('healthWorkoutMins').value),
         avgHr: Number(document.getElementById('healthHr').value)
       };
       saveState(); renderAll(); showToast('已儲存今日身體素質');
@@ -2854,6 +2894,7 @@
           bedtime: d.bedtime || prev.bedtime || '23:20',
           sleepHours: d.sleepHours ?? prev.sleepHours ?? 6.5,
           steps: d.steps ?? prev.steps ?? 0,
+          workoutMins: d.workoutMins ?? prev.workoutMins ?? 0,
           avgHr: d.avgHr ?? prev.avgHr ?? 0
         };
         const now = new Date();
@@ -3480,21 +3521,44 @@ function jsonOut(obj) {
     }
 
     async function checkOtaUpdate(silent = false) {
-      const url = (state.otaVersionUrl || '').trim();
+      const inp = document.getElementById('otaVersionUrlInput');
+      const btn = document.getElementById('checkOtaBtn');
+      const msgEl = document.getElementById('otaStatusMsg');
+      const url = (inp ? inp.value : state.otaVersionUrl || '').trim();
+      state.otaVersionUrl = url;
+      saveState();
+
       if (!url.startsWith('https://')) {
-        if (!silent) showToast('請先填寫 GitHub Pages 的 https://.../version.json 網址，或點右側預覽更新彈窗');
+        if (msgEl) { msgEl.textContent = '⚠ 請先輸入 https:// 開頭的 version.json 網址'; msgEl.className = 'text-[11px] font-mono-num text-[#EB0A1E] pt-0.5'; }
+        if (!silent) showToast('請先輸入 https:// 開頭的 version.json 網址');
         return;
       }
+      if (btn) { btn.disabled = true; btn.textContent = '檢查中...'; }
+      if (msgEl) { msgEl.textContent = '⏳ 正在連線比對雲端 version.json...'; msgEl.className = 'text-[11px] font-mono-num text-amber-700 pt-0.5'; }
+      if (!silent) showToast('正在檢查新版本...');
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
       try {
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}（請確認 GitHub Pages 已開啟且 www/version.json 存在）`);
         const j = await res.json();
         if (j.version && j.version !== APP_VERSION) {
+          if (msgEl) { msgEl.textContent = `🟢 發現新版 ver ${j.version}！`; msgEl.className = 'text-[11px] font-mono-num text-emerald-700 font-bold pt-0.5'; }
+          document.getElementById('backupModal').classList.add('hidden');
           showPatchModal(j.version, Array.isArray(j.notes) ? j.notes : ['效能與功能優化更新']);
-        } else if (!silent) {
-          showToast(`目前已是最新版本 (ver ${APP_VERSION})`);
+        } else {
+          if (msgEl) { msgEl.textContent = `✅ 已是最新版本 (ver ${APP_VERSION})`; msgEl.className = 'text-[11px] font-mono-num text-emerald-700 pt-0.5'; }
+          if (!silent) showToast(`目前已是最新版本 (ver ${APP_VERSION})`);
         }
       } catch (err) {
-        if (!silent) showToast(`檢查更新失敗：${err.message}`);
+        clearTimeout(timer);
+        const errTxt = err.name === 'AbortError' ? '連線逾時 (10秒)，請檢查網路或網址' : err.message;
+        if (msgEl) { msgEl.textContent = `❌ 檢查失敗：${errTxt}`; msgEl.className = 'text-[11px] font-mono-num text-[#EB0A1E] pt-0.5'; }
+        if (!silent) showToast(`檢查失敗：${errTxt}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '檢查新版本補丁'; }
       }
     }
 
