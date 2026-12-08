@@ -141,10 +141,10 @@
             <div class="w-10 h-10 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-sm">TPS</div>
             <div>
               <h1 class="text-base font-bold text-zinc-900">2027 生準推進手帳</h1>
-              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.5 ・ 國瑞觀音 黃直專屬</p>
+              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.6 ・ 國瑞觀音 黃直專屬</p>
             </div>
           </div>
-          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.5</span>
+          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.6</span>
         </div>
 
         <form id="loginForm" class="space-y-3 text-xs">
@@ -209,41 +209,43 @@
       </div>
     </div>
   </div>
-  <!-- CLEAN JAPANESE TOP HEADER -->
+  <!-- CLEAN 2-ROW JAPANESE TOP HEADER (ZERO TITLE TRUNCATION ON MOBILE) -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-zinc-200">
     <div class="h-0.5 bg-[#EB0A1E]"></div>
-    <div class="max-w-5xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-[11px] tracking-tight shrink-0">
-          TPS
+    <div class="max-w-5xl mx-auto px-3.5 pt-2 pb-1.5 space-y-1.5">
+      <!-- Row 1: Full Title + Version + Bell + Settings -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-[10px] tracking-tight shrink-0">TPS</div>
+          <span id="globalAndonDot" class="andon-dot bg-emerald-500 shrink-0"></span>
+          <h1 class="text-sm sm:text-base font-bold text-zinc-900 tracking-tight whitespace-nowrap">2027 生準推進手帳</h1>
+          <span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-semibold shrink-0">v0.0.6</span>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span id="globalAndonDot" class="andon-dot bg-emerald-500"></span>
-            <h1 class="text-sm sm:text-base font-bold text-zinc-900 truncate tracking-tight">2027 生準推進手帳</h1><span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-500 font-semibold">v0.0.5</span>
-          </div>
-          <div class="text-[11px] text-zinc-500 flex items-center gap-1.5 truncate">
-            <span>國瑞觀音・黃直</span>
-            <span class="text-zinc-300">|</span>
-            <span id="headerShiftBadge" class="font-semibold text-zinc-700">載入中</span>
-          </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="openNotifBtn" type="button" title="通知與推播開關"
+            class="relative p-1.5 rounded-sm bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-zinc-900 transition">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="notifActiveDot" class="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#EB0A1E]"></span>
+          </button>
+          <button id="openBackupBtn" type="button" title="雲端同步與設定"
+            class="p-1.5 rounded-sm bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-zinc-900 transition">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="jumpTodayBtn" type="button" title="回到今天"
-          class="px-2 py-1.5 rounded-sm bg-red-50 border border-red-200 text-[#EB0A1E] text-xs font-bold hover:bg-red-100 transition">今</button>
-        <input id="datePicker" type="date" min="2026-12-07" max="2027-12-31"
-          class="bg-zinc-50 border border-zinc-200 text-zinc-800 text-xs rounded-sm px-2 py-1.5 font-mono-num focus:outline-none focus:border-[#EB0A1E]" />
-        <button id="openNotifBtn" type="button" title="通知與推播開關"
-          class="relative p-2 rounded-sm bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-zinc-900 hover:border-zinc-300 transition">
-          <i data-lucide="bell" class="w-4 h-4"></i>
-          <span id="notifActiveDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EB0A1E]"></span>
-        </button>
-        <button id="openBackupBtn" type="button" title="備份與獨立 App 安裝"
-          class="p-2 rounded-sm bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-zinc-900 hover:border-zinc-300 transition">
-          <i data-lucide="settings" class="w-4 h-4"></i>
-        </button>
+      <!-- Row 2: Full Shift Info + Today Button + Date Picker -->
+      <div class="flex items-center justify-between gap-2 pt-1 border-t border-zinc-100 text-[11px]">
+        <div class="text-zinc-500 flex items-center gap-1.5 min-w-0">
+          <span class="shrink-0">國瑞觀音・黃直</span>
+          <span class="text-zinc-300">|</span>
+          <span id="headerShiftBadge" class="font-bold text-zinc-800 truncate">載入中</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="jumpTodayBtn" type="button" title="回到今天"
+            class="px-2 py-1 rounded-sm bg-red-50 border border-red-200 text-[#EB0A1E] text-[11px] font-bold hover:bg-red-100 transition">今</button>
+          <input id="datePicker" type="date" min="2026-12-07" max="2027-12-31"
+            class="bg-zinc-50 border border-zinc-200 text-zinc-800 text-[11px] rounded-sm px-2 py-1 font-mono-num focus:outline-none focus:border-[#EB0A1E]" />
+        </div>
       </div>
     </div>
   </header>
@@ -613,7 +615,7 @@
           </div>
         </div>
         <div class="jp-card p-3.5 space-y-2 text-xs">
-          <h3 class="text-xs font-bold text-zinc-900">Acer Swift 14 連線指令小抄</h3>
+          <h3 class="text-xs font-bold text-zinc-900">筆電開機連線步驟（Acer Swift 14 專用）</h3><p class="text-[11px] text-zinc-500">筆電開機啟動 Node-RED 後，在終端機貼上下方指令取得 https:// 網址，再貼回本頁上方第一格按連線即可同步。</p>
           <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-2.5 space-y-2">
             <div class="flex items-center justify-between gap-2 bg-white border border-zinc-200 px-2.5 py-1.5 rounded font-mono-num text-[11px] text-zinc-800">
               <span class="truncate">cloudflared tunnel --url http://127.0.0.1:1880</span>
@@ -687,18 +689,25 @@
         </div>
 
         <div class="jp-card p-3.5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-bold text-zinc-900">Zepp Life × Health Connect 授權同步</h2>
-              <p id="hcBridgeStatus" class="text-[11px] text-zinc-500 mt-0.5">檢查 Android Health Connect 橋接環境中...</p>
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-zinc-900">小米手環 / Health Connect 即時同步</h2>
+                <p id="hcBridgeStatus" class="text-[11px] text-zinc-500 mt-0.5">檢查原生橋接中...</p>
+              </div>
+              <span id="lastHealthSyncLabel" class="text-[10px] font-mono-num px-2 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-semibold">上次更新：尚未同步</span>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <button id="hcAuthSyncBtn" type="button"
-                class="text-xs px-3 py-1.5 rounded-sm bg-[#EB0A1E] hover:bg-red-700 text-white font-bold transition">
-                授權並同步手環
+                class="flex-1 text-xs px-3 py-2 rounded-sm bg-[#EB0A1E] hover:bg-red-700 text-white font-bold transition">
+                🔄 立即更新手環資料
+              </button>
+              <button id="hcOpenPermBtn" type="button"
+                class="text-xs px-2.5 py-2 rounded-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold transition">
+                ⚙ 權限頁
               </button>
               <label for="miBandCsvInput" title="備用 CSV 匯入"
-                class="cursor-pointer text-[11px] px-2 py-1.5 rounded-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-600 font-medium transition">
+                class="cursor-pointer text-xs px-2.5 py-2 rounded-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-600 font-medium transition">
                 CSV
               </label>
               <input id="miBandCsvInput" type="file" accept=".csv,.txt" class="hidden" />
@@ -1020,7 +1029,7 @@
       <!-- Game-Style OTA Patch Checker & Account -->
       <div class="space-y-2 bg-zinc-50 p-3 rounded-sm border border-zinc-200 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.5)</span>
+          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.6)</span>
           <button id="logoutBtn" type="button" class="text-[11px] text-[#EB0A1E] font-semibold hover:underline">登出帳號</button>
         </div>
         <input id="otaVersionUrlInput" type="url" placeholder="GitHub Pages version.json 網址（選填）"
@@ -1046,9 +1055,20 @@
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
 
   <script>
-    const APP_VERSION = '0.0.5';
+    const APP_VERSION = '0.0.6';
     const SCHEMA_VERSION = 5;
     const CHANGELOG = [
+      {
+        ver: 'ver 0.0.6',
+        date: '2026-12-08',
+        title: '修復頂部標題截斷、永久保持登入、手環實時更新鍵與 App 內熱更新',
+        items: [
+          '頂部標題列改為雙行日式精實排版，完整顯示標題、版本與當日班別，不再被截斷',
+          '登入狀態同步寫入 IndexedDB 永久層，關閉 App 重開不再要求重複登入',
+          '健康分頁新增「立即更新手環資料」實時同步鈕，並明確顯示「上次資料更新時間」',
+          '升級 App 內更新流程（搭配 GitHub Pages 熱更新後，點選更新即可直接在 App 內無痛升級免重裝）'
+        ]
+      },
       {
         ver: 'ver 0.0.5',
         date: '2026-12-07',
@@ -1465,6 +1485,8 @@
       return {
         schemaVersion: SCHEMA_VERSION,
         lastBackupAt: null,
+        authRemembered: false,
+        lastHealthSyncAt: null,
         selectedDate: '2026-12-07',
         commuteMode: 'scooter',
         otHours: 1,
@@ -1479,7 +1501,7 @@
         wbs: JSON.parse(JSON.stringify(DEFAULT_WBS)),
         healthLogs: {},
         lbams: { tunnelUrl: '', endpointPath: '/lbams/telemetry' },
-        cloudSync: { gasUrl: '', pin: '', autoSync: false, lastSyncAt: null },
+        cloudSync: { gasUrl: 'https://script.google.com/macros/s/AKfycbw4xjJOMGJaFMoYkYFNYTcZyA8DUcmFd3yhwoB-74UdH3_vU-OiIyCjDykJj8WUoh_W/exec', pin: '', autoSync: false, lastSyncAt: null },
         locationTimeline: [],
         financeLogs: [],
         carrierBarcode: '',
@@ -2168,6 +2190,8 @@
     }
 
     function renderHealth(dateStr) {
+      const syncLbl = document.getElementById('lastHealthSyncLabel');
+      if (syncLbl) syncLbl.textContent = state.lastHealthSyncAt ? `上次更新：${state.lastHealthSyncAt}` : '上次更新：尚未同步';
       const rec = state.healthLogs[dateStr] || { bedtime: '23:20', sleepHours: 6.5, steps: 8500, avgHr: 135, supplements: [] };
       document.getElementById('healthBedtime').value = rec.bedtime || '23:20';
       document.getElementById('healthSleepHrs').value = rec.sleepHours || 6.5;
@@ -2822,19 +2846,28 @@
           steps: d.steps ?? prev.steps ?? 0,
           avgHr: d.avgHr ?? prev.avgHr ?? 0
         };
+        const now = new Date();
+        state.lastHealthSyncAt = `${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${now.toTimeString().slice(0,8)}`;
         saveState(); renderAll();
-        showToast('已從 Zepp Life (Health Connect) 自動授權同步完成！');
+        showToast(`手環資料同步成功！（${state.lastHealthSyncAt}）`);
       } catch (e) { showToast('Health Connect 資料解析失敗'); }
     };
     document.getElementById('hcAuthSyncBtn').addEventListener('click', () => {
-      if (window.AndroidHealthConnect && typeof window.AndroidHealthConnect.syncToday === 'function') {
+      if (window.AndroidNativeBridge && typeof window.AndroidNativeBridge.syncHealthData === 'function') {
+        window.AndroidNativeBridge.syncHealthData(state.selectedDate);
+        showToast('正在向 Health Connect 讀取今日步數/睡眠/心率...');
+      } else if (window.AndroidHealthConnect && typeof window.AndroidHealthConnect.syncToday === 'function') {
         window.AndroidHealthConnect.syncToday(state.selectedDate);
         showToast('正在透過 Health Connect 同步手環數據...');
-      } else if (window.AndroidNativeBridge && typeof window.AndroidNativeBridge.openHealthConnect === 'function') {
-        window.AndroidNativeBridge.openHealthConnect();
-        showToast('已開啟系統 Health Connect 設定頁，請確認 Google Fit 寫入已開啟');
       } else {
-        showToast('請更新至 ver 0.0.3 APK 以啟用原生橋接，或先拉動左側滑桿紀錄');
+        showToast('尚未偵測到原生讀取模組，請先確認已更新最新版 patch_android.py 或按右側「⚙ 權限頁」');
+      }
+    });
+    document.getElementById('hcOpenPermBtn').addEventListener('click', () => {
+      if (window.AndroidNativeBridge && typeof window.AndroidNativeBridge.openHealthConnect === 'function') {
+        window.AndroidNativeBridge.openHealthConnect();
+      } else {
+        showToast('請在小米系統設定搜尋「Health Connect」開啟 TPS 2027 讀取權限');
       }
     });
     updateHcBridgeStatus();
@@ -3180,11 +3213,13 @@
         if (!silent) showToast('網址格式不對：必須是 https://script.google.com/macros/s/.../exec');
         return;
       }
+      const bodyStr = JSON.stringify({ action: 'save', pin: state.cloudSync?.pin || '', data: state });
       try {
         const res = await fetch(url, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'save', pin: state.cloudSync?.pin || '', data: state })
+          body: bodyStr
         });
         const j = await res.json();
         if (j.status !== 'ok') throw new Error(j.error || '同步失敗');
@@ -3193,7 +3228,21 @@
         renderCloudSyncUI();
         if (!silent) showToast('已成功上傳至你的 Google 雲端試算表！');
       } catch (err) {
-        if (!silent) showToast(`雲端上傳失敗：${err.message}`);
+        // Fallback: Android WebView + GAS 302 redirect sometimes blocks CORS read; use no-cors write
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyStr
+          });
+          state.cloudSync.lastSyncAt = new Date().toTimeString().slice(0, 8) + ' (已送出)';
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderCloudSyncUI();
+          if (!silent) showToast('已透過穿透模式送出至 Google 試算表（請確認試算表 _TPS_Cloud_Backup 分頁）！');
+        } catch (err2) {
+          if (!silent) showToast(`雲端上傳失敗：${err2.message}（請確認 Apps Script 部署權限為「所有人」）`);
+        }
       }
     }
 
@@ -3209,7 +3258,7 @@
       }
       try {
         const pinQ = encodeURIComponent(state.cloudSync?.pin || '');
-        const res = await fetch(`${url}?action=load&pin=${pinQ}`, { cache: 'no-store' });
+        const res = await fetch(`${url}?action=load&pin=${pinQ}`, { redirect: 'follow', cache: 'no-store' });
         const j = await res.json();
         if (j.status !== 'ok' || !j.data) throw new Error(j.error || '雲端尚無紀錄');
         const added = applySmartMerge(j.data);
@@ -3302,6 +3351,7 @@ function jsonOut(obj) {
         state = migrateState(idbData);
         GOALS = state.goals;
         saveState();
+        unlockIfRemembered();
         renderAll();
         showToast('已自動從 IndexedDB 永久鏡像復原歷史紀錄！');
       }
@@ -3345,13 +3395,14 @@ function jsonOut(obj) {
     }
     renderChangelog();
 
-    (function initAuthGate() {
+    function unlockIfRemembered() {
       try {
-        if (localStorage.getItem(AUTH_SESSION_KEY) === '1') {
+        if (state.authRemembered || localStorage.getItem(AUTH_SESSION_KEY) === '1') {
           document.getElementById('loginGate').classList.add('hidden');
         }
       } catch (e) {}
-    })();
+    }
+    unlockIfRemembered();
 
     document.getElementById('loginForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -3360,16 +3411,19 @@ function jsonOut(obj) {
       if (verifyCreds(email, pwd)) {
         document.getElementById('loginErrorMsg').classList.add('hidden');
         document.getElementById('loginGate').classList.add('hidden');
-        if (document.getElementById('loginRemember').checked) {
-          try { localStorage.setItem(AUTH_SESSION_KEY, '1'); } catch (err) {}
-        }
-        showToast('歡迎回來，Shawn！TPS 2027 系統已解鎖');
+        const rem = document.getElementById('loginRemember').checked;
+        state.authRemembered = rem;
+        saveState();
+        if (rem) { try { localStorage.setItem(AUTH_SESSION_KEY, '1'); } catch (err) {} }
+        showToast('歡迎回來，Shawn！已永久保持登入');
       } else {
         document.getElementById('loginErrorMsg').classList.remove('hidden');
       }
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
+      state.authRemembered = false;
+      saveState();
       try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
       document.getElementById('backupModal').classList.add('hidden');
       document.getElementById('loginPassword').value = '';
@@ -3435,7 +3489,12 @@ function jsonOut(obj) {
           lbl.textContent = '補丁安裝完成！';
           setTimeout(() => {
             document.getElementById('patchModal').classList.add('hidden');
-            showToast(pendingPatchInfo && pendingPatchInfo.isPreview ? '此為更新畫面預覽！實際升級請至 GitHub Actions 下載新版 APK 安裝覆蓋' : '已備份資料，即將開啟新版下載頁！');
+            if (pendingPatchInfo && !pendingPatchInfo.isPreview) {
+              showToast('已備份資料，正在重新載入最新版本...');
+              setTimeout(() => { window.location.reload(); }, 600);
+            } else {
+              showToast('此為預覽彈窗！啟用 GitHub Pages 熱更新後，按這裡就能直接在 App 內完成無痛更新');
+            }
           }, 500);
         }
       }, 220);
