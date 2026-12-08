@@ -38,18 +38,18 @@
     .jp-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 4px;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .pill-group {
       background: #F1F2EE;
-      border-radius: 10px;
-      padding: 3px;
+      border-radius: 3px;
+      padding: 2px;
       display: inline-flex;
       gap: 2px;
     }
     .pill-btn {
-      border-radius: 8px;
+      border-radius: 2px;
       padding: 6px 10px;
       font-size: 12px;
       font-weight: 600;
@@ -138,25 +138,25 @@
       <div class="jp-card p-6 space-y-5">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-xl bg-[#EB0A1E] text-white flex items-center justify-center font-black text-sm">TPS</div>
+            <div class="w-10 h-10 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-sm">TPS</div>
             <div>
               <h1 class="text-base font-bold text-zinc-900">2027 生準推進手帳</h1>
-              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.3 ・ 國瑞觀音 黃直專屬</p>
+              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.5 ・ 國瑞觀音 黃直專屬</p>
             </div>
           </div>
-          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.3</span>
+          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.5</span>
         </div>
 
         <form id="loginForm" class="space-y-3 text-xs">
           <div>
             <label class="text-zinc-500 font-medium block mb-1">登入帳號 (Email)</label>
             <input id="loginEmail" type="email" value="happy123370@gmail.com" autocomplete="username"
-              class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-[#EB0A1E]" />
+              class="w-full bg-zinc-50 border border-zinc-200 rounded-sm px-3 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-[#EB0A1E]" />
           </div>
           <div>
             <label class="text-zinc-500 font-medium block mb-1">通行密碼</label>
             <input id="loginPassword" type="password" placeholder="請輸入密碼" autocomplete="current-password"
-              class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2.5 text-sm text-zinc-900 font-mono-num focus:outline-none focus:border-[#EB0A1E]" />
+              class="w-full bg-zinc-50 border border-zinc-200 rounded-sm px-3 py-2.5 text-sm text-zinc-900 font-mono-num focus:outline-none focus:border-[#EB0A1E]" />
           </div>
           <div class="flex items-center justify-between pt-0.5">
             <label class="flex items-center gap-2 cursor-pointer text-zinc-600">
@@ -166,7 +166,7 @@
             <span id="loginErrorMsg" class="text-[#EB0A1E] font-semibold hidden">帳號或密碼錯誤</span>
           </div>
           <button type="submit"
-            class="w-full py-2.5 rounded-xl bg-[#EB0A1E] hover:bg-red-700 text-white font-bold text-sm transition">
+            class="w-full py-2.5 rounded-sm bg-[#EB0A1E] hover:bg-red-700 text-white font-bold text-sm transition">
             進入生準總控台
           </button>
         </form>
@@ -193,7 +193,7 @@
         </div>
         <span id="patchVersionTag" class="text-xs font-mono-num font-bold text-zinc-700">v0.0.1 → v0.0.2</span>
       </div>
-      <div id="patchNotesBody" class="text-xs text-zinc-600 bg-zinc-50 border border-zinc-200 rounded-xl p-3 space-y-1 leading-relaxed"></div>
+      <div id="patchNotesBody" class="text-xs text-zinc-600 bg-zinc-50 border border-zinc-200 rounded-sm p-3 space-y-1 leading-relaxed"></div>
       <div id="patchProgressWrap" class="hidden space-y-1.5">
         <div class="flex justify-between text-[11px] font-mono-num text-zinc-600">
           <span id="patchProgressLabel">正在下載補丁與備份本機資料...</span>
@@ -204,8 +204,8 @@
         </div>
       </div>
       <div class="flex gap-2">
-        <button id="installPatchBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#EB0A1E] hover:bg-red-700 text-white text-xs font-bold transition">下載補丁並自動更新</button>
-        <button id="dismissPatchBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold">稍後</button>
+        <button id="installPatchBtn" type="button" class="flex-1 py-2.5 rounded-sm bg-[#EB0A1E] hover:bg-red-700 text-white text-xs font-bold transition">下載補丁並自動更新</button>
+        <button id="dismissPatchBtn" type="button" class="px-4 py-2.5 rounded-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold">稍後</button>
       </div>
     </div>
   </div>
@@ -214,13 +214,13 @@
     <div class="h-0.5 bg-[#EB0A1E]"></div>
     <div class="max-w-5xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-[#EB0A1E] text-white flex items-center justify-center font-black text-[11px] tracking-tight shrink-0">
+        <div class="w-8 h-8 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-[11px] tracking-tight shrink-0">
           TPS
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span id="globalAndonDot" class="andon-dot bg-emerald-500"></span>
-            <h1 class="text-sm sm:text-base font-bold text-zinc-900 truncate tracking-tight">2027 生準推進手帳</h1><span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 font-semibold">v0.0.3</span>
+            <h1 class="text-sm sm:text-base font-bold text-zinc-900 truncate tracking-tight">2027 生準推進手帳</h1><span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-500 font-semibold">v0.0.5</span>
           </div>
           <div class="text-[11px] text-zinc-500 flex items-center gap-1.5 truncate">
             <span>國瑞觀音・黃直</span>
@@ -231,15 +231,17 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="jumpTodayBtn" type="button" title="回到今天"
+          class="px-2 py-1.5 rounded-sm bg-red-50 border border-red-200 text-[#EB0A1E] text-xs font-bold hover:bg-red-100 transition">今</button>
         <input id="datePicker" type="date" min="2026-12-07" max="2027-12-31"
-          class="bg-zinc-50 border border-zinc-200 text-zinc-800 text-xs rounded-lg px-2 py-1.5 font-mono-num focus:outline-none focus:border-[#EB0A1E]" />
+          class="bg-zinc-50 border border-zinc-200 text-zinc-800 text-xs rounded-sm px-2 py-1.5 font-mono-num focus:outline-none focus:border-[#EB0A1E]" />
         <button id="openNotifBtn" type="button" title="通知與推播開關"
-          class="relative p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-zinc-900 hover:border-zinc-300 transition">
+          class="relative p-2 rounded-sm bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-zinc-900 hover:border-zinc-300 transition">
           <i data-lucide="bell" class="w-4 h-4"></i>
           <span id="notifActiveDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EB0A1E]"></span>
         </button>
         <button id="openBackupBtn" type="button" title="備份與獨立 App 安裝"
-          class="p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-zinc-900 hover:border-zinc-300 transition">
+          class="p-2 rounded-sm bg-zinc-50 border border-zinc-200 text-zinc-600 hover:text-zinc-900 hover:border-zinc-300 transition">
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
       </div>
@@ -342,8 +344,8 @@
           <button type="button" data-sched-mode="month" class="pill-btn">月預覽</button>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="prevPeriodBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">← 上一期</button>
-          <button id="nextPeriodBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">下一期 →</button>
+          <button id="prevPeriodBtn" type="button" class="px-2.5 py-1.5 rounded-sm bg-white border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">← 上一期</button>
+          <button id="nextPeriodBtn" type="button" class="px-2.5 py-1.5 rounded-sm bg-white border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">下一期 →</button>
         </div>
       </div>
 
@@ -389,7 +391,7 @@
             </div>
           </div>
 
-          <div id="sopTimeSummary" class="text-xs bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 text-zinc-700 leading-relaxed"></div>
+          <div id="sopTimeSummary" class="text-xs bg-zinc-50 border border-zinc-200 rounded-sm p-2.5 text-zinc-700 leading-relaxed"></div>
         </div>
 
         <!-- Daily SOP Timeline -->
@@ -409,7 +411,7 @@
               <p class="text-[11px] text-zinc-500 mt-0.5">不堆成一坨，有空檔就點 -15 / -30 分鐘平滑消化。</p>
             </div>
             <button id="addCustomBacklogBtn" type="button"
-              class="text-xs px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100 transition">
+              class="text-xs px-3 py-1.5 rounded-sm bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100 transition">
               + 新增補課
             </button>
           </div>
@@ -426,7 +428,7 @@
               <p class="text-[11px] text-zinc-500">可將任務卡<strong>直接拖拉</strong>至其他日期，或點卡片上的 <strong>← / →</strong> 提前優先完成。</p>
             </div>
             <button id="openAddPlanTaskBtn" type="button"
-              class="text-xs px-3 py-1.5 rounded-lg bg-[#EB0A1E] text-white font-semibold hover:bg-red-700 transition">
+              class="text-xs px-3 py-1.5 rounded-sm bg-[#EB0A1E] text-white font-semibold hover:bg-red-700 transition">
               + 新增排程任務
             </button>
           </div>
@@ -454,9 +456,12 @@
 
         <!-- Selected Day Detail inside Month View -->
         <div class="jp-card p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 id="monthSelectedDayTitle" class="text-xs font-bold text-zinc-900">當日排程任務</h3>
-            <button id="monthJumpToDayBtn" type="button" class="text-xs text-[#EB0A1E] font-semibold hover:underline">切至今日 SOP →</button>
+            <div class="flex items-center gap-2">
+              <button id="monthAddTaskBtn" type="button" class="text-xs px-2.5 py-1 rounded-sm bg-[#EB0A1E] text-white font-semibold hover:bg-red-700">+ 在此日新增任務</button>
+              <button id="monthJumpToDayBtn" type="button" class="text-xs text-zinc-600 font-semibold hover:text-[#EB0A1E]">今日 SOP →</button>
+            </div>
           </div>
           <div id="monthSelectedTasks" class="space-y-1.5"></div>
         </div>
@@ -504,7 +509,7 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-3 text-[11px] text-zinc-500 bg-zinc-50 px-3 py-1.5 rounded-lg border border-zinc-200">
+        <div class="flex flex-wrap gap-3 text-[11px] text-zinc-500 bg-zinc-50 px-3 py-1.5 rounded-sm border border-zinc-200">
           <span><strong class="text-sky-600">■</strong> 執行</span>
           <span><strong class="text-amber-600">●</strong> 檢核點</span>
           <span><strong class="text-[#EB0A1E]">★</strong> 考試/口試</span>
@@ -538,20 +543,20 @@
           <div class="sm:col-span-2">
             <label class="text-zinc-500 block mb-1">Cloudflare Quick Tunnel 網址</label>
             <input id="lbamsTunnelUrl" type="url" placeholder="https://xxxx-xxxx.trycloudflare.com"
-              class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 text-zinc-900 font-mono-num text-xs focus:outline-none focus:border-[#EB0A1E]" />
+              class="w-full bg-zinc-50 border border-zinc-200 rounded-sm px-2.5 py-2 text-zinc-900 font-mono-num text-xs focus:outline-none focus:border-[#EB0A1E]" />
           </div>
           <div>
             <label class="text-zinc-500 block mb-1">Telemetry 路徑</label>
             <input id="lbamsEndpointPath" type="text" value="/lbams/telemetry"
-              class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 text-zinc-900 font-mono-num text-xs focus:outline-none focus:border-[#EB0A1E]" />
+              class="w-full bg-zinc-50 border border-zinc-200 rounded-sm px-2.5 py-2 text-zinc-900 font-mono-num text-xs focus:outline-none focus:border-[#EB0A1E]" />
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button id="lbamsConnectBtn" type="button" class="px-3.5 py-2 rounded-lg bg-[#EB0A1E] hover:bg-red-700 text-white font-semibold transition">連線真實 Node-RED</button>
-          <button id="lbamsSimToggleBtn" type="button" class="px-3.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold transition">啟動電腦關機試做模擬</button>
-          <button id="lbamsTriggerErrorBtn" type="button" class="px-3 py-2 rounded-lg bg-white hover:bg-red-50 text-[#EB0A1E] border border-red-200 font-semibold transition">模擬防錯警報</button>
-          <button id="lbamsOpenDashBtn" type="button" class="px-3 py-2 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 transition">開啟 /lbams ↗</button>
+          <button id="lbamsConnectBtn" type="button" class="px-3.5 py-2 rounded-sm bg-[#EB0A1E] hover:bg-red-700 text-white font-semibold transition">連線真實 Node-RED</button>
+          <button id="lbamsSimToggleBtn" type="button" class="px-3.5 py-2 rounded-sm bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold transition">啟動電腦關機試做模擬</button>
+          <button id="lbamsTriggerErrorBtn" type="button" class="px-3 py-2 rounded-sm bg-white hover:bg-red-50 text-[#EB0A1E] border border-red-200 font-semibold transition">模擬防錯警報</button>
+          <button id="lbamsOpenDashBtn" type="button" class="px-3 py-2 rounded-sm bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 transition">開啟 /lbams ↗</button>
         </div>
       </div>
 
@@ -561,7 +566,7 @@
             <h3 class="text-xs font-bold text-zinc-600">手環節點 ESP32-S3 (1D-CNN TinyML)</h3>
             <span id="lbamsLatency" class="text-[11px] font-mono-num text-emerald-700">-- ms</span>
           </div>
-          <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-3 flex items-center justify-between">
+          <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-3 flex items-center justify-between">
             <div>
               <div class="text-[11px] text-zinc-500">最新動作模態推論</div>
               <div id="lbamsModality" class="text-base font-bold text-zinc-900 mt-0.5">待機中（可啟動試做模擬）</div>
@@ -573,15 +578,15 @@
             </div>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center text-xs">
-            <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-2">
+            <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-2">
               <div class="text-[10px] text-zinc-500">MPU-6050</div>
               <div id="lbamsImu" class="font-mono-num font-bold text-zinc-800 mt-0.5">--</div>
             </div>
-            <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-2">
+            <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-2">
               <div class="text-[10px] text-zinc-500">INA219</div>
               <div id="lbamsPower" class="font-mono-num font-bold text-amber-700 mt-0.5">--</div>
             </div>
-            <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-2">
+            <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-2">
               <div class="text-[10px] text-zinc-500">DS3231 RTC</div>
               <div id="lbamsRtc" class="font-mono-num font-bold text-zinc-700 mt-0.5">--:--:--</div>
             </div>
@@ -609,13 +614,13 @@
         </div>
         <div class="jp-card p-3.5 space-y-2 text-xs">
           <h3 class="text-xs font-bold text-zinc-900">Acer Swift 14 連線指令小抄</h3>
-          <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-2.5 space-y-2">
+          <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-2.5 space-y-2">
             <div class="flex items-center justify-between gap-2 bg-white border border-zinc-200 px-2.5 py-1.5 rounded font-mono-num text-[11px] text-zinc-800">
               <span class="truncate">cloudflared tunnel --url http://127.0.0.1:1880</span>
               <button id="copyCfCmdBtn" type="button" class="shrink-0 px-2 py-0.5 rounded bg-zinc-900 text-white text-[10px]">複製</button>
             </div>
             <button id="copyNodeRedJsonBtn" type="button"
-              class="w-full py-1.5 rounded-lg bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-700 font-semibold transition">
+              class="w-full py-1.5 rounded-sm bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-700 font-semibold transition">
               複製 Node-RED /lbams/telemetry JSON 範本
             </button>
           </div>
@@ -644,10 +649,10 @@
           </div>
 
           <div class="space-y-3 text-xs">
-            <div class="flex items-center justify-between bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2">
+            <div class="flex items-center justify-between bg-zinc-50 border border-zinc-200 rounded-sm px-3 py-2">
               <span class="text-zinc-600 font-medium">就寢時間（早班≤23:30 / 中班≤03:30）</span>
               <input id="healthBedtime" type="time" value="23:20"
-                class="bg-white border border-zinc-200 rounded-lg px-2 py-1 text-zinc-900 font-mono-num font-bold" />
+                class="bg-white border border-zinc-200 rounded-sm px-2 py-1 text-zinc-900 font-mono-num font-bold" />
             </div>
 
             <div class="space-y-1">
@@ -676,7 +681,7 @@
           </div>
 
           <button id="saveHealthBtn" type="button"
-            class="w-full py-2.5 rounded-xl bg-[#EB0A1E] hover:bg-red-700 text-white font-bold text-sm transition">
+            class="w-full py-2.5 rounded-sm bg-[#EB0A1E] hover:bg-red-700 text-white font-bold text-sm transition">
             儲存今日身體素質
           </button>
         </div>
@@ -689,17 +694,17 @@
             </div>
             <div class="flex items-center gap-1.5">
               <button id="hcAuthSyncBtn" type="button"
-                class="text-xs px-3 py-1.5 rounded-lg bg-[#EB0A1E] hover:bg-red-700 text-white font-bold transition">
+                class="text-xs px-3 py-1.5 rounded-sm bg-[#EB0A1E] hover:bg-red-700 text-white font-bold transition">
                 授權並同步手環
               </button>
               <label for="miBandCsvInput" title="備用 CSV 匯入"
-                class="cursor-pointer text-[11px] px-2 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 font-medium transition">
+                class="cursor-pointer text-[11px] px-2 py-1.5 rounded-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-600 font-medium transition">
                 CSV
               </label>
               <input id="miBandCsvInput" type="file" accept=".csv,.txt" class="hidden" />
             </div>
           </div>
-          <div class="text-[11px] text-zinc-600 bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 leading-relaxed">
+          <div class="text-[11px] text-zinc-600 bg-zinc-50 border border-zinc-200 rounded-sm p-2.5 leading-relaxed">
             <strong class="text-zinc-900">小米手環 5 / Zepp Life 實測授權路徑：</strong>① 在 Zepp Life → Add accounts 綁定 <strong>Google Fit</strong>；② 開啟 Google Fit App → 設定 → 開啟「<strong>將 Fit 與 Health Connect 同步</strong>」；③ 回到本 App 點「授權並同步手環」即可讀取睡眠、步數與心率。
           </div>
           <div class="relative h-52 w-full">
@@ -727,22 +732,22 @@
 
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <button id="gpsCheckinBtn" type="button"
-              class="px-3.5 py-2 rounded-lg bg-[#EB0A1E] hover:bg-red-700 text-white font-bold transition">
+              class="px-3.5 py-2 rounded-sm bg-[#EB0A1E] hover:bg-red-700 text-white font-bold transition">
               立即取得手機定位打卡
             </button>
             <button id="gpsSimBtn" type="button"
-              class="px-3 py-2 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold transition">
+              class="px-3 py-2 rounded-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold transition">
               模擬今日行蹤 (試用)
             </button>
             <label for="gmapsTimelineInput"
-              class="cursor-pointer px-3 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold transition">
+              class="cursor-pointer px-3 py-2 rounded-sm bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold transition">
               匯入 Google Maps 時間軸 (.json)
             </label>
             <input id="gmapsTimelineInput" type="file" accept=".json" class="hidden" />
           </div>
 
           <!-- Quick Geofence Calibration Pills -->
-          <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 space-y-2">
+          <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-2.5 space-y-2">
             <div class="flex items-center justify-between text-[11px]">
               <span class="font-bold text-zinc-700">常用地點快速標記（到現場點一下即可校準 GPS 圍欄）</span>
             </div>
@@ -778,7 +783,7 @@
             <h2 class="text-sm font-bold text-zinc-900">新增飲食紀錄</h2>
             <div class="flex flex-wrap gap-1.5" id="mealTagPills"></div>
             <input id="dietItemInput" type="text" placeholder="輸入餐點內容（例：雞胸肉便當＋無糖綠茶）"
-              class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 text-xs text-zinc-900" />
+              class="w-full bg-zinc-50 border border-zinc-200 rounded-sm px-2.5 py-2 text-xs text-zinc-900" />
             <div class="space-y-2.5 text-xs">
               <div>
                 <div class="flex justify-between text-zinc-500 mb-1">
@@ -796,7 +801,7 @@
               </div>
             </div>
             <button id="saveDietBtn" type="button"
-              class="w-full py-2.5 rounded-xl bg-[#EB0A1E] hover:bg-red-700 text-white font-bold text-sm transition">
+              class="w-full py-2.5 rounded-sm bg-[#EB0A1E] hover:bg-red-700 text-white font-bold text-sm transition">
               寫入飲食紀錄
             </button>
           </div>
@@ -857,42 +862,54 @@
       <div id="notifSwitchesList" class="divide-y divide-zinc-100 text-xs"></div>
 
       <div class="flex gap-2 pt-2">
-        <button id="reqNotifPermBtn" type="button" class="flex-1 py-2 rounded-lg bg-[#EB0A1E] text-white text-xs font-bold hover:bg-red-700 transition">授權系統推播</button>
-        <button id="testNotifBtn" type="button" class="flex-1 py-2 rounded-lg bg-zinc-100 text-zinc-800 text-xs font-bold hover:bg-zinc-200 transition">測試日程通知</button>
+        <button id="reqNotifPermBtn" type="button" class="flex-1 py-2 rounded-sm bg-[#EB0A1E] text-white text-xs font-bold hover:bg-red-700 transition">授權系統推播</button>
+        <button id="testNotifBtn" type="button" class="flex-1 py-2 rounded-sm bg-zinc-100 text-zinc-800 text-xs font-bold hover:bg-zinc-200 transition">測試日程通知</button>
       </div>
     </div>
   </div>
 
-  <!-- ADD WEEKLY PLAN TASK MODAL (PILLS + SLIDER) -->
+  <!-- ADD / EDIT CALENDAR TASK MODAL (SYNCS TO MASTER SCHEDULE) -->
   <div id="planTaskModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3">
     <div class="jp-card w-full max-w-sm p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-zinc-900">新增排程任務</h3>
+      <div class="flex items-center justify-between border-b border-zinc-100 pb-2">
+        <h3 id="planModalHeading" class="text-sm font-bold text-zinc-900">新增行事曆任務（同步生準大日程）</h3>
         <button id="closePlanTaskModalBtn" type="button" class="text-zinc-400 hover:text-zinc-800"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="space-y-3 text-xs">
+      <div class="space-y-2.5 text-xs">
         <div>
           <div class="text-zinc-500 mb-1">目標主軸</div>
           <div class="flex flex-wrap gap-1.5" id="planGoalPills"></div>
         </div>
         <div>
-          <div class="text-zinc-500 mb-1">日期</div>
-          <input id="newPlanDate" type="date" min="2026-12-09" max="2027-12-31"
-            class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 font-mono-num" />
+          <div class="text-zinc-500 mb-1">執行日期</div>
+          <input id="newPlanDate" type="date" min="2026-12-07" max="2027-12-31"
+            class="w-full bg-zinc-50 border border-zinc-200 rounded-sm px-2.5 py-2 font-mono-num" />
         </div>
         <div>
-          <div class="text-zinc-500 mb-1">任務內容</div>
+          <div class="text-zinc-500 mb-1">任務名稱</div>
           <input id="newPlanTitle" type="text" placeholder="例：L-BAMS 硬體感測校正 / N3 文法3課"
-            class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2" />
+            class="w-full bg-zinc-50 border border-zinc-200 rounded-sm px-2.5 py-2" />
+        </div>
+        <div>
+          <div class="text-zinc-500 mb-1">明確學習目標 / 產出（選填）</div>
+          <input id="newPlanObjective" type="text" placeholder="例：完成 100Hz 採樣測試並輸出圖表"
+            class="w-full bg-zinc-50 border border-zinc-200 rounded-sm px-2.5 py-2" />
         </div>
         <div>
           <div class="flex justify-between text-zinc-500 mb-1">
             <span>預計投入時間</span>
             <span id="newPlanMinsVal" class="font-mono-num font-bold text-zinc-900">45 分鐘</span>
           </div>
-          <input id="newPlanMinsSlider" type="range" min="15" max="180" step="15" value="45" class="w-full cursor-pointer" />
+          <input id="newPlanMinsSlider" type="range" min="15" max="240" step="15" value="45" class="w-full cursor-pointer" />
         </div>
-        <button id="confirmAddPlanTaskBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#EB0A1E] text-white font-bold">加入排程</button>
+        <label class="flex items-center gap-2 text-[11px] text-zinc-600 pt-0.5 cursor-pointer">
+          <input id="newPlanCreateWbs" type="checkbox" checked class="w-4 h-4 accent-[#EB0A1E]" />
+          <span>自動同步至「生準推進大日程」（標記該月排程）</span>
+        </label>
+        <div class="flex gap-2 pt-1">
+          <button id="confirmAddPlanTaskBtn" type="button" class="flex-1 py-2.5 rounded-sm bg-[#EB0A1E] text-white font-bold hover:bg-red-700">儲存並同步日程</button>
+          <button id="deleteEditPlanBtn" type="button" class="hidden px-3 py-2.5 rounded-sm bg-zinc-100 text-[#EB0A1E] font-bold hover:bg-red-50">刪除</button>
+        </div>
       </div>
     </div>
   </div>
@@ -907,7 +924,7 @@
       <div class="space-y-3 text-xs">
         <div class="flex flex-wrap gap-1.5" id="backlogGoalPills"></div>
         <input id="newBacklogTitle" type="text" placeholder="輸入補課內容（例：職安法規補讀）"
-          class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2" />
+          class="w-full bg-zinc-50 border border-zinc-200 rounded-sm px-2.5 py-2" />
         <div>
           <div class="flex justify-between text-zinc-500 mb-1">
             <span>補課分鐘數</span>
@@ -915,7 +932,7 @@
           </div>
           <input id="newBacklogMins" type="range" min="15" max="120" step="15" value="30" class="w-full cursor-pointer" />
         </div>
-        <button id="confirmAddBacklogBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 text-white font-bold">加入平準化欠債池</button>
+        <button id="confirmAddBacklogBtn" type="button" class="w-full py-2.5 rounded-sm bg-amber-500 text-white font-bold">加入平準化欠債池</button>
       </div>
     </div>
   </div>
@@ -932,7 +949,7 @@
       </div>
 
       <!-- Google Account Cloud Sync (Google Sheets + Apps Script) -->
-      <div class="space-y-2.5 bg-sky-50/60 p-3 rounded-xl border border-sky-200">
+      <div class="space-y-2.5 bg-sky-50/60 p-3 rounded-sm border border-sky-200">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1.5">
             <span id="cloudSyncDot" class="andon-dot bg-zinc-400"></span>
@@ -942,13 +959,13 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs">
           <input id="gasUrlInput" type="url" placeholder="貼上 Apps Script 網址 https://script.google.com/macros/s/.../exec"
-            class="sm:col-span-2 bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 font-mono-num text-[11px] focus:outline-none focus:border-[#EB0A1E]" />
+            class="sm:col-span-2 bg-white border border-zinc-200 rounded-sm px-2.5 py-1.5 font-mono-num text-[11px] focus:outline-none focus:border-[#EB0A1E]" />
           <input id="gasPinInput" type="password" placeholder="自訂同步 PIN (選填)"
-            class="bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 font-mono-num text-[11px] focus:outline-none focus:border-[#EB0A1E]" />
+            class="bg-white border border-zinc-200 rounded-sm px-2.5 py-1.5 font-mono-num text-[11px] focus:outline-none focus:border-[#EB0A1E]" />
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <button id="cloudPushBtn" type="button" class="py-2 rounded-lg bg-[#EB0A1E] text-white text-xs font-bold hover:bg-red-700 transition">上傳至 Google 雲端 ↑</button>
-          <button id="cloudPullBtn" type="button" class="py-2 rounded-lg bg-white text-sky-800 border border-sky-300 text-xs font-bold hover:bg-sky-100 transition">從雲端拉回合併 ↓</button>
+          <button id="cloudPushBtn" type="button" class="py-2 rounded-sm bg-[#EB0A1E] text-white text-xs font-bold hover:bg-red-700 transition">上傳至 Google 雲端 ↑</button>
+          <button id="cloudPullBtn" type="button" class="py-2 rounded-sm bg-white text-sky-800 border border-sky-300 text-xs font-bold hover:bg-sky-100 transition">從雲端拉回合併 ↓</button>
         </div>
         <div class="flex items-center justify-between pt-1 border-t border-sky-200/70 text-[11px]">
           <span class="text-zinc-600">寫入紀錄時自動背景同步</span>
@@ -958,13 +975,13 @@
           </label>
         </div>
         <button id="copyGasCodeBtn" type="button"
-          class="w-full py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-[11px] font-semibold text-zinc-700 transition">
+          class="w-full py-1.5 rounded-sm bg-white hover:bg-zinc-50 border border-zinc-200 text-[11px] font-semibold text-zinc-700 transition">
           複製 Google Apps Script (Code.gs) 雲端同步後端程式碼
         </button>
       </div>
 
       <!-- Permanent Upload / Download Section -->
-      <div class="space-y-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200">
+      <div class="space-y-2 bg-zinc-50 p-3 rounded-sm border border-zinc-200">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-zinc-900">紀錄永久備份與跨版本無痛升級</span>
           <span id="lastBackupLabel" class="text-[10px] font-mono-num text-zinc-500">尚未匯出</span>
@@ -973,15 +990,15 @@
           本機採固定永久庫名 + IndexedDB 雙重備份與自動平滑遷移，未來軟體更新絕不洗白紀錄；更換手機或大改版前亦可一鍵下載/上傳。
         </p>
         <div class="grid grid-cols-2 gap-2 pt-1">
-          <button id="exportJsonBtn" type="button" class="py-2 rounded-lg bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-800">下載完整紀錄 (.json)</button>
-          <button id="exportCsvBtn" type="button" class="py-2 rounded-lg bg-white text-zinc-800 border border-zinc-300 text-xs font-bold hover:bg-zinc-100">下載工時報表 (.csv)</button>
+          <button id="exportJsonBtn" type="button" class="py-2 rounded-sm bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-800">下載完整紀錄 (.json)</button>
+          <button id="exportCsvBtn" type="button" class="py-2 rounded-sm bg-white text-zinc-800 border border-zinc-300 text-xs font-bold hover:bg-zinc-100">下載工時報表 (.csv)</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <label for="mergeJsonInput" class="block text-center cursor-pointer py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold hover:bg-emerald-100">
+          <label for="mergeJsonInput" class="block text-center cursor-pointer py-2 rounded-sm bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold hover:bg-emerald-100">
             智慧合併上傳 (不覆蓋)
           </label>
           <input id="mergeJsonInput" type="file" accept=".json" class="hidden" />
-          <label for="importJsonInput" class="block text-center cursor-pointer py-2 rounded-lg bg-white text-zinc-700 border border-zinc-200 text-xs font-bold hover:bg-zinc-100">
+          <label for="importJsonInput" class="block text-center cursor-pointer py-2 rounded-sm bg-white text-zinc-700 border border-zinc-200 text-xs font-bold hover:bg-zinc-100">
             完整還原覆蓋 (.json)
           </label>
           <input id="importJsonInput" type="file" accept=".json" class="hidden" />
@@ -989,33 +1006,33 @@
       </div>
 
       <!-- Dynamic Goal & Research Direction Editor -->
-      <div class="space-y-2.5 bg-white p-3 rounded-xl border border-zinc-200">
+      <div class="space-y-2.5 bg-white p-3 rounded-sm border border-zinc-200">
         <div class="flex items-center justify-between">
           <div>
             <div class="text-xs font-bold text-zinc-900">動態修改目標 / 更改研究方向</div>
             <div class="text-[10px] text-zinc-500">修改名稱、預算時數或新增目標時，所有歷史累積工時永久保留</div>
           </div>
-          <button id="addNewGoalBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#EB0A1E] text-white font-semibold hover:bg-red-700">+ 新增目標</button>
+          <button id="addNewGoalBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-sm bg-[#EB0A1E] text-white font-semibold hover:bg-red-700">+ 新增目標</button>
         </div>
         <div id="goalEditorList" class="space-y-2"></div>
       </div>
 
       <!-- Game-Style OTA Patch Checker & Account -->
-      <div class="space-y-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-xs">
+      <div class="space-y-2 bg-zinc-50 p-3 rounded-sm border border-zinc-200 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.3)</span>
+          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.5)</span>
           <button id="logoutBtn" type="button" class="text-[11px] text-[#EB0A1E] font-semibold hover:underline">登出帳號</button>
         </div>
         <input id="otaVersionUrlInput" type="url" placeholder="GitHub Pages version.json 網址（選填）"
-          class="w-full bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 font-mono-num text-[11px]" />
+          class="w-full bg-white border border-zinc-200 rounded-sm px-2.5 py-1.5 font-mono-num text-[11px]" />
         <div class="grid grid-cols-2 gap-2">
-          <button id="checkOtaBtn" type="button" class="py-2 rounded-lg bg-zinc-900 text-white font-bold hover:bg-zinc-800">檢查新版本補丁</button>
-          <button id="simPatchBtn" type="button" class="py-2 rounded-lg bg-white border border-zinc-300 text-zinc-800 font-semibold hover:bg-zinc-100">預覽更新彈窗 (v0.0.2)</button>
+          <button id="checkOtaBtn" type="button" class="py-2 rounded-sm bg-zinc-900 text-white font-bold hover:bg-zinc-800">檢查新版本補丁</button>
+          <button id="simPatchBtn" type="button" class="py-2 rounded-sm bg-white border border-zinc-300 text-zinc-800 font-semibold hover:bg-zinc-100">預覽更新彈窗 (v0.0.2)</button>
         </div>
       </div>
 
       <!-- Standalone Android PWA Guide -->
-      <div class="text-xs text-zinc-600 space-y-1 bg-zinc-50 p-3 rounded-xl border border-zinc-200 leading-relaxed">
+      <div class="text-xs text-zinc-600 space-y-1 bg-zinc-50 p-3 rounded-sm border border-zinc-200 leading-relaxed">
         <div class="font-bold text-zinc-900">小米 14 Ultra 獨立 App 安裝與升級方式</div>
         <ol class="list-decimal list-inside space-y-0.5 text-[11px]">
           <li>將 HTML 放上 GitHub Pages（如 <code class="text-[#EB0A1E]">shawnhu26.github.io</code>）命名為 <code class="text-[#EB0A1E]">index.html</code>，Chrome 點「加到主畫面」。</li>
@@ -1029,9 +1046,30 @@
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
 
   <script>
-    const APP_VERSION = '0.0.3';
+    const APP_VERSION = '0.0.5';
     const SCHEMA_VERSION = 5;
     const CHANGELOG = [
+      {
+        ver: 'ver 0.0.5',
+        date: '2026-12-07',
+        title: '月/週行事曆完整編輯並同步生準大日程・俐落有稜角日式工業視窗',
+        items: [
+          '月曆與週排程新增「在此日新增任務」與「✎ 編輯」功能，可隨時修改目標、日期、學習重點與時長',
+          '行事曆新增或編輯任務時自動連動「生準推進大日程」（同步標記對應月份排程與 WBS 進度，並支援直接建立新 WBS 項目）',
+          '全面收斂卡片、視窗與按鈕圓弧度為 2px–4px 俐落稜角風格，貼近日本工程圖面與精實看板質感'
+        ]
+      },
+      {
+        ver: 'ver 0.0.4',
+        date: '2026-12-07',
+        title: '對齊今日真實基準日、套用最新 2027 國瑞班表與雲端防錯',
+        items: [
+          '每次開啟自動對齊手機當下「今天」作為基準日，並於頂部新增一鍵「今」按鈕',
+          '依最新 2027 國瑞實體卡補入 4 個週六變形工時出勤日（1/9 午班、2/20 午班、4/10 早班、12/11 午班）',
+          'Google 雲端同步加入網址防呆：誤貼 /library/ 網址時即時提醒改用 /exec 網頁應用程式網址',
+          '搭配 patch_android.py 補上 Android 14+ Health Connect 註冊宣告，讓 TPS 2027 顯示於系統清單'
+        ]
+      },
       {
         ver: 'ver 0.0.3',
         date: '2026-12-07',
@@ -1232,7 +1270,7 @@
       ['2026-12-21','2026-12-24'], ['2026-12-28','2026-12-31'],
       ['2027-01-18','2027-01-22'], ['2027-01-25','2027-01-29'], ['2027-02-01','2027-02-03'],
       ['2027-03-02','2027-03-05'], ['2027-03-08','2027-03-12'],
-      ['2027-03-29','2027-04-02'], ['2027-04-07','2027-04-09'], ['2027-04-12','2027-04-16'],
+      ['2027-03-29','2027-04-02'], ['2027-04-07','2027-04-10'], ['2027-04-12','2027-04-16'],
       ['2027-05-03','2027-05-07'], ['2027-05-10','2027-05-14'],
       ['2027-05-31','2027-06-04'], ['2027-06-07','2027-06-11'],
       ['2027-06-28','2027-07-02'], ['2027-07-05','2027-07-09'],
@@ -1255,6 +1293,14 @@
       }
       if (SINGLE_HOLIDAYS[dateStr]) {
         return { code: 'holiday', label: SINGLE_HOLIDAYS[dateStr], sub: '國定/公司假日・不排課', tint: 'bg-zinc-100 border-zinc-200', badge: 'bg-zinc-200 text-zinc-700' };
+      }
+      // Official 2027 Kuozui 8-week flex working Saturdays
+      const WORK_SAT_MIDDLE = ['2027-01-09', '2027-02-20', '2027-12-11'];
+      if (WORK_SAT_MIDDLE.includes(dateStr)) {
+        return { code: 'middle', label: '週六午班 (補班)', sub: '週六中班 16:00–00:40 (+1H至01:40)', tint: 'bg-pink-50/70 border-pink-200', badge: 'bg-pink-100 text-pink-900' };
+      }
+      if (dateStr === '2027-04-10') {
+        return { code: 'early', label: '週六早班 (補班)', sub: '06:40–15:20 (+1H至16:20)', tint: 'bg-yellow-50/70 border-yellow-200', badge: 'bg-yellow-100 text-yellow-900' };
       }
       const d = new Date(dateStr + 'T12:00:00');
       const dow = d.getDay();
@@ -1492,6 +1538,10 @@
         }
         const st = migrateState(raw ? JSON.parse(raw) : null);
         GOALS = st.goals;
+        // Always anchor baseline date to real device TODAY on app launch
+        const now = new Date();
+        const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        st.selectedDate = localToday < '2026-12-07' ? '2026-12-07' : (localToday > '2027-12-31' ? '2027-12-31' : localToday);
         return st;
       } catch (e) {
         const d = buildDefaults();
@@ -1727,7 +1777,7 @@
         const dayTxt = diff > 0 ? `D-${diff}` : (diff === 0 ? 'TODAY' : `+${Math.abs(diff)}天`);
         const urgent = diff >= 0 && diff <= 14 ? 'border-[#EB0A1E] bg-red-50/40' : 'border-zinc-200 bg-zinc-50/50';
         return `
-          <div class="rounded-xl p-2.5 border ${urgent}">
+          <div class="rounded-sm p-2.5 border ${urgent}">
             <div class="text-[11px] font-bold text-zinc-800 truncate">${m.title}</div>
             <div class="text-lg font-black font-mono-num ${diff >= 0 && diff <= 14 ? 'text-[#EB0A1E]' : 'text-zinc-900'} my-0.5">${dayTxt}</div>
             <div class="text-[10px] text-zinc-400 font-mono-num">${m.date}</div>
@@ -1810,7 +1860,7 @@
         const checked = t.isPlanTask ? !!t.done : !!checks[t.id];
         const g = t.goal ? GOALS[t.goal] : null;
         return `
-          <div class="p-3 rounded-xl border space-y-2 ${checked ? 'bg-zinc-50 border-zinc-200 opacity-75' : 'bg-white border-zinc-200'}">
+          <div class="p-3 rounded-sm border space-y-2 ${checked ? 'bg-zinc-50 border-zinc-200 opacity-75' : 'bg-white border-zinc-200'}">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-[200px]">
                 <input type="checkbox" ${t.isPlanTask ? `data-plan-toggle="${t.id}"` : `data-check-id="${t.id}"`} ${checked ? 'checked' : ''}
@@ -1827,11 +1877,11 @@
               ${t.isStudy && !checked ? `
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" data-launch-goal="${t.goal}" data-launch-title="${t.title}"
-                    class="launch-timer-btn text-[11px] px-2.5 py-1 rounded-lg bg-red-50 text-[#EB0A1E] border border-red-200 font-semibold hover:bg-red-100">
+                    class="launch-timer-btn text-[11px] px-2.5 py-1 rounded-sm bg-red-50 text-[#EB0A1E] border border-red-200 font-semibold hover:bg-red-100">
                     ▶ 帶入碼表
                   </button>
                   <button type="button" data-defer-title="${t.title}" data-defer-goal="${t.goal}" data-defer-mins="${t.mins}"
-                    class="defer-btn text-[11px] px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100">
+                    class="defer-btn text-[11px] px-2.5 py-1 rounded-sm bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100">
                     轉欠債池
                   </button>
                 </div>` : ''}
@@ -1847,11 +1897,11 @@
     function renderBacklog() {
       const el = document.getElementById('backlogList');
       if (!state.backlogPool.length) {
-        el.innerHTML = `<div class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-xl border border-dashed border-zinc-200">欠債池為 0 分鐘，Heijunka 平準化狀態完美！</div>`;
+        el.innerHTML = `<div class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-sm border border-dashed border-zinc-200">欠債池為 0 分鐘，Heijunka 平準化狀態完美！</div>`;
         return;
       }
       el.innerHTML = state.backlogPool.map(item => `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50/40 border border-amber-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-sm bg-amber-50/40 border border-amber-200">
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 text-[11px]">
               <span class="px-1.5 py-0.5 rounded font-bold text-white" style="background:${GOALS[item.goalId]?.color || '#D97706'}">${GOALS[item.goalId]?.name || '補課'}</span>
@@ -1861,8 +1911,8 @@
             <div class="text-[11px] text-amber-800 font-mono-num">剩餘 ${item.remainingMinutes} 分鐘</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
-            <button type="button" data-pay-id="${item.id}" data-pay-mins="15" class="pay-debt-btn text-xs px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-700 font-semibold hover:bg-emerald-50">-15分</button>
-            <button type="button" data-pay-id="${item.id}" data-pay-mins="30" class="pay-debt-btn text-xs px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-700 font-semibold hover:bg-emerald-50">-30分</button>
+            <button type="button" data-pay-id="${item.id}" data-pay-mins="15" class="pay-debt-btn text-xs px-2.5 py-1 rounded-sm bg-white border border-emerald-300 text-emerald-700 font-semibold hover:bg-emerald-50">-15分</button>
+            <button type="button" data-pay-id="${item.id}" data-pay-mins="30" class="pay-debt-btn text-xs px-2.5 py-1 rounded-sm bg-white border border-emerald-300 text-emerald-700 font-semibold hover:bg-emerald-50">-30分</button>
           </div>
         </div>`).join('');
     }
@@ -1884,7 +1934,7 @@
         const totalMins = tasks.reduce((s, t) => s + (Number(t.mins) || 0), 0);
         const isSel = ds === state.selectedDate;
         return `
-          <div data-drop-date="${ds}" class="week-drop-col rounded-xl p-2 border ${shift.tint} ${isSel ? 'ring-2 ring-[#EB0A1E]' : ''} flex flex-col min-h-[150px] transition">
+          <div data-drop-date="${ds}" class="week-drop-col rounded-sm p-2 border ${shift.tint} ${isSel ? 'ring-2 ring-[#EB0A1E]' : ''} flex flex-col min-h-[150px] transition">
             <div class="flex items-center justify-between border-b border-black/5 pb-1.5 mb-2">
               <button type="button" data-pick-date="${ds}" class="pick-date-btn text-left">
                 <div class="text-xs font-bold text-zinc-900 font-mono-num">${ds.slice(5)} (${dowNames[i]})</div>
@@ -1897,7 +1947,7 @@
                 const g = GOALS[t.goalId] || GOALS.thesis;
                 return `
                   <div draggable="true" data-drag-id="${t.id}"
-                    class="plan-drag-card cursor-grab active:cursor-grabbing bg-white border ${t.done ? 'border-emerald-300 opacity-70' : 'border-zinc-200'} rounded-lg p-2 shadow-2xs space-y-1">
+                    class="plan-drag-card cursor-grab active:cursor-grabbing bg-white border ${t.done ? 'border-emerald-300 opacity-70' : 'border-zinc-200'} rounded-sm p-2 shadow-2xs space-y-1">
                     <div class="flex items-center justify-between gap-1">
                       <label class="flex items-center gap-1 cursor-pointer">
                         <input type="checkbox" data-plan-toggle="${t.id}" ${t.done ? 'checked' : ''} class="plan-sync-checkbox w-3.5 h-3.5 accent-[#EB0A1E]" />
@@ -1909,9 +1959,10 @@
                     ${t.objective ? `<div class="text-[10px] text-zinc-500 leading-tight">🎯 ${t.objective}</div>` : ''}
                     ${t.resources && t.resources.length ? `<div class="flex flex-wrap gap-1 pt-0.5">${t.resources.map(r => `<a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-[9px] text-sky-700 hover:underline">📎 ${r.title.slice(0, 12)}↗</a>`).join('')}</div>` : ''}
                     <div class="flex items-center justify-between pt-1 border-t border-zinc-100">
-                      <button type="button" data-move-id="${t.id}" data-move-delta="-1" class="move-task-btn text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold">← 提前</button>
+                      <button type="button" data-move-id="${t.id}" data-move-delta="-1" class="move-task-btn text-[10px] px-1.5 py-0.5 rounded-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold">←</button>
+                      <button type="button" data-edit-plan="${t.id}" class="edit-plan-btn text-[10px] px-1.5 py-0.5 rounded-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold">✎ 編</button>
                       <button type="button" data-launch-goal="${t.goalId}" data-launch-title="${t.title}" class="launch-timer-btn text-[10px] text-[#EB0A1E] font-bold">▶ 計時</button>
-                      <button type="button" data-move-id="${t.id}" data-move-delta="1" class="move-task-btn text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold">延後 →</button>
+                      <button type="button" data-move-id="${t.id}" data-move-delta="1" class="move-task-btn text-[10px] px-1.5 py-0.5 rounded-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold">→</button>
                     </div>
                   </div>`;
               }).join('') : `<div class="text-[10px] text-zinc-400 text-center py-4">${shift.code === 'prep' || shift.code === 'travel' || shift.code === 'holiday' ? '不排任務' : '可拖拉任務至此'}</div>`}
@@ -1929,7 +1980,7 @@
       const daysInMonth = new Date(y, m, 0).getDate();
 
       let cells = '';
-      for (let i = 0; i < startOffset; i++) cells += `<div class="h-14 rounded-lg bg-zinc-50/40"></div>`;
+      for (let i = 0; i < startOffset; i++) cells += `<div class="h-14 rounded-sm bg-zinc-50/40"></div>`;
       for (let day = 1; day <= daysInMonth; day++) {
         const ds = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const shift = getShiftInfo(ds);
@@ -1937,7 +1988,7 @@
         const isSel = ds === state.selectedDate;
         cells += `
           <button type="button" data-month-date="${ds}"
-            class="month-day-btn h-14 sm:h-16 rounded-lg p-1 border text-left flex flex-col justify-between transition ${shift.tint} ${isSel ? 'ring-2 ring-[#EB0A1E]' : ''}">
+            class="month-day-btn h-14 sm:h-16 rounded-sm p-1 border text-left flex flex-col justify-between transition ${shift.tint} ${isSel ? 'ring-2 ring-[#EB0A1E]' : ''}">
             <div class="flex items-center justify-between w-full">
               <span class="text-xs font-bold font-mono-num text-zinc-800">${day}</span>
               <span class="text-[9px] text-zinc-500 hidden sm:inline truncate">${shift.label.slice(0, 2)}</span>
@@ -1956,15 +2007,16 @@
       document.getElementById('monthSelectedTasks').innerHTML = dayTasks.length ? dayTasks.map(t => {
         const g = GOALS[t.goalId] || GOALS.thesis;
         return `
-          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-xs">
+          <div class="flex items-center justify-between gap-2 p-2 rounded-sm bg-zinc-50 border border-zinc-200 text-xs">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:${g.bg}; color:${g.text}">${g.name}</span>
               <span class="font-medium text-zinc-800 truncate">${t.title}</span>
               <span class="text-zinc-400 font-mono-num shrink-0">${t.mins}m</span>
             </div>
             <div class="flex gap-1 shrink-0">
-              <button type="button" data-move-id="${t.id}" data-move-delta="-1" class="move-task-btn px-2 py-0.5 rounded bg-white border border-zinc-200 text-[10px]">← 提前</button>
-              <button type="button" data-move-id="${t.id}" data-move-delta="1" class="move-task-btn px-2 py-0.5 rounded bg-white border border-zinc-200 text-[10px]">延後 →</button>
+              <button type="button" data-edit-plan="${t.id}" class="edit-plan-btn px-2 py-0.5 rounded-sm bg-white border border-zinc-200 text-[10px] font-semibold text-zinc-700">✎ 編輯</button>
+              <button type="button" data-move-id="${t.id}" data-move-delta="-1" class="move-task-btn px-1.5 py-0.5 rounded-sm bg-white border border-zinc-200 text-[10px]">←</button>
+              <button type="button" data-move-id="${t.id}" data-move-delta="1" class="move-task-btn px-1.5 py-0.5 rounded-sm bg-white border border-zinc-200 text-[10px]">→</button>
             </div>
           </div>`;
       }).join('') : `<div class="text-xs text-zinc-400 py-2">這天目前沒有自訂排程任務（可切至週預覽拖拉或新增）。</div>`;
@@ -2011,19 +2063,19 @@
             </div>
 
             <input type="text" data-timer-note="${g.id}" value="${(t.note || '').replace(/"/g, '&quot;')}" placeholder="備註項目（選填）"
-              class="timer-note-input w-full bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#EB0A1E]" />
+              class="timer-note-input w-full bg-zinc-50 border border-zinc-200 rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#EB0A1E]" />
 
             <div class="grid grid-cols-3 gap-1.5 text-xs">
               <button type="button" data-t-toggle="${g.id}"
-                class="t-toggle-btn py-2 rounded-lg font-bold transition ${t.running ? 'bg-zinc-900 text-white' : 'bg-[#EB0A1E] text-white hover:bg-red-700'}">
+                class="t-toggle-btn py-2 rounded-sm font-bold transition ${t.running ? 'bg-zinc-900 text-white' : 'bg-[#EB0A1E] text-white hover:bg-red-700'}">
                 ${t.running ? '暫停' : '開始'}
               </button>
               <button type="button" data-t-save="${g.id}"
-                class="t-save-btn py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold hover:bg-emerald-100 transition">
+                class="t-save-btn py-2 rounded-sm bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold hover:bg-emerald-100 transition">
                 寫入
               </button>
               <button type="button" data-t-reset="${g.id}"
-                class="t-reset-btn py-2 rounded-lg bg-zinc-100 text-zinc-600 font-semibold hover:bg-zinc-200 transition">
+                class="t-reset-btn py-2 rounded-sm bg-zinc-100 text-zinc-600 font-semibold hover:bg-zinc-200 transition">
                 歸零
               </button>
             </div>
@@ -2059,7 +2111,7 @@
       el.innerHTML = state.timeLogs.slice().reverse().map(l => {
         const g = GOALS[l.goalId] || GOALS.thesis;
         return `
-          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-xs">
+          <div class="flex items-center justify-between gap-2 p-2 rounded-sm bg-zinc-50 border border-zinc-200 text-xs">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-2 h-6 rounded-full shrink-0" style="background:${g.color}"></span>
               <div class="min-w-0">
@@ -2209,7 +2261,7 @@
         const dot = t.status === 'alert' ? 'bg-[#EB0A1E]' : (t.status === 'busy' ? 'bg-amber-500' : 'bg-emerald-500');
         const cls = t.status === 'alert' ? 'border-[#EB0A1E] bg-red-50' : (t.status === 'busy' ? 'border-amber-300 bg-amber-50/50' : 'border-zinc-200 bg-zinc-50');
         return `
-          <div class="rounded-lg p-2 border ${cls}">
+          <div class="rounded-sm p-2 border ${cls}">
             <div class="flex items-center justify-between">
               <span class="font-mono-num font-bold text-xs text-zinc-900">T-0${t.id}</span>
               <span class="andon-dot ${dot}"></span>
@@ -2309,6 +2361,12 @@
     document.getElementById('nextPeriodBtn').addEventListener('click', () => {
       state.selectedDate = addDays(state.selectedDate, schedMode === 'month' ? 30 : (schedMode === 'week' ? 7 : 1));
       saveState(); renderAll();
+    });
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+      const now = new Date();
+      const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      state.selectedDate = localToday < '2026-12-07' ? '2026-12-07' : (localToday > '2027-12-31' ? '2027-12-31' : localToday);
+      saveState(); renderAll(); showToast(`已回到今日基準日 (${state.selectedDate})`);
     });
     document.getElementById('datePicker').addEventListener('change', (e) => {
       if (e.target.value) { state.selectedDate = e.target.value; saveState(); renderAll(); }
@@ -2463,11 +2521,54 @@
       document.getElementById(containerId).innerHTML = Object.values(GOALS).map(g => `
         <button type="button" data-gpill="${g.id}" class="px-2.5 py-1 rounded-full text-xs font-semibold border transition ${g.id === activeId ? 'bg-[#EB0A1E] text-white border-[#EB0A1E]' : 'bg-zinc-50 text-zinc-700 border-zinc-200'}">${g.name}</button>`).join('');
     }
-    document.getElementById('openAddPlanTaskBtn').addEventListener('click', () => {
-      document.getElementById('newPlanDate').value = state.selectedDate < '2026-12-09' ? '2026-12-09' : state.selectedDate;
+    let editingPlanTaskId = null;
+
+    function openPlanTaskEditor(existingTask = null, defaultDate = null) {
+      editingPlanTaskId = existingTask ? existingTask.id : null;
+      modalPlanGoal = existingTask ? existingTask.goalId : (Object.keys(GOALS)[0] || 'thesis');
+      document.getElementById('planModalHeading').textContent = existingTask ? '編輯行事曆任務（同步生準日程）' : '新增行事曆任務（同步生準大日程）';
+      document.getElementById('newPlanDate').value = existingTask ? existingTask.date : (defaultDate || state.selectedDate);
+      document.getElementById('newPlanTitle').value = existingTask ? existingTask.title : '';
+      document.getElementById('newPlanObjective').value = existingTask ? (existingTask.objective || '') : '';
+      const mins = existingTask ? (Number(existingTask.mins) || 45) : 45;
+      document.getElementById('newPlanMinsSlider').value = mins;
+      document.getElementById('newPlanMinsVal').textContent = `${mins} 分鐘`;
+      document.getElementById('deleteEditPlanBtn').classList.toggle('hidden', !existingTask);
       renderGoalPillSelector('planGoalPills', modalPlanGoal);
       document.getElementById('planTaskModal').classList.remove('hidden');
-    });
+    }
+
+    function syncTaskToMasterWbs(task) {
+      const ym = (task.date || '').slice(2, 7).replace('-', '/');
+      if (task.wbsId) {
+        const existing = state.wbs.find(w => w.id === task.wbsId);
+        if (existing) {
+          existing.title = task.title;
+          existing.goal = task.goalId;
+          if (MONTHS.includes(ym)) existing.marks[ym] = existing.marks[ym] || '■';
+          return;
+        }
+      }
+      // Create a linked custom WBS item in 生準推進大日程 so custom calendar tasks are always visible on Master Schedule!
+      const newWbsId = 'w_custom_' + Date.now().toString(36);
+      const goalWbsCount = state.wbs.filter(w => w.goal === task.goalId).length + 1;
+      const gIdx = Math.max(1, Object.keys(GOALS).indexOf(task.goalId) + 1);
+      const marks = {};
+      if (MONTHS.includes(ym)) marks[ym] = '■';
+      state.wbs.push({
+        id: newWbsId,
+        goal: task.goalId,
+        code: `${gIdx}.${goalWbsCount}`,
+        title: task.title,
+        targetH: Math.max(1, Number((task.mins / 60).toFixed(1))),
+        progress: task.done ? 100 : 0,
+        marks
+      });
+      task.wbsId = newWbsId;
+    }
+
+    document.getElementById('openAddPlanTaskBtn').addEventListener('click', () => openPlanTaskEditor(null, state.selectedDate));
+    document.getElementById('monthAddTaskBtn').addEventListener('click', () => openPlanTaskEditor(null, state.selectedDate));
     document.getElementById('closePlanTaskModalBtn').addEventListener('click', () => document.getElementById('planTaskModal').classList.add('hidden'));
     document.getElementById('planGoalPills').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
@@ -2476,15 +2577,43 @@
     document.getElementById('newPlanMinsSlider').addEventListener('input', (e) => {
       document.getElementById('newPlanMinsVal').textContent = `${e.target.value} 分鐘`;
     });
+    document.getElementById('deleteEditPlanBtn').addEventListener('click', () => {
+      if (!editingPlanTaskId) return;
+      state.planTasks = state.planTasks.filter(t => t.id !== editingPlanTaskId);
+      document.getElementById('planTaskModal').classList.add('hidden');
+      saveState(); renderAll(); showToast('已刪除任務');
+    });
     document.getElementById('confirmAddPlanTaskBtn').addEventListener('click', () => {
       const title = document.getElementById('newPlanTitle').value.trim();
-      const date = document.getElementById('newPlanDate').value || '2026-12-09';
+      const objective = document.getElementById('newPlanObjective').value.trim();
+      const date = document.getElementById('newPlanDate').value || state.selectedDate;
       const mins = Number(document.getElementById('newPlanMinsSlider').value) || 45;
-      if (!title) { showToast('請輸入任務內容'); return; }
-      state.planTasks.push({ id: 'pt_' + Date.now(), date, goalId: modalPlanGoal, title, mins, done: false });
-      document.getElementById('newPlanTitle').value = '';
+      const syncWbs = document.getElementById('newPlanCreateWbs').checked;
+      if (!title) { showToast('請輸入任務名稱'); return; }
+      if (editingPlanTaskId) {
+        const task = state.planTasks.find(t => t.id === editingPlanTaskId);
+        if (task) {
+          task.date = date; task.goalId = modalPlanGoal; task.title = title; task.objective = objective; task.mins = mins;
+          if (syncWbs) syncTaskToMasterWbs(task);
+        }
+        showToast('任務已更新並同步至生準大日程！');
+      } else {
+        const newTask = { id: 'pt_' + Date.now(), date, goalId: modalPlanGoal, title, objective, mins, done: false, resources: [] };
+        if (syncWbs) syncTaskToMasterWbs(newTask);
+        state.planTasks.push(newTask);
+        showToast('已新增任務並同步至生準大日程！');
+      }
       document.getElementById('planTaskModal').classList.add('hidden');
-      saveState(); renderAll(); showToast('已加入排程');
+      saveState(); renderAll();
+    });
+
+    // Delegate edit-plan-btn clicks across Schedule tab
+    document.getElementById('tab-schedule').addEventListener('click', (e) => {
+      const eb = e.target.closest('.edit-plan-btn');
+      if (eb) {
+        const task = state.planTasks.find(t => t.id === eb.dataset.editPlan);
+        if (task) openPlanTaskEditor(task);
+      }
     });
 
     // Backlog Modal
@@ -2751,11 +2880,11 @@
       document.getElementById('timelineCountBadge').textContent = `${dayLogs.length} 筆軌跡`;
       const list = document.getElementById('locationTimelineList');
       if (!dayLogs.length) {
-        list.innerHTML = `<div class="text-xs text-zinc-400 text-center py-6 bg-zinc-50 rounded-xl border border-dashed border-zinc-200">當日尚無地點軌跡，可按「立即取得手機定位打卡」、點選常用地點，或匯入 Google Maps 時間軸 JSON。</div>`;
+        list.innerHTML = `<div class="text-xs text-zinc-400 text-center py-6 bg-zinc-50 rounded-sm border border-dashed border-zinc-200">當日尚無地點軌跡，可按「立即取得手機定位打卡」、點選常用地點，或匯入 Google Maps 時間軸 JSON。</div>`;
         return;
       }
       list.innerHTML = dayLogs.map(loc => `
-        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs">
+        <div class="flex items-start justify-between gap-2 p-2.5 rounded-sm bg-zinc-50 border border-zinc-200 text-xs">
           <div class="flex items-start gap-2.5 min-w-0">
             <span class="font-mono-num font-bold text-[#EB0A1E] bg-red-50 px-2 py-0.5 rounded shrink-0">${loc.time}</span>
             <div class="min-w-0">
@@ -2938,7 +3067,7 @@
       if (!el) return;
       document.getElementById('lastBackupLabel').textContent = state.lastBackupAt ? `上次備份 ${state.lastBackupAt}` : '尚未匯出備份';
       el.innerHTML = Object.values(GOALS).map(g => `
-        <div class="grid grid-cols-12 gap-1.5 items-center text-xs bg-zinc-50 p-2 rounded-lg border border-zinc-200">
+        <div class="grid grid-cols-12 gap-1.5 items-center text-xs bg-zinc-50 p-2 rounded-sm border border-zinc-200">
           <span class="col-span-1 w-3 h-3 rounded-full mx-auto" style="background:${g.color}"></span>
           <input type="text" data-edit-goal-name="${g.id}" value="${g.name.replace(/"/g, '&quot;')}"
             class="col-span-5 bg-white border border-zinc-200 rounded px-2 py-1 font-semibold text-zinc-900" />
@@ -3043,8 +3172,12 @@
 
     async function pushToGoogleCloud(silent = false) {
       const url = (state.cloudSync?.gasUrl || '').trim();
-      if (!url.startsWith('https://script.google.com/')) {
-        if (!silent) showToast('請先貼上 https://script.google.com/ 開頭的 Apps Script 網址');
+      if (url.includes('/library/')) {
+        if (!silent) showToast('你貼到「程式庫」網址了！請在部署選「網頁應用程式」並複製結尾為 /exec 的網址');
+        return;
+      }
+      if (!url.startsWith('https://script.google.com/macros/s/') || !url.endsWith('/exec')) {
+        if (!silent) showToast('網址格式不對：必須是 https://script.google.com/macros/s/.../exec');
         return;
       }
       try {
@@ -3066,8 +3199,12 @@
 
     async function pullFromGoogleCloud() {
       const url = (state.cloudSync?.gasUrl || '').trim();
-      if (!url.startsWith('https://script.google.com/')) {
-        showToast('請先貼上 https://script.google.com/ 開頭的 Apps Script 網址');
+      if (url.includes('/library/')) {
+        showToast('你貼到「程式庫」網址了！請在部署選「網頁應用程式」並複製結尾為 /exec 的網址');
+        return;
+      }
+      if (!url.startsWith('https://script.google.com/macros/s/') || !url.endsWith('/exec')) {
+        showToast('網址格式不對：必須是 https://script.google.com/macros/s/.../exec');
         return;
       }
       try {
@@ -3196,7 +3333,7 @@ function jsonOut(obj) {
       const el = document.getElementById('loginChangelogList');
       if (!el) return;
       el.innerHTML = CHANGELOG.map(c => `
-        <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 space-y-1">
+        <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-2.5 space-y-1">
           <div class="flex items-center justify-between">
             <span class="font-bold text-zinc-900 font-mono-num">${c.ver} — ${c.title}</span>
             <span class="text-[10px] font-mono-num text-zinc-400">${c.date}</span>
@@ -3322,11 +3459,11 @@ function jsonOut(obj) {
 
       const listEl = document.getElementById('dietList');
       if (!dayItems.length) {
-        listEl.innerHTML = `<div class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-lg border border-dashed border-zinc-200">當日尚無飲食紀錄</div>`;
+        listEl.innerHTML = `<div class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-sm border border-dashed border-zinc-200">當日尚無飲食紀錄</div>`;
         return;
       }
       listEl.innerHTML = dayItems.slice().reverse().map(it => `
-        <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-xs">
+        <div class="flex items-center justify-between gap-2 p-2 rounded-sm bg-zinc-50 border border-zinc-200 text-xs">
           <div class="min-w-0">
             <div class="font-bold text-zinc-900 truncate">[${it.category || '飲食'}] ${it.item}</div>
             <div class="text-[10px] text-zinc-500 font-mono-num">${it.kcal || 0} kcal ｜ 蛋白質 ${it.protein || 0}g</div>
