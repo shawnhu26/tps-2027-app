@@ -77,37 +77,40 @@ object HealthConnectReader {
                 val date = try { LocalDate.parse(dateStr) } catch (e: Exception) { LocalDate.now() }
                 val start = date.atStartOfDay(zone).toInstant()
                 val end = date.plusDays(1).atStartOfDay(zone).toInstant()
-                val sleepStart = date.minusDays(1).atTime(18, 0).atZone(zone).toInstant()
+                val sleepStart = date.minusDays(1).atTime(12, 0).atZone(zone).toInstant()
 
-                val stepsResp = client.readRecords(ReadRecordsRequest(StepsRecord::class, TimeRangeFilter.between(start, end)))
-                val totalSteps = stepsResp.records.sumOf { it.count }
+                // 1. 官方去重聚合步數（不再把 Fit + Mi Fitness 重複相加）
+                val aggSteps = client.aggregate(
+                    androidx.health.connect.client.request.AggregateRequest(
+                        metrics = setOf(StepsRecord.COUNT_TOTAL),
+                        timeRangeFilter = TimeRangeFilter.between(start, end)
+                    )
+                )
+                val totalSteps = aggSteps[StepsRecord.COUNT_TOTAL] ?: 0L
 
+                // 2. 放寬跨夜/中班睡眠窗口並加總所有睡眠段
                 val sleepResp = client.readRecords(ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(sleepStart, end)))
-                var sleepMins = 0L
-                var bedtime = "23:20"
-                sleepResp.records.lastOrNull()?.let { s ->
-                    sleepMins = (s.endTime.epochSecond - s.startTime.epochSecond) / 60
-                    bedtime = s.startTime.atZone(zone).format(DateTimeFormatter.ofPattern("HH:mm"))
-                }
+                val totalSleepMins = sleepResp.records.sumOf { (it.endTime.epochSecond - it.startTime.epochSecond) / 60 }
+                val bedtime = sleepResp.records.firstOrNull()?.startTime?.atZone(zone)?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: ""
 
+                // 3. 心率平均
                 val hrResp = client.readRecords(ReadRecordsRequest(HeartRateRecord::class, TimeRangeFilter.between(start, end)))
                 val samples = hrResp.records.flatMap { it.samples }.map { it.beatsPerMinute }
                 val avgHr = if (samples.isNotEmpty()) samples.average().toInt() else 0
 
                 val payload = JSONObject().apply {
-                    put("bedtime", bedtime)
-                    put("sleepHours", String.format("%.1f", sleepMins / 60.0).toDouble())
+                    if (bedtime.isNotEmpty()) put("bedtime", bedtime)
+                    if (totalSleepMins > 0) put("sleepHours", String.format("%.1f", totalSleepMins / 60.0).toDouble())
                     put("steps", totalSteps)
-                    put("avgHr", avgHr)
+                    if (avgHr > 0) put("avgHr", avgHr)
                 }
+                val dbg = JSONObject.quote("同步完成：步數 ${totalSteps}｜睡眠 ${String.format("%.1f", totalSleepMins / 60.0)}H (${sleepResp.records.size}筆)｜心率 ${avgHr}bpm")
                 activity.runOnUiThread {
-                    webView.evaluateJavascript("window.onHealthConnectData(${JSONObject.quote(payload.toString())})", null)
+                    webView.evaluateJavascript("window.onHealthConnectData(${JSONObject.quote(payload.toString())}); showToast($dbg);", null)
                 }
             } catch (e: Exception) {
                 val msg = JSONObject.quote("Health Connect 讀取失敗：" + (e.message ?: "請確認權限"))
-                activity.runOnUiThread {
-                    webView.evaluateJavascript("showToast($msg)", null)
-                }
+                activity.runOnUiThread { webView.evaluateJavascript("showToast($msg)", null) }
             }
         }
     }
