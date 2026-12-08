@@ -141,10 +141,10 @@
             <div class="w-10 h-10 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-sm">TPS</div>
             <div>
               <h1 class="text-base font-bold text-zinc-900">2027 生準推進手帳</h1>
-              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.6 ・ 國瑞觀音 黃直專屬</p>
+              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.0.7 ・ 國瑞觀音 黃直專屬</p>
             </div>
           </div>
-          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.6</span>
+          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.0.7</span>
         </div>
 
         <form id="loginForm" class="space-y-3 text-xs">
@@ -219,7 +219,7 @@
           <div class="w-7 h-7 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-[10px] tracking-tight shrink-0">TPS</div>
           <span id="globalAndonDot" class="andon-dot bg-emerald-500 shrink-0"></span>
           <h1 class="text-sm sm:text-base font-bold text-zinc-900 tracking-tight whitespace-nowrap">2027 生準推進手帳</h1>
-          <span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-semibold shrink-0">v0.0.6</span>
+          <span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-semibold shrink-0">v0.0.7</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="openNotifBtn" type="button" title="通知與推播開關"
@@ -1029,7 +1029,7 @@
       <!-- Game-Style OTA Patch Checker & Account -->
       <div class="space-y-2 bg-zinc-50 p-3 rounded-sm border border-zinc-200 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.6)</span>
+          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.0.7)</span>
           <button id="logoutBtn" type="button" class="text-[11px] text-[#EB0A1E] font-semibold hover:underline">登出帳號</button>
         </div>
         <input id="otaVersionUrlInput" type="url" placeholder="GitHub Pages version.json 網址（選填）"
@@ -1055,9 +1055,19 @@
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
 
   <script>
-    const APP_VERSION = '0.0.6';
+    const APP_VERSION = '0.0.7';
     const SCHEMA_VERSION = 5;
     const CHANGELOG = [
+      {
+        ver: 'ver 0.0.7',
+        date: '2026-12-08',
+        title: '修復 Google Sheets 單格 5 萬字上限分塊儲存 & 真實 Health Connect 讀取',
+        items: [
+          '修復 Google 雲端同步因全年資料超過試算表單格 50,000 字上限導致寫入空白的問題，改採自動分塊寫入並回傳實際寫入大小驗證',
+          '雲端同步同時在 _TPS_Cloud_Backup 寫出可讀摘要（同步時間、目標總表、工時與健康紀錄筆數）',
+          '搭配新版 patch_android.py 的 HealthConnectReader.kt，點擊「立即更新手環資料」直接從小米 Health Connect 讀取真實步數、睡眠與心率'
+        ]
+      },
       {
         ver: 'ver 0.0.6',
         date: '2026-12-08',
@@ -3222,11 +3232,12 @@
           body: bodyStr
         });
         const j = await res.json();
-        if (j.status !== 'ok') throw new Error(j.error || '同步失敗');
-        state.cloudSync.lastSyncAt = new Date().toTimeString().slice(0, 8);
+        if (j.status !== 'ok' || !j.bytes) throw new Error(j.error || '雲端未確認寫入位元組，請更新 Apps Script');
+        const kb = (j.bytes / 1024).toFixed(1);
+        state.cloudSync.lastSyncAt = `${new Date().toTimeString().slice(0, 8)} (${kb}KB)`;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         renderCloudSyncUI();
-        if (!silent) showToast('已成功上傳至你的 Google 雲端試算表！');
+        if (!silent) showToast(`已真實寫入 Google 試算表：${kb} KB（分 ${j.chunks || 1} 塊）！`);
       } catch (err) {
         // Fallback: Android WebView + GAS 302 redirect sometimes blocks CORS read; use no-cors write
         try {
@@ -3283,9 +3294,9 @@
     document.getElementById('cloudPushBtn').addEventListener('click', () => pushToGoogleCloud(false));
     document.getElementById('cloudPullBtn').addEventListener('click', () => pullFromGoogleCloud());
     document.getElementById('copyGasCodeBtn').addEventListener('click', () => {
-      const gasCode = `// 貼到你的「2027 Shawn TPS 生準推進大日程」試算表 → 擴充功能 → Apps Script → 部署為網頁應用程式 (執行身分：我，存取權：任何人)
-const SYNC_PIN = ''; // 若 App 有填 PIN，這裡填入相同字串
+      const gasCode = `const SYNC_PIN = '';
 const SHEET_NAME = '_TPS_Cloud_Backup';
+const CHUNK_SIZE = 40000;
 
 function getBackupSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -3293,21 +3304,48 @@ function getBackupSheet() {
 }
 
 function doGet(e) {
-  const pin = (e.parameter && e.parameter.pin) || '';
-  if (SYNC_PIN && pin !== SYNC_PIN) return jsonOut({ status: 'error', error: 'PIN 錯誤' });
-  const sh = getBackupSheet();
-  const raw = sh.getRange('A1').getValue();
-  if (!raw) return jsonOut({ status: 'error', error: '雲端尚無資料' });
-  return jsonOut({ status: 'ok', data: JSON.parse(raw) });
+  try {
+    const pin = (e.parameter && e.parameter.pin) || '';
+    if (SYNC_PIN && pin !== SYNC_PIN) return jsonOut({ status: 'error', error: 'PIN 錯誤' });
+    const sh = getBackupSheet();
+    const lastRow = sh.getLastRow();
+    if (lastRow < 1) return jsonOut({ status: 'error', error: '雲端尚無資料' });
+    const vals = sh.getRange(1, 1, lastRow, 1).getValues().map(r => r[0]).filter(Boolean);
+    if (!vals.length) return jsonOut({ status: 'error', error: '雲端尚無資料' });
+    return jsonOut({ status: 'ok', data: JSON.parse(vals.join('')) });
+  } catch (err) {
+    return jsonOut({ status: 'error', error: String(err) });
+  }
 }
 
 function doPost(e) {
-  const body = JSON.parse(e.postData.contents || '{}');
-  if (SYNC_PIN && (body.pin || '') !== SYNC_PIN) return jsonOut({ status: 'error', error: 'PIN 錯誤' });
-  const sh = getBackupSheet();
-  sh.getRange('A1').setValue(JSON.stringify(body.data || {}));
-  sh.getRange('B1').setValue(new Date().toISOString());
-  return jsonOut({ status: 'ok' });
+  try {
+    const body = JSON.parse(e.postData.contents || '{}');
+    if (SYNC_PIN && (body.pin || '') !== SYNC_PIN) return jsonOut({ status: 'error', error: 'PIN 錯誤' });
+    const data = body.data || {};
+    const raw = JSON.stringify(data);
+    const sh = getBackupSheet();
+    sh.clearContents();
+    const chunks = [];
+    for (let i = 0; i < raw.length; i += CHUNK_SIZE) {
+      chunks.push([raw.slice(i, i + CHUNK_SIZE)]);
+    }
+    if (chunks.length) sh.getRange(1, 1, chunks.length, 1).setValues(chunks);
+    // 同步在 C 欄寫入人類可讀摘要，方便你打開試算表一眼確認
+    const nowStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss');
+    const summary = [
+      ['最後同步時間', nowStr],
+      ['資料大小 (Bytes)', raw.length],
+      ['分塊數量', chunks.length],
+      ['累積工時筆數', (data.timeLogs || []).length],
+      ['健康紀錄天數', Object.keys(data.healthLogs || {}).length],
+      ['排程任務總數', (data.planTasks || []).length]
+    ];
+    sh.getRange(1, 3, summary.length, 2).setValues(summary);
+    return jsonOut({ status: 'ok', bytes: raw.length, chunks: chunks.length, syncedAt: nowStr });
+  } catch (err) {
+    return jsonOut({ status: 'error', error: String(err) });
+  }
 }
 
 function jsonOut(obj) {
