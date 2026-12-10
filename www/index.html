@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#FFFFFF" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -27,9 +27,32 @@
       color: var(--ink);
       font-family: "Inter", "Noto Sans TC", "Hiragino Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       margin: 0;
-      padding-bottom: 84px;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: contain;
+    }
+    /* Xiaomi 14 Ultra (412x915 20:9 AMOLED) Safe-Area & Touch Ergonomics */
+    header.sticky {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    nav.fixed.bottom-0 {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-btn {
+      min-height: 54px;
+      padding: 4px 1px;
+      white-space: nowrap;
+    }
+    .nav-btn span:not(#navDebtBadge) {
+      font-size: 10px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    @media (max-width: 480px) {
+      .jp-card { border-radius: 5px; }
+      button, .pill-btn { touch-action: manipulation; }
+      #knCanvasViewport { min-height: 360px !important; }
     }
     .font-mono-num {
       font-family: "SFMono-Regular", "JetBrains Mono", Consolas, Menlo, monospace;
@@ -148,10 +171,10 @@
             <div class="w-10 h-10 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-sm">TPS</div>
             <div>
               <h1 class="text-base font-bold text-zinc-900">2027 生準推進手帳</h1>
-              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.3.0 ・ 國瑞觀音 黃直專屬</p>
+              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.3.2 ・ 國瑞觀音 黃直專屬</p>
             </div>
           </div>
-          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.3.0</span>
+          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.3.2</span>
         </div>
 
         <form id="loginForm" class="space-y-3 text-xs">
@@ -226,7 +249,7 @@
           <div class="w-7 h-7 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-[10px] tracking-tight shrink-0">TPS</div>
           <span id="globalAndonDot" class="andon-dot bg-emerald-500 shrink-0"></span>
           <h1 class="text-sm sm:text-base font-bold text-zinc-900 tracking-tight whitespace-nowrap">2027 生準推進手帳</h1>
-          <span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-semibold shrink-0">v0.3.0</span>
+          <span id="headerVerBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-semibold shrink-0">v0.3.2</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="headerQuickSyncBtn" type="button" title="一鍵上傳同步至 Google 雲端"
@@ -320,8 +343,11 @@
           </div>
           <div id="kpiTotalPct" class="text-[11px] text-emerald-700 mt-0.5 font-mono-num">達成率 0.0%</div>
         </div>
-        <div class="jp-card p-3">
-          <div class="text-[11px] text-zinc-500 font-medium">Heijunka 欠債池</div>
+        <div id="dashDebtKpiCard" class="jp-card p-3 cursor-pointer hover:border-amber-400 transition">
+          <div class="flex items-center justify-between text-[11px] text-zinc-500 font-medium">
+            <span>Heijunka 欠債池</span>
+            <span class="text-amber-600 font-semibold">查看 →</span>
+          </div>
           <div class="text-base font-bold mt-1 font-mono-num text-amber-700">
             <span id="kpiDebtMins">0</span> <span class="text-xs text-zinc-400 font-normal">分</span>
           </div>
@@ -425,6 +451,20 @@
           </div>
 
           <div id="sopTimeSummary" class="text-xs bg-zinc-50 border border-zinc-200 rounded-sm p-2.5 text-zinc-700 leading-relaxed"></div>
+        </div>
+
+        <!-- Active Backlog Andon Banner (Visible every day whenever debt > 0) -->
+        <div id="schedDebtBanner" class="hidden jp-card p-3 bg-amber-50/80 border-l-4 border-l-amber-500 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-amber-900">
+              <span class="andon-dot bg-amber-500"></span>
+              <span id="schedDebtBannerTitle">欠債池仍有待消化項目</span>
+            </div>
+            <p id="schedDebtBannerSub" class="text-[11px] text-amber-800 mt-0.5"></p>
+          </div>
+          <button id="schedJumpBacklogBtn" type="button" class="text-xs px-3 py-1.5 rounded-sm bg-amber-600 text-white font-bold hover:bg-amber-700 transition shrink-0">
+            前往欠債池統計 →
+          </button>
         </div>
 
         <!-- Daily SOP Timeline -->
@@ -568,7 +608,7 @@
           <button type="button" data-l-mode="sim" class="pill-btn active">KN AGV 實廠模擬 (60FPS)</button>
           <button type="button" data-l-mode="nodered" class="pill-btn">Node-RED 即時監控</button>
         </div>
-        <span class="text-[11px] font-mono-num text-zinc-500">190台/日・12 LANE・每車 9 台車</span>
+        <span class="text-[11px] font-mono-num text-zinc-500">計畫 48 台・3 LANE (16台/LANE)・每車 9 台車</span>
       </div>
 
       <!-- SUB-VIEW 1: KN AGV DIGITAL TWIN + TV ANDON DISPATCH BOARD -->
@@ -626,8 +666,34 @@
               <button id="knPauseBtn" type="button" class="px-2 py-1 rounded-sm bg-zinc-100 text-zinc-700 font-semibold text-[10px]">⏸</button>
             </div>
           </div>
-          <div class="relative w-full bg-[#0B1018] rounded-sm overflow-hidden border border-slate-700" style="aspect-ratio: 1400 / 960;">
-            <canvas id="knAgvCanvas" class="w-full h-full block cursor-pointer touch-none"></canvas>
+          <!-- CAD Camera Zoom, Fullscreen & Focus Wrapper -->
+          <div id="knSimStageWrap" class="space-y-2 transition-all">
+            <!-- CAD Camera Zoom & Focus Toolbar -->
+            <div id="knCamToolbar" class="flex flex-wrap items-center justify-between gap-1.5 text-[10px] bg-slate-900 text-slate-200 px-2 py-1.5 rounded-sm border border-slate-700">
+              <div class="flex flex-wrap items-center gap-1">
+                <button id="knZoomOutBtn" type="button" class="px-2 py-0.5 rounded-sm bg-slate-800 hover:bg-slate-700 font-bold text-xs">－</button>
+                <input id="knZoomSlider" type="range" min="1" max="9" step="0.1" value="1" class="w-16 sm:w-24 accent-cyan-400" />
+                <span id="knZoomBadge" class="font-mono-num font-bold text-cyan-300 w-9 text-center">1.0x</span>
+                <button id="knZoomInBtn" type="button" class="px-2 py-0.5 rounded-sm bg-slate-800 hover:bg-slate-700 font-bold text-xs">＋</button>
+                <button id="knZoomResetBtn" type="button" class="px-2 py-0.5 rounded-sm bg-slate-800 hover:bg-slate-700 font-semibold">全廠</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1">
+                <button id="knFullscreenBtn" type="button" class="px-2.5 py-0.5 rounded-sm bg-[#EB0A1E] hover:bg-red-700 text-white font-bold">⛶ 全螢幕放大</button>
+                <button id="knRotateBtn" type="button" class="hidden px-2 py-0.5 rounded-sm bg-amber-600 hover:bg-amber-500 text-white font-bold">🔄 橫向滿版</button>
+                <button id="knPopoutBtn" type="button" class="px-2 py-0.5 rounded-sm bg-indigo-600 hover:bg-indigo-500 text-white font-bold">↗ 新視窗</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1 w-full pt-1 border-t border-slate-800" id="knCamPresets">
+                <button type="button" data-cam="plane" class="px-2 py-0.5 rounded-sm bg-sky-700 hover:bg-sky-600 font-bold">🔍 PLANE整備</button>
+                <button type="button" data-cam="dual" class="px-2 py-0.5 rounded-sm bg-pink-700 hover:bg-pink-600 font-bold">🔍 雙線干涉</button>
+                <button type="button" data-cam="purple" class="px-2 py-0.5 rounded-sm bg-purple-700 hover:bg-purple-600 font-bold">🔍 紫藍交叉</button>
+                <button type="button" data-cam="bd" class="px-2 py-0.5 rounded-sm bg-emerald-700 hover:bg-emerald-600 font-bold">🔍 BD/C區</button>
+                <span class="text-[9px] text-slate-400 ml-auto hidden sm:inline">雙指縮放最高 9x｜雙擊任一點直接特寫</span>
+              </div>
+            </div>
+            <div id="knCanvasViewport" class="relative w-full bg-[#0B1018] rounded-sm overflow-hidden border border-slate-700" style="aspect-ratio: 1400 / 960; min-height: 320px;">
+              <canvas id="knAgvCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing" style="touch-action:none;"></canvas>
+              <button id="knExitFsFloatBtn" type="button" class="hidden absolute top-2 right-2 z-20 px-3 py-1.5 rounded-sm bg-[#EB0A1E]/95 text-white text-xs font-bold shadow-lg">✕ 退出全螢幕</button>
+            </div>
           </div>
           <div id="knLiveFeed" class="text-[11px] font-mono-num text-slate-800 bg-slate-50 border border-slate-200 rounded-sm px-2.5 py-1.5 truncate">
             AutoCAD 實廠數位分身啟動中：LANE 01 (1-1 剩餘 16 台)，每台 296 秒，目標 48 台；點擊紅卡可手動放行，WASD 移動巡檢員。
@@ -896,11 +962,96 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== TAB 7: HEIJUNKA BACKLOG DEBT POOL ==================== -->
+    <section id="tab-backlog" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-zinc-900">Heijunka 欠債累積池與消除看板</h2>
+          <p class="text-[11px] text-zinc-500">跨日未完成項目永久保留於此，依拖延天數與目標分佈優先平準消化。</p>
+        </div>
+        <button id="backlogTabAddBtn" type="button" class="text-xs px-3 py-1.5 rounded-sm bg-[#EB0A1E] text-white font-semibold hover:bg-red-700 transition">
+          + 手動新增欠債
+        </button>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="jp-card p-3 border-t-2 border-t-amber-500">
+          <div class="text-[11px] text-zinc-500 font-medium">目前累積欠債</div>
+          <div class="text-lg font-bold mt-1 font-mono-num text-amber-700">
+            <span id="debtKpiTotalMins">0</span> <span class="text-xs text-zinc-400 font-normal">分</span>
+          </div>
+          <div id="debtKpiCountSub" class="text-[11px] text-zinc-500 mt-0.5 font-mono-num">0 件待消化 (0.0H)</div>
+        </div>
+        <div class="jp-card p-3 border-t-2 border-t-[#EB0A1E]">
+          <div class="text-[11px] text-zinc-500 font-medium">最久拖延天數</div>
+          <div class="text-lg font-bold mt-1 font-mono-num text-[#EB0A1E]">
+            <span id="debtKpiMaxDays">0</span> <span class="text-xs text-zinc-400 font-normal">天</span>
+          </div>
+          <div id="debtKpiUrgentSub" class="text-[11px] text-zinc-500 mt-0.5">無逾期項目</div>
+        </div>
+        <div class="jp-card p-3 border-t-2 border-t-emerald-500">
+          <div class="text-[11px] text-zinc-500 font-medium">累計已消除還債</div>
+          <div class="text-lg font-bold mt-1 font-mono-num text-emerald-700">
+            <span id="debtKpiPaidMins">0</span> <span class="text-xs text-zinc-400 font-normal">分</span>
+          </div>
+          <div id="debtKpiPaidSub" class="text-[11px] text-zinc-500 mt-0.5 font-mono-num">已還清 0 次</div>
+        </div>
+        <div class="jp-card p-3 border-t-2 border-t-zinc-800">
+          <div class="text-[11px] text-zinc-500 font-medium">建議優先消除</div>
+          <div id="debtKpiTopGoal" class="text-sm font-bold mt-1 text-zinc-900 truncate">—</div>
+          <div id="debtKpiTopReason" class="text-[11px] text-zinc-500 mt-0.5 truncate">狀態平準</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="jp-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-zinc-900">各目標累積欠債統計圖（分鐘）</h3>
+            <span class="text-[10px] text-zinc-400">一眼看出哪科債最多</span>
+          </div>
+          <div id="debtGoalBarChart" class="space-y-2"></div>
+        </div>
+        <div class="jp-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-zinc-900">拖延天數（Aging）風險分佈圖</h3>
+            <span class="text-[10px] text-zinc-400">紅燈 ≥7 天建議優先消除</span>
+          </div>
+          <div id="debtAgingChart" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Sort & Filter Bar -->
+      <div class="jp-card p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1" id="debtSortPills">
+            <span class="text-[11px] text-zinc-500 mr-1">排序：</span>
+            <button type="button" data-debt-sort="oldest" class="pill-btn active px-2.5 py-1 text-[11px] rounded-sm font-semibold">拖最久優先</button>
+            <button type="button" data-debt-sort="mins" class="pill-btn px-2.5 py-1 text-[11px] rounded-sm font-semibold">時數最多</button>
+            <button type="button" data-debt-sort="newest" class="pill-btn px-2.5 py-1 text-[11px] rounded-sm font-semibold">最新轉入</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1" id="debtGoalFilterPills"></div>
+        </div>
+
+        <div id="debtFullList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Paid Debt History -->
+      <div class="jp-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-zinc-900">近期已消除還債紀錄</h3>
+          <span class="text-[10px] text-zinc-400">每次消化皆自動計入年度總工時</span>
+        </div>
+        <div id="debtPaidHistoryList" class="space-y-1.5"></div>
+      </div>
+    </section>
   </main>
 
   <!-- CLEAN JAPANESE BOTTOM NAVIGATION -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-zinc-200">
-    <div class="max-w-5xl mx-auto grid grid-cols-6 h-16">
+    <div class="max-w-5xl mx-auto grid grid-cols-7 h-16">
       <button data-tab="dashboard" type="button" class="nav-btn active relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-zinc-500">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
         <span>總控台</span>
@@ -908,6 +1059,11 @@
       <button data-tab="schedule" type="button" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-zinc-500">
         <i data-lucide="calendar-days" class="w-4 h-4"></i>
         <span>排程</span>
+      </button>
+      <button data-tab="backlog" type="button" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-zinc-500">
+        <span id="navDebtBadge" class="hidden absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EB0A1E] text-white text-[9px] font-bold font-mono-num flex items-center justify-center leading-none">0</span>
+        <i data-lucide="layers" class="w-4 h-4"></i>
+        <span>欠債池</span>
       </button>
       <button data-tab="timer" type="button" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-zinc-500">
         <i data-lucide="timer" class="w-4 h-4"></i>
@@ -1100,7 +1256,7 @@
       <!-- Game-Style OTA Patch Checker & Account -->
       <div class="space-y-2 bg-zinc-50 p-3 rounded-sm border border-zinc-200 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.3.0)</span>
+          <span class="font-bold text-zinc-900">版本更新與補丁檢查 (目前 ver 0.3.2)</span>
           <button id="logoutBtn" type="button" class="text-[11px] text-[#EB0A1E] font-semibold hover:underline">登出帳號</button>
         </div>
         <input id="otaVersionUrlInput" type="url" placeholder="GitHub Pages version.json 網址（選填）"
@@ -1127,9 +1283,30 @@
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
 
   <script>
-    const APP_VERSION = '0.3.0';
+    const APP_VERSION = '0.3.4';
     const SCHEMA_VERSION = 6;
     const CHANGELOG = [
+      {
+        ver: 'ver 0.3.2',
+        date: '2026-12-09',
+        title: 'KN AGV 雙手雙腳全動作作業員＋真實轉向倒車物理堆高機＋畫布雙指/滾輪/特寫放大檢視',
+        items: [
+          '新增畫布自由縮放與拖曳平移（支援手機雙指捏合、滑鼠滾輪、單指拖曳），並提供「PLANE特寫(3.2x) / 雙線區(3.2x) / 紫藍交叉(3.5x) / 全廠(1x)」一鍵切換，肉眼清晰看見每個作業細節',
+          '每台主線 AGV 旁新增專屬跟隨作業員，以及 PLANE 內空箱整理員與日調刷麥頭員，全部繪製雙手與雙腳跨步動畫、投料搬箱／回收空箱／刷碼綁繩動作，頭上即時顯示狀態與執行項目',
+          '重構現調與日調兩台堆高機為真實物理轉向與倒車引擎（前進對準→伸貨叉→叉起棧板→閃黃燈倒車轉向→開進指定格位卸放），完全消除飄移動畫'
+        ]
+      },
+      {
+        ver: 'ver 0.3.1',
+        date: '2026-12-09',
+        title: '修復 Node-RED 分頁空白 Bug＋精準還原 A/E 單道出入口、圖一雙線混載繞行與圖二紫藍交叉干涉',
+        items: [
+          '徹底修復 L-BAMS 分頁點擊「Node-RED 即時監控」變空白且切不回模擬的屬性 Bug，現在雙分頁可秒切不卡死',
+          'A 車道 7078–7011–7013 與 E 車道 7051 前／7102–7057 出入口改為真實單道共軌與單道互斥鎖（上一趟結束離開後下一趟才可進入）',
+          '依圖一實作 7081–7053–7082 雙線道干涉：粉線往右、紅線 Door 往左；主線 E 停 7053 作業時紅車可過，但後方混載欲旁通繞行時須等紅車通過，且混載(混2)直接略過下方 7054 迴轉圈往右投料',
+          '依圖二重繪紫色「A 一線保桿」雙路線真實橫穿藍色 A 車道 7077–707F 彎道與 A 情報中心，7077 交管點嚴格禮讓紫色裝配 AGV'
+        ]
+      },
       {
         ver: 'ver 0.3.0',
         date: '2026-12-09',
@@ -1797,6 +1974,7 @@
         goals: JSON.parse(JSON.stringify(DEFAULT_GOALS)),
         dailyChecks: {},
         backlogPool: [],
+        debtPaidHistory: [],
         planTasks: JSON.parse(JSON.stringify(DEFAULT_PLAN_TASKS)),
         timeLogs: [],
         timers: createDefaultTimers(),
@@ -1864,6 +2042,7 @@
         healthLogs: migratedHealthLogs,
         timeLogs: Array.isArray(rawParsed.timeLogs) ? rawParsed.timeLogs : [],
         backlogPool: Array.isArray(rawParsed.backlogPool) ? rawParsed.backlogPool : [],
+        debtPaidHistory: Array.isArray(rawParsed.debtPaidHistory) ? rawParsed.debtPaidHistory : [],
         notifications: { ...defaults.notifications, ...(rawParsed.notifications || {}) },
         lbams: {
           tunnelUrl: (rawParsed.lbams && rawParsed.lbams.tunnelUrl) ? rawParsed.lbams.tunnelUrl : defaults.lbams.tunnelUrl,
@@ -2249,27 +2428,248 @@
       }).join('');
     }
 
+    let debtSortMode = 'oldest';
+    let debtGoalFilter = 'all';
+
+    function calcDebtAgeDays(sourceDateStr) {
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const refStr = state.selectedDate > todayStr ? state.selectedDate : todayStr;
+      const d1 = new Date((sourceDateStr || refStr) + 'T00:00:00');
+      const d2 = new Date(refStr + 'T00:00:00');
+      const diff = Math.round((d2 - d1) / 86400000);
+      return isNaN(diff) ? 0 : Math.max(0, diff);
+    }
+
+    function getDebtAgeBadge(days) {
+      if (days >= 7) return `<span class="px-1.5 py-0.5 rounded-sm bg-red-100 text-[#EB0A1E] border border-red-300 font-bold font-mono-num">紅燈 拖延 ${days} 天</span>`;
+      if (days >= 3) return `<span class="px-1.5 py-0.5 rounded-sm bg-amber-100 text-amber-800 border border-amber-300 font-bold font-mono-num">警戒 拖延 ${days} 天</span>`;
+      if (days >= 1) return `<span class="px-1.5 py-0.5 rounded-sm bg-sky-50 text-sky-700 border border-sky-200 font-semibold font-mono-num">已欠 ${days} 天</span>`;
+      return `<span class="px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-mono-num">今日轉入</span>`;
+    }
+
     function renderBacklog() {
-      const el = document.getElementById('backlogList');
-      if (!state.backlogPool.length) {
-        el.innerHTML = `<div class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-sm border border-dashed border-zinc-200">欠債池為 0 分鐘，Heijunka 平準化狀態完美！</div>`;
-        return;
+      const pool = state.backlogPool || [];
+      const paidHist = state.debtPaidHistory || [];
+      const totalMins = pool.reduce((s, b) => s + (Number(b.remainingMinutes) || 0), 0);
+      const maxDays = pool.reduce((m, b) => Math.max(m, calcDebtAgeDays(b.sourceDate)), 0);
+
+      // Update Bottom Nav Badge
+      const badge = document.getElementById('navDebtBadge');
+      if (badge) {
+        badge.textContent = pool.length > 99 ? '99+' : String(pool.length);
+        badge.classList.toggle('hidden', pool.length === 0);
       }
-      el.innerHTML = state.backlogPool.map(item => `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-sm bg-amber-50/40 border border-amber-200">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 text-[11px]">
-              <span class="px-1.5 py-0.5 rounded font-bold text-white" style="background:${GOALS[item.goalId]?.color || '#D97706'}">${GOALS[item.goalId]?.name || '補課'}</span>
-              <span class="text-zinc-400 font-mono-num">${item.sourceDate}</span>
+
+      // Update Schedule Tab Andon Banner
+      const banner = document.getElementById('schedDebtBanner');
+      if (banner) {
+        if (pool.length > 0) {
+          banner.classList.remove('hidden');
+          document.getElementById('schedDebtBannerTitle').textContent = `欠債池目前累積 ${pool.length} 筆（共 ${totalMins} 分鐘 / ${(totalMins / 60).toFixed(1)}H）`;
+          document.getElementById('schedDebtBannerSub').textContent = maxDays > 0
+            ? `最久一筆已拖延 ${maxDays} 天，建議優先從欠債池挑一筆平滑消化。`
+            : `含今日轉入待補項目，可隨時點入欠債池分頁安排優先消除。`;
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      // Compact list inside Schedule tab
+      const el = document.getElementById('backlogList');
+      if (el) {
+        if (!pool.length) {
+          el.innerHTML = `<div class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-sm border border-dashed border-zinc-200">欠債池為 0 分鐘，Heijunka 平準化狀態完美！</div>`;
+        } else {
+          el.innerHTML = pool.map(item => {
+            const days = calcDebtAgeDays(item.sourceDate);
+            return `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-sm bg-amber-50/40 border border-amber-200">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="px-1.5 py-0.5 rounded font-bold text-white" style="background:${GOALS[item.goalId]?.color || '#D97706'}">${GOALS[item.goalId]?.name || '補課'}</span>
+                  <span class="text-zinc-400 font-mono-num">${item.sourceDate}</span>
+                  ${getDebtAgeBadge(days)}
+                </div>
+                <div class="text-xs font-semibold text-zinc-900 mt-1 truncate">${item.title}</div>
+                <div class="text-[11px] text-amber-800 font-mono-num">剩餘 ${item.remainingMinutes} 分鐘</div>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" data-pay-id="${item.id}" data-pay-mins="15" class="pay-debt-btn text-xs px-2.5 py-1 rounded-sm bg-white border border-emerald-300 text-emerald-700 font-semibold hover:bg-emerald-50">-15分</button>
+                <button type="button" data-pay-id="${item.id}" data-pay-mins="30" class="pay-debt-btn text-xs px-2.5 py-1 rounded-sm bg-white border border-emerald-300 text-emerald-700 font-semibold hover:bg-emerald-50">-30分</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      // Dedicated Backlog Tab KPIs
+      const kMins = document.getElementById('debtKpiTotalMins');
+      if (!kMins) return;
+      kMins.textContent = totalMins;
+      document.getElementById('debtKpiCountSub').textContent = `${pool.length} 件待消化 (${(totalMins / 60).toFixed(1)}H)`;
+      document.getElementById('debtKpiMaxDays').textContent = maxDays;
+      const urgentCnt = pool.filter(b => calcDebtAgeDays(b.sourceDate) >= 3).length;
+      document.getElementById('debtKpiUrgentSub').textContent = urgentCnt > 0 ? `${urgentCnt} 件已拖延 ≥3 天` : (pool.length ? '皆為近期項目' : '無逾期項目');
+
+      const totalPaidMins = paidHist.reduce((s, h) => s + (Number(h.minutes) || 0), 0);
+      document.getElementById('debtKpiPaidMins').textContent = totalPaidMins;
+      document.getElementById('debtKpiPaidSub').textContent = `已還清紀錄 ${paidHist.length} 次`;
+
+      // Recommended priority item
+      if (pool.length) {
+        const topItem = [...pool].sort((a, b) => (calcDebtAgeDays(b.sourceDate) - calcDebtAgeDays(a.sourceDate)) || (b.remainingMinutes - a.remainingMinutes))[0];
+        const topDays = calcDebtAgeDays(topItem.sourceDate);
+        document.getElementById('debtKpiTopGoal').textContent = topItem.title;
+        document.getElementById('debtKpiTopReason').textContent = `${GOALS[topItem.goalId]?.name || '目標'}｜已拖 ${topDays} 天・剩 ${topItem.remainingMinutes} 分`;
+      } else {
+        document.getElementById('debtKpiTopGoal').textContent = '全數清零';
+        document.getElementById('debtKpiTopReason').textContent = 'Heijunka 平準狀態極佳';
+      }
+
+      // Chart 1: Goal Bar Chart
+      const goalChartEl = document.getElementById('debtGoalBarChart');
+      const byGoal = {};
+      pool.forEach(b => {
+        const g = b.goalId || 'thesis';
+        if (!byGoal[g]) byGoal[g] = { mins: 0, count: 0 };
+        byGoal[g].mins += Number(b.remainingMinutes) || 0;
+        byGoal[g].count += 1;
+      });
+      const goalRows = Object.entries(byGoal).sort((a, b) => b[1].mins - a[1].mins);
+      if (!goalRows.length) {
+        goalChartEl.innerHTML = `<div class="text-xs text-zinc-400 py-5 text-center bg-zinc-50 rounded-sm border border-dashed border-zinc-200">目前各目標欠債皆為 0 分鐘</div>`;
+      } else {
+        const maxG = Math.max(1, goalRows[0][1].mins);
+        goalChartEl.innerHTML = goalRows.map(([gid, info]) => {
+          const g = GOALS[gid] || { name: gid, color: '#D97706' };
+          const pct = Math.round((info.mins / maxG) * 100);
+          const share = totalMins ? Math.round((info.mins / totalMins) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold text-zinc-800 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-xs inline-block" style="background:${g.color}"></span>
+                  ${g.name} <span class="text-zinc-400">(${info.count}件)</span>
+                </span>
+                <span class="font-mono-num font-bold text-zinc-900">${info.mins} 分 <span class="text-zinc-400 font-normal">(${share}%)</span></span>
+              </div>
+              <div class="w-full h-2.5 bg-zinc-100 rounded-xs overflow-hidden">
+                <div class="h-full rounded-xs transition-all" style="width:${pct}%; background:${g.color}"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Chart 2: Aging Distribution Chart
+      const agingChartEl = document.getElementById('debtAgingChart');
+      const buckets = [
+        { label: '急迫紅燈（拖延 ≥7 天）', color: '#EB0A1E', mins: 0, count: 0 },
+        { label: '警戒黃燈（拖延 3–6 天）', color: '#D97706', mins: 0, count: 0 },
+        { label: '輕度積壓（拖延 1–2 天）', color: '#0284C7', mins: 0, count: 0 },
+        { label: '今日新轉入（0 天）', color: '#10B981', mins: 0, count: 0 }
+      ];
+      pool.forEach(b => {
+        const d = calcDebtAgeDays(b.sourceDate);
+        const idx = d >= 7 ? 0 : (d >= 3 ? 1 : (d >= 1 ? 2 : 3));
+        buckets[idx].mins += Number(b.remainingMinutes) || 0;
+        buckets[idx].count += 1;
+      });
+      const maxBucket = Math.max(1, ...buckets.map(x => x.mins));
+      agingChartEl.innerHTML = buckets.map(bk => {
+        const pct = bk.mins ? Math.max(6, Math.round((bk.mins / maxBucket) * 100)) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-medium text-zinc-700">${bk.label}</span>
+              <span class="font-mono-num font-bold text-zinc-900">${bk.count} 件 / ${bk.mins} 分</span>
             </div>
-            <div class="text-xs font-semibold text-zinc-900 mt-1 truncate">${item.title}</div>
-            <div class="text-[11px] text-amber-800 font-mono-num">剩餘 ${item.remainingMinutes} 分鐘</div>
-          </div>
-          <div class="flex gap-1.5 shrink-0">
-            <button type="button" data-pay-id="${item.id}" data-pay-mins="15" class="pay-debt-btn text-xs px-2.5 py-1 rounded-sm bg-white border border-emerald-300 text-emerald-700 font-semibold hover:bg-emerald-50">-15分</button>
-            <button type="button" data-pay-id="${item.id}" data-pay-mins="30" class="pay-debt-btn text-xs px-2.5 py-1 rounded-sm bg-white border border-emerald-300 text-emerald-700 font-semibold hover:bg-emerald-50">-30分</button>
-          </div>
-        </div>`).join('');
+            <div class="w-full h-2.5 bg-zinc-100 rounded-xs overflow-hidden">
+              <div class="h-full rounded-xs transition-all" style="width:${pct}%; background:${bk.color}"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Goal Filter Pills
+      const filterEl = document.getElementById('debtGoalFilterPills');
+      const activeGoals = ['all', ...Object.keys(byGoal)];
+      if (!activeGoals.includes(debtGoalFilter)) debtGoalFilter = 'all';
+      filterEl.innerHTML = activeGoals.map(gid => {
+        const label = gid === 'all' ? `全部 (${pool.length})` : `${GOALS[gid]?.name || gid} (${byGoal[gid].count})`;
+        return `<button type="button" data-debt-goal="${gid}" class="pill-btn ${debtGoalFilter === gid ? 'active' : ''} px-2 py-1 text-[11px] rounded-sm font-semibold">${label}</button>`;
+      }).join('');
+
+      // Full Interactive Backlog List
+      const fullEl = document.getElementById('debtFullList');
+      let filtered = debtGoalFilter === 'all' ? [...pool] : pool.filter(x => (x.goalId || 'thesis') === debtGoalFilter);
+      if (debtSortMode === 'oldest') {
+        filtered.sort((a, b) => (calcDebtAgeDays(b.sourceDate) - calcDebtAgeDays(a.sourceDate)) || (b.remainingMinutes - a.remainingMinutes));
+      } else if (debtSortMode === 'mins') {
+        filtered.sort((a, b) => (b.remainingMinutes - a.remainingMinutes) || (calcDebtAgeDays(b.sourceDate) - calcDebtAgeDays(a.sourceDate)));
+      } else {
+        filtered.sort((a, b) => String(b.sourceDate).localeCompare(String(a.sourceDate)));
+      }
+
+      if (!filtered.length) {
+        fullEl.innerHTML = `<div class="text-xs text-zinc-400 text-center py-8 bg-zinc-50 rounded-sm border border-dashed border-zinc-200">目前沒有符合條件的欠債項目，保持這個節拍！</div>`;
+      } else {
+        fullEl.innerHTML = filtered.map(item => {
+          const days = calcDebtAgeDays(item.sourceDate);
+          const g = GOALS[item.goalId] || { name: '補課', color: '#D97706' };
+          const orig = Math.max(Number(item.minutes) || item.remainingMinutes || 1, item.remainingMinutes);
+          const donePct = Math.max(0, Math.min(100, Math.round(((orig - item.remainingMinutes) / orig) * 100)));
+          const borderCls = days >= 7 ? 'border-red-300 bg-red-50/40' : (days >= 3 ? 'border-amber-300 bg-amber-50/40' : 'border-zinc-200 bg-white');
+          return `
+            <div class="p-3 rounded-sm border ${borderCls} space-y-2">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="px-1.5 py-0.5 rounded-xs font-bold text-white" style="background:${g.color}">${g.name}</span>
+                    <span class="text-zinc-500 font-mono-num">原訂 ${item.sourceDate}</span>
+                    ${getDebtAgeBadge(days)}
+                  </div>
+                  <div class="text-sm font-bold text-zinc-900">${item.title}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-bold font-mono-num text-amber-800">剩 ${item.remainingMinutes} 分</div>
+                  <div class="text-[10px] text-zinc-400 font-mono-num">原訂 ${orig} 分</div>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-zinc-200/80 rounded-xs overflow-hidden">
+                <div class="h-full bg-emerald-500 transition-all" style="width:${donePct}%"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-debt-action="pay" data-pay-id="${item.id}" data-pay-mins="15" class="text-[11px] px-2.5 py-1 rounded-sm bg-white border border-emerald-300 text-emerald-700 font-bold hover:bg-emerald-50">-15分</button>
+                  <button type="button" data-debt-action="pay" data-pay-id="${item.id}" data-pay-mins="30" class="text-[11px] px-2.5 py-1 rounded-sm bg-white border border-emerald-300 text-emerald-700 font-bold hover:bg-emerald-50">-30分</button>
+                  <button type="button" data-debt-action="clear" data-pay-id="${item.id}" class="text-[11px] px-2.5 py-1 rounded-sm bg-emerald-600 text-white font-bold hover:bg-emerald-700">✓ 全部消除</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-debt-action="today" data-pay-id="${item.id}" class="text-[11px] px-2 py-1 rounded-sm bg-zinc-100 text-zinc-800 font-semibold hover:bg-zinc-200">📅 排入今日</button>
+                  <button type="button" data-debt-action="timer" data-pay-id="${item.id}" class="text-[11px] px-2 py-1 rounded-sm bg-zinc-900 text-white font-semibold hover:bg-zinc-800">⏱ 碼表還債</button>
+                  <button type="button" data-debt-action="delete" data-pay-id="${item.id}" class="text-[11px] px-2 py-1 rounded-sm bg-white border border-zinc-200 text-zinc-400 hover:text-red-600 hover:border-red-300">刪除</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Paid History List
+      const histEl = document.getElementById('debtPaidHistoryList');
+      if (histEl) {
+        if (!paidHist.length) {
+          histEl.innerHTML = `<div class="text-[11px] text-zinc-400 py-2">尚無還債消除紀錄。</div>`;
+        } else {
+          histEl.innerHTML = paidHist.slice(0, 15).map(h => `
+            <div class="flex items-center justify-between gap-2 text-[11px] py-1.5 border-b border-zinc-100 last:border-0">
+              <div class="min-w-0 flex-1 truncate">
+                <span class="font-mono-num text-zinc-400 mr-1.5">${h.paidDate}</span>
+                <span class="font-semibold text-zinc-800">${h.title}</span>
+              </div>
+              <span class="font-mono-num font-bold text-emerald-700 shrink-0">-${h.minutes}分</span>
+            </div>`).join('');
+        }
+      }
     }
 
     function renderWeeklyPlanner(refDateStr) {
@@ -2945,12 +3345,12 @@
     // ==================== NAVIGATION & EVENTS ====================
     function switchTab(t) {
       activeTab = t;
-      ['dashboard', 'schedule', 'timer', 'gantt', 'lbams', 'health'].forEach(id => {
+      ['dashboard', 'schedule', 'backlog', 'timer', 'gantt', 'lbams', 'health'].forEach(id => {
         document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== t);
       });
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
       if (t === 'health') triggerAutoHealthConnectSync(state.selectedDate, false);
-      if (t === 'dashboard' || t === 'health') renderAll();
+      if (t === 'dashboard' || t === 'health' || t === 'backlog') renderAll();
     }
 
     function switchSchedMode(m) {
@@ -3059,15 +3459,78 @@
       saveState(); renderAll(); showToast(`已轉入 Heijunka 欠債池 (${mins}分)`);
     });
 
+    function payBacklogItem(payId, minsToPay) {
+      const item = state.backlogPool.find(x => x.id === payId); if (!item) return;
+      const pay = Math.min(minsToPay, item.remainingMinutes);
+      item.remainingMinutes -= pay;
+      state.timeLogs.push({ id: 'l_' + Date.now(), date: state.selectedDate, goalId: item.goalId, minutes: pay, note: `Heijunka 補課：${item.title}` });
+      if (!Array.isArray(state.debtPaidHistory)) state.debtPaidHistory = [];
+      state.debtPaidHistory.unshift({ id: 'dp_' + Date.now(), paidDate: state.selectedDate, goalId: item.goalId, title: item.title, minutes: pay });
+      if (state.debtPaidHistory.length > 80) state.debtPaidHistory = state.debtPaidHistory.slice(0, 80);
+      if (item.remainingMinutes <= 0) state.backlogPool = state.backlogPool.filter(x => x.id !== item.id);
+      saveState(); renderAll(); showToast(`已消化 ${pay} 分鐘並計入累積時數`);
+    }
+
     // Backlog pay & add
     document.getElementById('backlogList').addEventListener('click', (e) => {
       const b = e.target.closest('.pay-debt-btn'); if (!b) return;
-      const item = state.backlogPool.find(x => x.id === b.dataset.payId); if (!item) return;
-      const pay = Math.min(Number(b.dataset.payMins) || 15, item.remainingMinutes);
-      item.remainingMinutes -= pay;
-      state.timeLogs.push({ id: 'l_' + Date.now(), date: state.selectedDate, goalId: item.goalId, minutes: pay, note: `Heijunka 補課：${item.title}` });
-      if (item.remainingMinutes <= 0) state.backlogPool = state.backlogPool.filter(x => x.id !== item.id);
-      saveState(); renderAll(); showToast(`已消化 ${pay} 分鐘並計入累積時數`);
+      payBacklogItem(b.dataset.payId, Number(b.dataset.payMins) || 15);
+    });
+
+    const dashDebtCard = document.getElementById('dashDebtKpiCard');
+    if (dashDebtCard) dashDebtCard.addEventListener('click', () => switchTab('backlog'));
+    const schedJumpBtn = document.getElementById('schedJumpBacklogBtn');
+    if (schedJumpBtn) schedJumpBtn.addEventListener('click', () => switchTab('backlog'));
+    const btAddBtn = document.getElementById('backlogTabAddBtn');
+    if (btAddBtn) btAddBtn.addEventListener('click', () => {
+      const addBtn = document.getElementById('addCustomBacklogBtn');
+      if (addBtn) addBtn.click();
+    });
+
+    const debtSortEl = document.getElementById('debtSortPills');
+    if (debtSortEl) debtSortEl.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b || !b.dataset.debtSort) return;
+      debtSortMode = b.dataset.debtSort;
+      debtSortEl.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', btn === b));
+      renderBacklog();
+    });
+
+    const debtFilterEl = document.getElementById('debtGoalFilterPills');
+    if (debtFilterEl) debtFilterEl.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b || !b.dataset.debtGoal) return;
+      debtGoalFilter = b.dataset.debtGoal;
+      renderBacklog();
+    });
+
+    const debtFullEl = document.getElementById('debtFullList');
+    if (debtFullEl) debtFullEl.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-debt-action]'); if (!b) return;
+      const act = b.dataset.debtAction;
+      const pid = b.dataset.payId;
+      const item = state.backlogPool.find(x => x.id === pid);
+      if (!item) return;
+      if (act === 'pay') {
+        payBacklogItem(pid, Number(b.dataset.payMins) || 15);
+      } else if (act === 'clear') {
+        payBacklogItem(pid, item.remainingMinutes);
+      } else if (act === 'today') {
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const targetDate = state.selectedDate || todayStr;
+        state.planTasks.push({ id: 'pt_debt_' + Date.now(), date: targetDate, goalId: item.goalId, title: `[還債] ${item.title}`, mins: item.remainingMinutes });
+        saveState(); renderAll(); switchTab('schedule');
+        showToast(`已將「${item.title}」排入 ${targetDate} 清單`);
+      } else if (act === 'timer') {
+        const gid = GOALS[item.goalId] ? item.goalId : Object.keys(GOALS)[0];
+        if (!state.timers[gid]) state.timers[gid] = { running: false, startTs: null, elapsedSec: 0, note: '' };
+        state.timers[gid].note = `還債：${item.title}`;
+        if (!state.timers[gid].running) { state.timers[gid].running = true; state.timers[gid].startTs = Date.now(); }
+        saveState(); switchTab('timer'); renderParallelTimers();
+        showToast(`已開啟「${GOALS[gid].name}」碼表開始還債！`);
+      } else if (act === 'delete') {
+        state.backlogPool = state.backlogPool.filter(x => x.id !== pid);
+        saveState(); renderAll(); showToast('已移除該筆欠債項目');
+      }
     });
 
     // Weekly Drag-and-Drop + Quick Move + Month Pick
@@ -4274,7 +4737,7 @@ function jsonOut(obj) {
     }
 
     // L-BAMS Inspector Player (WASD / Arrow Keys)
-    const knPlayer = { x: 420, y: 560, vx: 0, vy: 0, speed: 185 };
+    const knPlayer = { x: 420, y: 560, targetX: null, targetY: null, ang: 0, walkPhase: 0, moving: false, speed: 115 };
     const knKeys = {};
     window.addEventListener('keydown', (e) => {
       if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D'].includes(e.key)) {
@@ -4340,19 +4803,19 @@ function jsonOut(obj) {
       '7076':  { x: 965, y: 808, type: 'blue',  label: '7076 C回交管' },
       '707D':  { x: 825, y: 678, type: 'green', label: '707D 解交' },
 
-      // Route E (Pink)
-      '708A':  { x: 720, y: 482, type: 'green', label: '708A 解交' },
-      '7051':  { x: 755, y: 445, type: 'red',   label: '7051 E#1投料' },
-      '7052':  { x: 830, y: 382, type: 'red',   label: '7052 E#2投料' },
-      '7079':  { x: 878, y: 365, type: 'blue',  label: '7079 E交管' },
-      '708B':  { x: 970, y: 382, type: 'green', label: '708B 解交' },
-      '7053':  { x: 1020, y: 382, type: 'red',  label: '7053 E#3投料' },
-      '7082':  { x: 1068, y: 382, type: 'blue', label: '7082 E分岔交管' },
-      '708C':  { x: 995, y: 442, type: 'green', label: '708C 彩虹橋解交' },
-      '7054':  { x: 920, y: 442, type: 'red',   label: '7054 E#4投料' },
-      '7081':  { x: 898, y: 405, type: 'blue',  label: '7081 E出橋交管' },
-      '709BE': { x: 1140, y: 382, type: 'green',label: '709B(東) 解交' },
-      '7080':  { x: 1195, y: 382, type: 'blue', label: '7080 交管(讓Door)' },
+      // Route E (Pink) — 7102..7057..before 7051 is SINGLE TRACK; splits at 7051!
+      '708A':  { x: 695, y: 486, type: 'green', label: '708A 單道解交' },
+      '7051':  { x: 755, y: 445, type: 'red',   label: '7051 E#1(分岔點)' },
+      '7052':  { x: 830, y: 388, type: 'red',   label: '7052 E#2投料' },
+      '7079':  { x: 878, y: 382, type: 'blue',  label: '7079 E雙線入口交管' },
+      '708B':  { x: 970, y: 392, type: 'green', label: '708B 解交' },
+      '7053':  { x: 1015, y: 392, type: 'red',  label: '7053 E#3(右行道)' },
+      '7082':  { x: 1060, y: 392, type: 'blue', label: '7082 E分岔交管' },
+      '708C':  { x: 985, y: 448, type: 'green', label: '708C 彩虹橋解交' },
+      '7054':  { x: 915, y: 448, type: 'red',   label: '7054 E#4投料' },
+      '7081':  { x: 882, y: 412, type: 'blue',  label: '7081 E出橋交管' },
+      '709BE': { x: 1140, y: 386, type: 'green',label: '709B(東) 解交' },
+      '7080':  { x: 1195, y: 386, type: 'blue', label: '7080 交管(讓Door)' },
       '708F':  { x: 1205, y: 300, type: 'green',label: '708F 解交' },
       '708E':  { x: 1150, y: 300, type: 'green',label: '708E 解交' },
       '7055':  { x: 1040, y: 300, type: 'red',  label: '7055 E#5投料' },
@@ -4360,8 +4823,8 @@ function jsonOut(obj) {
       '708F2': { x: 840, y: 300, type: 'green', label: '708F 解交' },
       '7056':  { x: 785, y: 300, type: 'red',   label: '7056 E#6投料' },
       '7057A': { x: 725, y: 315, type: 'red',   label: '7057(上) E#7確認' },
-      '7057B': { x: 695, y: 492, type: 'green', label: '7057(下) 快速通過' },
-      '7102':  { x: 668, y: 525, type: 'blue',  label: '7102 E回交管' }
+      '7057B': { x: 695, y: 462, type: 'green', label: '7057(下) 單道匯入' },
+      '7102':  { x: 695, y: 524, type: 'blue',  label: '7102 E單道回程交管' }
     };
 
     // Polyline Builder & Arc-Length Sampler (for smooth 9-trolley snake following!)
@@ -4419,27 +4882,28 @@ function jsonOut(obj) {
       A: {
         name: 'A車道', color: '#38BDF8', stroke: '#0284C7',
         // 40 min cycle (2400s): travel ~14m (840s), 4 stops = 390s each (6.5m/stop)
+        // 7078-7011-7013 is SINGLE TRACK: next A cannot enter until previous A finishes & clears 7078->709D!
         travelSec: 840, stopCount: 4, stopSec: 390,
         poly: buildPolyline([
-          pt('7071'), pt('709B'), pt('7074'), { x: 705, y: 575 }, { x: 725, y: 552 },
+          pt('7071'), pt('709B'), pt('7074'), { x: 720, y: 552 },
           pt('707E'), pt('7011'), { x: 955, y: 552 }, { x: 980, y: 575 },
-          pt('7012'), pt('7077'), { x: 1145, y: 575 }, { x: 1145, y: 505 },
-          pt('707F'), pt('7013W'), pt('7013O'), { x: 765, y: 505 }, { x: 745, y: 542 },
+          pt('7012'), pt('7077'), { x: 1132, y: 575 }, { x: 1158, y: 558 }, { x: 1158, y: 518 }, { x: 1132, y: 505 },
+          pt('707F'), pt('7013W'), pt('7013O'), { x: 805, y: 505 }, { x: 760, y: 542 },
           pt('7078'), pt('709D'), pt('7103'), { x: 425, y: 542 }, pt('709A')
         ]),
         events: [
           { tag: '7071', kind: 'blue',  zone: 'trunk_7071' },
           { tag: '709B', kind: 'green', release: 'trunk_7071' },
-          { tag: '7074', kind: 'blue',  zone: 'trunk_7074' },
+          { tag: '7074', kind: 'blue',  zone: 'a_single_track' },
           { tag: '707E', kind: 'green', release: 'trunk_7074' },
           { tag: '7011', kind: 'red',   label: 'A#1 7011投料' },
           { tag: '7012', kind: 'red',   label: 'A#2 7012投料' },
-          { tag: '7077', kind: 'blue',  zone: 'a_east_bumper' },
-          { tag: '707F', kind: 'green', release: 'a_east_bumper' },
+          { tag: '7077', kind: 'blue',  zone: 'a_purple_cross', purpleYield: true },
+          { tag: '707F', kind: 'green', release: 'a_purple_cross' },
           { tag: '7013W',kind: 'red',   label: 'A#3 7013(白)投料' },
           { tag: '7013O',kind: 'red',   label: 'A#4 7013(橘)彩虹橋後投料', bridgeCheck: true },
           { tag: '7078', kind: 'blue',  zone: 'return_709D' },
-          { tag: '709D', kind: 'green', release: 'return_709D' },
+          { tag: '709D', kind: 'green', release: 'a_single_track', release2: 'return_709D' },
           { tag: '7103', kind: 'return_gate', gate: '7103' },
           { tag: '709A', kind: 'enter_plane' }
         ]
@@ -4500,16 +4964,17 @@ function jsonOut(obj) {
       },
       E: {
         name: 'E車道', color: '#F472B6', stroke: '#DB2777',
-        // 40 min cycle (2400s): Shawn's real benchmark — empty travel = 26m (1560s), actual feeding = 14m (840s) across 7 stops = 120s/stop!
+        // 40 min cycle (2400s): empty travel = 26m (1560s), feeding = 14m (840s) across 7 stops = 120s/stop!
+        // Single-track throat: 7102 -> 708A -> split right before 7051!
         travelSec: 1560, stopCount: 7, stopSec: 120,
         poly: buildPolyline([
-          pt('7071'), pt('709B'), pt('7074'), { x: 695, y: 540 }, pt('708A'),
-          pt('7051'), { x: 785, y: 415 }, pt('7052'), pt('7079'),
-          pt('708B', '708B_1'), pt('7053', '7053_1'), pt('7082', '7082_1'),
-          // Mandatory loop into 7054 via Rainbow Bridge
-          { x: 1085, y: 412 }, { x: 1055, y: 442 }, pt('708C'), pt('7054'),
-          pt('7081'), { x: 920, y: 382 }, pt('708B', '708B_2'), pt('7053', '7053_2'), pt('7082', '7082_2'),
-          // Branch right to 709B -> 7080 (yields to Red Door AGV!) -> U-turn 708F/708E -> 7055 -> 7101 -> 7056 -> 7057
+          pt('7071'), pt('709B'), pt('7074'), { x: 695, y: 542 }, pt('7102', '7102_IN'), pt('708A'), { x: 695, y: 462 },
+          pt('7051'), { x: 785, y: 418 }, pt('7052'), pt('7079'),
+          { x: 912, y: 392 }, pt('708B', '708B_1'), pt('7053', '7053_1'), pt('7082', '7082_1'),
+          // Main E mandatory loop into 7054 via Rainbow Bridge
+          { x: 1082, y: 418 }, { x: 1052, y: 448 }, pt('708C'), pt('7054'),
+          pt('7081'), { x: 912, y: 392 }, pt('708B', '708B_2'), pt('7053', '7053_2'), pt('7082', '7082_2'),
+          // Branch right to 709B -> 7080 -> U-turn 708F/708E -> 7055 -> 7101 -> 7056 -> 7057
           pt('709BE'), pt('7080'), { x: 1245, y: 365 }, { x: 1245, y: 300 },
           pt('708F'), pt('708E'), pt('7055'), pt('7101'), pt('708F2'), pt('7056'),
           pt('7057A'), { x: 695, y: 350 }, pt('7057B'), pt('7102'),
@@ -4518,9 +4983,8 @@ function jsonOut(obj) {
         events: [
           { tag: '7071',  kind: 'blue',  zone: 'trunk_7071' },
           { tag: '709B',  kind: 'green', release: 'trunk_7071' },
-          { tag: '7074',  kind: 'blue',  zone: 'trunk_7074' },
-          { tag: '708A',  kind: 'green', release: 'trunk_7074' },
-          { tag: '7051',  kind: 'red',   label: 'E#1 7051投料' },
+          { tag: '7074',  kind: 'blue',  zone: 'e_throat_single' },
+          { tag: '7051',  kind: 'red',   label: 'E#1 7051投料', releaseBefore: 'e_throat_single' },
           { tag: '7052',  kind: 'red',   label: 'E#2 7052投料' },
           { tag: '7079',  kind: 'blue',  zone: 'e_7053' },
           { tag: '708B_1',kind: 'green', release: 'e_7053' },
@@ -4538,9 +5002,45 @@ function jsonOut(obj) {
           { tag: '7101',  kind: 'blue',  zone: 'door_conflict_north', assemblyYield: true },
           { tag: '708F2', kind: 'green', release: 'door_conflict_north' },
           { tag: '7056',  kind: 'red',   label: 'E#6 7056投料' },
-          { tag: '7057A', kind: 'red',   label: 'E#7 7057(上)確認投料', assemblyYield: true },
+          { tag: '7057A', kind: 'red',   label: 'E#7 7057(上)確認投料', assemblyYield: true, acquireAfter: 'e_throat_single' },
           { tag: '7102',  kind: 'blue',  zone: 'return_709D' },
-          { tag: '709D',  kind: 'green', release: 'return_709D' },
+          { tag: '709D',  kind: 'green', release: 'e_throat_single', release2: 'return_709D' },
+          { tag: '7103',  kind: 'return_gate', gate: '7103' },
+          { tag: '709A',  kind: 'enter_plane' }
+        ]
+      },
+      E_MIX: {
+        name: '混2(E跳7054)', color: '#E879F9', stroke: '#C026D3',
+        // Mixed load on E: SKIPS the lower 7054 loop! Goes straight right past 7053->7082->7080!
+        // If main E is working at 7053, Mix uses upper bypass lane ONLY AFTER Red Door AGV clears the dual-lane box!
+        travelSec: 1260, stopCount: 5, stopSec: 150,
+        poly: buildPolyline([
+          pt('7071'), pt('709B'), pt('7074'), { x: 695, y: 542 }, pt('7102', '7102_IN'), pt('708A'), { x: 695, y: 462 },
+          pt('7051'), { x: 785, y: 418 }, pt('7052'), pt('7079'),
+          // Upper bypass lane inside Figure-1 dual-lane box (yields to Red Door AGV before passing!)
+          { x: 920, y: 374, tag: 'MIX_BYPASS_IN' }, { x: 1058, y: 374, tag: 'MIX_BYPASS_OUT' },
+          pt('7082'), pt('709BE'), pt('7080'), { x: 1245, y: 365 }, { x: 1245, y: 300 },
+          pt('708F'), pt('708E'), pt('7055'), pt('7101'), pt('708F2'), pt('7056'),
+          pt('7057A'), { x: 695, y: 350 }, pt('7057B'), pt('7102'),
+          pt('709D'), pt('7103'), { x: 425, y: 542 }, pt('709A')
+        ]),
+        events: [
+          { tag: '7071',  kind: 'blue',  zone: 'trunk_7071' },
+          { tag: '709B',  kind: 'green', release: 'trunk_7071' },
+          { tag: '7074',  kind: 'blue',  zone: 'e_throat_single' },
+          { tag: '7051',  kind: 'red',   label: '混2#1 7051投料', releaseBefore: 'e_throat_single' },
+          { tag: '7052',  kind: 'red',   label: '混2#2 7052投料' },
+          { tag: '7079',  kind: 'blue',  zone: 'e_mix_bypass', redDoorBoxYield: true },
+          { tag: '7082',  kind: 'green', release: 'e_mix_bypass' },
+          { tag: '7080',  kind: 'blue',  zone: 'door_conflict_east', assemblyYield: true },
+          { tag: '708F',  kind: 'green', release: 'door_conflict_east' },
+          { tag: '7055',  kind: 'red',   label: '混2#3 7055(直達略7054)' },
+          { tag: '7101',  kind: 'blue',  zone: 'door_conflict_north', assemblyYield: true },
+          { tag: '708F2', kind: 'green', release: 'door_conflict_north' },
+          { tag: '7056',  kind: 'red',   label: '混2#4 7056投料' },
+          { tag: '7057A', kind: 'red',   label: '混2#5 7057(上)確認', assemblyYield: true, acquireAfter: 'e_throat_single' },
+          { tag: '7102',  kind: 'blue',  zone: 'return_709D' },
+          { tag: '709D',  kind: 'green', release: 'e_throat_single', release2: 'return_709D' },
           { tag: '7103',  kind: 'return_gate', gate: '7103' },
           { tag: '709A',  kind: 'enter_plane' }
         ]
@@ -4548,14 +5048,15 @@ function jsonOut(obj) {
     };
 
     // ==================== ASSEMBLY & AUXILIARY AGV ROUTES (ASSEMBLY ALWAYS HAS PRIORITY!) ====================
-    // 1. Red Door AGV (5 AGVs counter-clockwise vs E): A Door -> down to center box (pick door) -> U-turn up toward 7080 -> F03 Queue Tower -> up & left past 7053 -> F09-F10 pick finished door -> up-left past E11 -> E05 install -> back to A Door
+    // 1. Red Door AGV (5 AGVs, leftward through Figure-1 dual-lane box above 7053, counter-clockwise vs E!)
     const DOOR_RED_POLY = buildPolyline([
       { x: 1215, y: 155, tag: 'ADOOR' },
-      { x: 1275, y: 155 }, { x: 1275, y: 395 }, { x: 1225, y: 418, tag: 'DOOR_PICK_BOX' },
-      { x: 1175, y: 418 }, { x: 1175, y: 345 }, { x: 1225, y: 345, tag: 'F03_TOWER' },
-      { x: 1225, y: 278 }, { x: 1020, y: 278 }, { x: 965, y: 345, tag: 'F09_F10_PICK' },
-      { x: 895, y: 345 }, { x: 845, y: 235, tag: 'E11_PASS' },
-      { x: 1125, y: 235, tag: 'E05_UNLOAD' }, { x: 1175, y: 155 }, { x: 1215, y: 155 }
+      { x: 1275, y: 155 }, { x: 1275, y: 418 }, { x: 1140, y: 418, tag: 'DOOR_PICK_BOX' },
+      { x: 1095, y: 368 }, { x: 940, y: 368, tag: 'F09_F10_PICK' },
+      { x: 895, y: 392 }, { x: 882, y: 375 }, { x: 895, y: 300 },
+      { x: 845, y: 235, tag: 'E11_PASS' }, { x: 1125, y: 235, tag: 'E05_UNLOAD' },
+      { x: 1225, y: 278 }, { x: 1225, y: 345, tag: 'F03_TOWER' },
+      { x: 1245, y: 345 }, { x: 1245, y: 155 }, { x: 1215, y: 155 }
     ]);
 
     // 2. Line 2 Small Parts (Dark Green, 9 trolleys, 1 AGV at a time)
@@ -4570,12 +5071,14 @@ function jsonOut(obj) {
       { x: 590, y: 295 }, { x: 675, y: 295 }, { x: 675, y: 430 }, { x: 565, y: 430 }
     ]);
 
-    // 4. Line 1 Bumper (Purple, 2 independent single AGVs going in & out)
+    // 4. Line 1 Bumper (Purple, 2 independent single AGVs DIRECTLY CROSSING Blue A-route 7077-707F as in Figure 2!)
     const BUMPER1_PURPLE_A = buildPolyline([
-      { x: 1165, y: 500 }, { x: 1265, y: 500 }, { x: 1265, y: 530 }, { x: 1165, y: 530 }, { x: 1165, y: 500 }
+      { x: 1275, y: 508 }, { x: 1188, y: 508 }, { x: 1165, y: 520 }, { x: 1090, y: 520 },
+      { x: 1090, y: 542 }, { x: 1138, y: 542 }, { x: 1165, y: 520 }, { x: 1188, y: 508 }, { x: 1275, y: 508 }
     ]);
     const BUMPER1_PURPLE_B = buildPolyline([
-      { x: 1165, y: 545 }, { x: 1265, y: 545 }, { x: 1265, y: 575 }, { x: 1165, y: 575 }, { x: 1165, y: 545 }
+      { x: 1275, y: 578 }, { x: 1185, y: 578 }, { x: 1152, y: 565 }, { x: 1135, y: 536 },
+      { x: 1095, y: 536 }, { x: 1095, y: 558 }, { x: 1152, y: 565 }, { x: 1185, y: 578 }, { x: 1275, y: 578 }
     ]);
 
     // ==================== SIMULATION STATE (48-UNIT PLAN / 16 PER LANE / 296s TAKT) ====================
@@ -4597,7 +5100,7 @@ function jsonOut(obj) {
         { code: '1-3', label: 'C',      route: 'C',  isMix: false },
         { code: '1-4', label: 'E',      route: 'E',  isMix: false },
         { code: '1-5', label: '混1(A)', route: 'A',  isMix: true  },
-        { code: '1-6', label: '混2(E)', route: 'E',  isMix: true  },
+        { code: '1-6', label: '混2(E)', route: 'E_MIX', isMix: true },
         { code: '2-1', label: 'A',      route: 'A',  isMix: false },
         { code: '2-2', label: 'BD',     route: 'BD', isMix: false },
         { code: '2-3', label: 'C',      route: 'C',  isMix: false },
@@ -4610,12 +5113,26 @@ function jsonOut(obj) {
       returnGateQueue: [],        // FIFO of AGVs waiting at 7103 / 7104 / 7073
       zoneLocks: {},              // Traffic control zone -> agv.id
       callBubble: null,           // { text, ttl } for radio call animation at 7001
-      // Animated workers & forklifts inside PLANE
+      // Physical Articulated Workers & Steering/Reversing Forklifts inside PLANE
       workers: {
-        emptyBox:   { x: 265, y: 525, phase: 0, busy: false, label: '空箱整理員' },
-        jpEmpty:    { x: 135, y: 525, phase: 0, busy: false, label: '日調刷麥頭員' },
-        localFork:  { x: 215, y: 652, phase: 0, busy: false, mode: 'idle', label: '現調堆高機' },
-        jpFork:     { x: 375, y: 652, phase: 0, busy: false, mode: 'idle', label: '日調堆高機' }
+        emptyBox: {
+          x: 255, y: 526, ang: 0, walkPhase: 0, busy: false, carrying: null,
+          tripState: 'idle', statusText: '待命中 (7015)'
+        },
+        jpEmpty: {
+          x: 130, y: 526, ang: Math.PI / 2, walkPhase: 0, busy: false, action: 'idle',
+          statusText: '待命中 (7014)'
+        },
+        localFork: {
+          x: 210, y: 654, ang: -Math.PI / 2, speed: 68, busy: false, mode: 'idle',
+          stepIdx: 0, stepTimer: 0, forkExt: 0, carrying: null, reversing: false, palletIdx: 1,
+          statusText: '待機 (7041/7042)'
+        },
+        jpFork: {
+          x: 382, y: 654, ang: -Math.PI / 2, speed: 68, busy: false, mode: 'idle',
+          stepIdx: 0, stepTimer: 0, forkExt: 0, carrying: null, reversing: false, palletIdx: 1,
+          statusText: '待機 (7001)'
+        }
       },
       // 6 Main Logistics AGVs (each tows 9 trolleys; max PLANE capacity = 6)
       agvs: [],
@@ -4669,6 +5186,153 @@ function jsonOut(obj) {
     }
     initKnAgvs();
 
+    // ==================== CAD CAMERA (ZOOM UP TO 9x + PINCH + FULLSCREEN + ROTATE) ====================
+    const knCam = { x: CAD_W / 2, y: CAD_H / 2, zoom: 1.0, minZoom: 1.0, maxZoom: 9.0 };
+    let knIsFullscreen = false;
+    let knIsRotated = false;
+    let knPopoutWin = null;
+
+    function clampKnCam() {
+      knCam.zoom = Math.max(knCam.minZoom, Math.min(knCam.maxZoom, knCam.zoom));
+      const halfW = (CAD_W / 2) / knCam.zoom;
+      const halfH = (CAD_H / 2) / knCam.zoom;
+      knCam.x = Math.max(halfW, Math.min(CAD_W - halfW, knCam.x));
+      knCam.y = Math.max(halfH, Math.min(CAD_H - halfH, knCam.y));
+      const zb = document.getElementById('knZoomBadge');
+      if (zb) zb.textContent = `${knCam.zoom.toFixed(1)}x`;
+      const zs = document.getElementById('knZoomSlider');
+      if (zs) zs.value = knCam.zoom.toFixed(1);
+    }
+    function screenToWorld(clientX, clientY) {
+      const rect = knCanvas.getBoundingClientRect();
+      let nx = (clientX - rect.left) / Math.max(1, rect.width);
+      let ny = (clientY - rect.top) / Math.max(1, rect.height);
+      if (knIsFullscreen && knIsRotated) {
+        // Canvas rotated +90deg clockwise
+        const rx = ny;
+        const ry = 1 - nx;
+        nx = rx; ny = ry;
+      }
+      const sx = nx * CAD_W;
+      const sy = ny * CAD_H;
+      const wx = (sx - CAD_W / 2) / knCam.zoom + knCam.x;
+      const wy = (sy - CAD_H / 2) / knCam.zoom + knCam.y;
+      return { x: wx, y: wy };
+    }
+    function setCamPreset(preset) {
+      if (preset === 'plane')       { knCam.x = 260;  knCam.y = 600; knCam.zoom = 4.2; }
+      else if (preset === 'dual')   { knCam.x = 980;  knCam.y = 390; knCam.zoom = 4.2; }
+      else if (preset === 'purple') { knCam.x = 1140; knCam.y = 540; knCam.zoom = 4.6; }
+      else if (preset === 'bd')     { knCam.x = 760;  knCam.y = 685; knCam.zoom = 3.2; }
+      else                          { knCam.x = CAD_W / 2; knCam.y = CAD_H / 2; knCam.zoom = 1.0; }
+      clampKnCam();
+    }
+    function applyKnFullscreenLayout() {
+      const wrap = document.getElementById('knSimStageWrap');
+      const vp = document.getElementById('knCanvasViewport');
+      const fsBtn = document.getElementById('knFullscreenBtn');
+      const rotBtn = document.getElementById('knRotateBtn');
+      const exitBtn = document.getElementById('knExitFsFloatBtn');
+      if (!wrap || !vp) return;
+      if (knIsFullscreen) {
+        wrap.className = 'fixed inset-0 z-[80] bg-[#0B1018] flex flex-col gap-1.5';
+        wrap.style.paddingTop = 'max(8px, env(safe-area-inset-top, 0px))';
+        wrap.style.paddingBottom = 'max(8px, env(safe-area-inset-bottom, 0px))';
+        wrap.style.paddingLeft = 'max(6px, env(safe-area-inset-left, 0px))';
+        wrap.style.paddingRight = 'max(6px, env(safe-area-inset-right, 0px))';
+        vp.className = 'relative flex-1 w-full bg-[#0B1018] rounded-sm overflow-hidden border border-slate-700 flex items-center justify-center';
+        vp.style.aspectRatio = '';
+        vp.style.minHeight = '0';
+        if (knIsRotated) {
+          // Calibrated for Xiaomi 14 Ultra 20:9 (412x915 CSS px) rotated landscape full-bleed
+          const tb = document.getElementById('knCamToolbar');
+          const tbH = tb ? tb.getBoundingClientRect().height + 24 : 96;
+          const availW = Math.max(240, window.innerWidth - 14);
+          const availH = Math.max(320, window.innerHeight - tbH);
+          knCanvas.style.width = `${availH}px`;
+          knCanvas.style.height = `${availW}px`;
+          knCanvas.style.transform = 'rotate(90deg)';
+          knCanvas.style.maxWidth = 'none';
+        } else {
+          knCanvas.style.width = '100%';
+          knCanvas.style.height = '100%';
+          knCanvas.style.transform = '';
+          knCanvas.style.maxWidth = '';
+        }
+        if (fsBtn) fsBtn.textContent = '✕ 退出全螢幕';
+        if (rotBtn) { rotBtn.classList.remove('hidden'); rotBtn.textContent = knIsRotated ? '📱 恢復直向' : '🔄 橫向滿版'; }
+        if (exitBtn) exitBtn.classList.remove('hidden');
+      } else {
+        knIsRotated = false;
+        wrap.className = 'space-y-2 transition-all';
+        wrap.style.paddingTop = ''; wrap.style.paddingBottom = ''; wrap.style.paddingLeft = ''; wrap.style.paddingRight = '';
+        vp.className = 'relative w-full bg-[#0B1018] rounded-sm overflow-hidden border border-slate-700';
+        vp.style.aspectRatio = '1400 / 960';
+        vp.style.minHeight = '320px';
+        knCanvas.style.width = '100%';
+        knCanvas.style.height = '100%';
+        knCanvas.style.transform = '';
+        knCanvas.style.maxWidth = '';
+        if (fsBtn) fsBtn.textContent = '⛶ 全螢幕放大';
+        if (rotBtn) rotBtn.classList.add('hidden');
+        if (exitBtn) exitBtn.classList.add('hidden');
+      }
+    }
+    window.addEventListener('resize', () => { if (knIsFullscreen) applyKnFullscreenLayout(); });
+
+    // Physical Forklift Kinematics: drives forward/reverse along real steering arcs (NO floating!)
+    function driveForkliftToward(fk, tx, ty, reverse, dt) {
+      const dx = tx - fk.x, dy = ty - fk.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 2.2) { fk.x = tx; fk.y = ty; return true; }
+      const targetAng = reverse ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx);
+      let diff = targetAng - fk.ang;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      const maxTurn = 4.6 * dt;
+      if (Math.abs(diff) > 0.08) {
+        fk.ang += Math.sign(diff) * Math.min(Math.abs(diff), maxTurn);
+      }
+      // Only translate once mostly aligned with heading (realistic vehicle steering!)
+      if (Math.abs(diff) < 0.55) {
+        const move = Math.min(dist, fk.speed * dt);
+        fk.x += (dx / dist) * move;
+        fk.y += (dy / dist) * move;
+      }
+      fk.reversing = reverse;
+      return false;
+    }
+
+    // State-machine cycle for a physical forklift:
+    // 0: drive to pickPos -> 1: extend forks & lift -> 2: reverse to turnPt -> 3: drive to dropPos -> 4: drop pallet -> 5: reverse to turnPt
+    function stepPhysicalForklift(fk, pickPos, turnPt, dropPos, carryType, dt, labelPick, labelDrop) {
+      const animDt = Math.min(0.06, dt * Math.min(3.5, Math.max(1.0, knSimSpeed / 10)));
+      if (fk.stepIdx === 0) {
+        fk.statusText = labelPick;
+        if (driveForkliftToward(fk, pickPos.x, pickPos.y, false, animDt)) { fk.stepIdx = 1; fk.stepTimer = 0.35; fk.reversing = false; }
+      } else if (fk.stepIdx === 1) {
+        fk.forkExt = Math.min(1, fk.forkExt + animDt * 3.2);
+        fk.stepTimer -= animDt;
+        if (fk.stepTimer <= 0) { fk.carrying = carryType; fk.stepIdx = 2; }
+      } else if (fk.stepIdx === 2) {
+        fk.statusText = '倒車轉向中';
+        if (driveForkliftToward(fk, turnPt.x, turnPt.y, true, animDt)) { fk.stepIdx = 3; fk.reversing = false; }
+      } else if (fk.stepIdx === 3) {
+        fk.statusText = labelDrop;
+        if (driveForkliftToward(fk, dropPos.x, dropPos.y, false, animDt)) { fk.stepIdx = 4; fk.stepTimer = 0.35; fk.reversing = false; }
+      } else if (fk.stepIdx === 4) {
+        fk.forkExt = Math.max(0, fk.forkExt - animDt * 3.2);
+        fk.stepTimer -= animDt;
+        if (fk.stepTimer <= 0) { fk.carrying = null; fk.stepIdx = 5; }
+      } else {
+        fk.statusText = '倒車回位';
+        if (driveForkliftToward(fk, turnPt.x, turnPt.y, true, animDt)) {
+          fk.stepIdx = 0; fk.reversing = false;
+          fk.palletIdx = (fk.palletIdx % 5) + 1;
+        }
+      }
+    }
+
     function peekNextAndonSlot() {
       if (KN_SIM.overrideQueue.length) return KN_SIM.overrideQueue[0];
       return KN_SIM.laneSchedule[KN_SIM.dispatchCursor % KN_SIM.laneSchedule.length];
@@ -4684,6 +5348,24 @@ function jsonOut(obj) {
     // Check if a non-mix lane already has an active non-mix AGV on that lane
     function isRouteBusyByMain(routeKey, ignoreId) {
       return KN_SIM.agvs.some(a => !a.inPlane && a.id !== ignoreId && a.routeKey === routeKey && a.assignedSlot && !a.assignedSlot.isMix);
+    }
+
+    // Figure 1 Orange Box: Is any Red Door AGV inside the 7081-7053-7082 dual-lane interference box?
+    function isRedDoorInDualLaneBox() {
+      for (const da of KN_SIM.doorAgvs) {
+        const p = samplePolyline(DOOR_RED_POLY, da.dist);
+        if (p.x >= 870 && p.x <= 1110 && p.y >= 350 && p.y <= 430) return da.id;
+      }
+      return null;
+    }
+
+    // Figure 2 Orange Box: Is either Purple Line-1 Bumper AGV crossing the Blue A-route 7077-707F bend?
+    function isPurpleCrossingBlueA() {
+      for (const bp of KN_SIM.bumper1Agvs) {
+        const p = samplePolyline(bp.poly, bp.dist);
+        if (p.x >= 1080 && p.x <= 1190 && p.y >= 498 && p.y <= 586) return bp.id;
+      }
+      return null;
     }
 
     // Check if any Assembly AGV is near (x, y) — Assembly ALWAYS has priority!
@@ -4785,7 +5467,7 @@ function jsonOut(obj) {
           { label: 'C', route: 'C', isMix: false, cls: 'bg-orange-600 hover:bg-orange-500' },
           { label: 'E', route: 'E', isMix: false, cls: 'bg-pink-600 hover:bg-pink-500' },
           { label: '混1', route: 'A', isMix: true, cls: 'bg-indigo-600 hover:bg-indigo-500' },
-          { label: '混2', route: 'E', isMix: true, cls: 'bg-fuchsia-600 hover:bg-fuchsia-500' }
+          { label: '混2', route: 'E_MIX', isMix: true, cls: 'bg-fuchsia-600 hover:bg-fuchsia-500' }
         ];
         qEl.innerHTML = btns.map(b => `<button type="button" data-ov-route="${b.route}" data-ov-label="${b.label}" data-ov-mix="${b.isMix ? '1' : '0'}" class="kn-ov-btn px-2 py-0.5 rounded-[2px] text-[10px] font-bold text-white ${b.cls}">+${b.label}</button>`).join('');
         qEl.addEventListener('click', (e) => {
@@ -4804,16 +5486,35 @@ function jsonOut(obj) {
       const simDt = realDt * knSimSpeed; // simulated seconds
       KN_SIM.simSec += simDt;
 
-      // Move L-BAMS inspector (WASD / Arrows)
+      // Move L-BAMS inspector physically with legs (WASD / Arrows or Tap-to-Walk)
       let dx = 0, dy = 0;
       if (knKeys['w'] || knKeys['arrowup']) dy -= 1;
       if (knKeys['s'] || knKeys['arrowdown']) dy += 1;
       if (knKeys['a'] || knKeys['arrowleft']) dx -= 1;
       if (knKeys['d'] || knKeys['arrowright']) dx += 1;
+      knPlayer.moving = false;
       if (dx || dy) {
+        knPlayer.targetX = null; knPlayer.targetY = null;
         const len = Math.hypot(dx, dy);
-        knPlayer.x = Math.max(40, Math.min(CAD_W - 40, knPlayer.x + (dx / len) * knPlayer.speed * realDt));
-        knPlayer.y = Math.max(40, Math.min(CAD_H - 40, knPlayer.y + (dy / len) * knPlayer.speed * realDt));
+        const step = knPlayer.speed * realDt;
+        knPlayer.x = Math.max(40, Math.min(CAD_W - 40, knPlayer.x + (dx / len) * step));
+        knPlayer.y = Math.max(40, Math.min(CAD_H - 40, knPlayer.y + (dy / len) * step));
+        knPlayer.ang = Math.atan2(dy, dx);
+        knPlayer.walkPhase += step * 0.42;
+        knPlayer.moving = true;
+      } else if (knPlayer.targetX !== null && knPlayer.targetY !== null) {
+        const tdx = knPlayer.targetX - knPlayer.x, tdy = knPlayer.targetY - knPlayer.y;
+        const tdist = Math.hypot(tdx, tdy);
+        if (tdist > 3) {
+          const step = Math.min(tdist, knPlayer.speed * realDt);
+          knPlayer.x += (tdx / tdist) * step;
+          knPlayer.y += (tdy / tdist) * step;
+          knPlayer.ang = Math.atan2(tdy, tdx);
+          knPlayer.walkPhase += step * 0.42;
+          knPlayer.moving = true;
+        } else {
+          knPlayer.targetX = null; knPlayer.targetY = null;
+        }
       }
 
       if (KN_SIM.callBubble) {
@@ -4838,6 +5539,7 @@ function jsonOut(obj) {
       KN_SIM.workers.localFork.mode = 'idle';
       KN_SIM.workers.jpFork.busy = false;
       KN_SIM.workers.jpFork.mode = 'idle';
+      let active7015Agv = null, active7014Agv = null, active7041Agv = null, active7042Agv = null, active7001Agv = null;
 
       // 2. Update 6 Logistics AGVs
       const PLANE_SPEED = 42; // px per simulated-scaled step
@@ -4849,21 +5551,15 @@ function jsonOut(obj) {
           agv.x = pPos.x; agv.y = pPos.y; agv.ang = pPos.ang;
 
           if (agv.state === 'plane_work') {
-            // Animate corresponding PLANE worker / forklift (6-min = 360s engineering time)
+            // Track active AGV at each PLANE station for physical worker & forklift kinematics
             if (agv.planeState === 'p_7015') {
-              KN_SIM.workers.emptyBox.busy = true;
-              KN_SIM.workers.emptyBox.phase += realDt * 4.2;
+              KN_SIM.workers.emptyBox.busy = true; active7015Agv = agv;
             } else if (agv.planeState === 'p_7014') {
-              KN_SIM.workers.jpEmpty.busy = true;
-              KN_SIM.workers.jpEmpty.phase += realDt * 5.0;
+              KN_SIM.workers.jpEmpty.busy = true; active7014Agv = agv;
             } else if (agv.planeState === 'p_7041') {
-              KN_SIM.workers.localFork.busy = true;
-              KN_SIM.workers.localFork.mode = 'unload5';
-              KN_SIM.workers.localFork.phase += realDt * 3.8;
+              KN_SIM.workers.localFork.busy = true; KN_SIM.workers.localFork.mode = 'unload5'; active7041Agv = agv;
             } else if (agv.planeState === 'p_7042') {
-              KN_SIM.workers.localFork.busy = true;
-              KN_SIM.workers.localFork.mode = 'load5';
-              KN_SIM.workers.localFork.phase += realDt * 3.8;
+              KN_SIM.workers.localFork.busy = true; KN_SIM.workers.localFork.mode = 'load5'; active7042Agv = agv;
               if (!agv.assignedSlot) {
                 const candidate = peekNextAndonSlot();
                 if (candidate.isMix || !isRouteBusyByMain(candidate.route, agv.id)) {
@@ -4873,7 +5569,7 @@ function jsonOut(obj) {
             } else if (agv.planeState === 'p_7001') {
               KN_SIM.workers.jpFork.busy = true;
               KN_SIM.workers.jpFork.mode = agv.stationTimer > 180 ? 'unload3' : 'load3';
-              KN_SIM.workers.jpFork.phase += realDt * 4.0;
+              active7001Agv = agv;
             }
 
             agv.stationTimer -= simDt;
@@ -4967,8 +5663,18 @@ function jsonOut(obj) {
         const nextPos = samplePolyline(route.poly, agv.routeDist + stepPx);
 
         // Assembly priority check at intersections
-        const asmConf = isAssemblyConflictNear(nextPos.x, nextPos.y, 46);
-        if (asmConf) { agv.waitReason = `裝配優先:${asmConf}`; return; }
+        // Note (Figure 1): Main E on lower right-bound track (y~392) does NOT block Red Door on upper left-bound track (y~368),
+        // ONLY Mix (E_MIX) attempting to bypass via upper lane must yield to Red Door!
+        const inFig1Lower = (agv.routeKey === 'E' && nextPos.x >= 880 && nextPos.x <= 1070 && nextPos.y >= 384 && nextPos.y <= 405);
+        if (!inFig1Lower) {
+          const asmConf = isAssemblyConflictNear(nextPos.x, nextPos.y, 42);
+          if (asmConf) { agv.waitReason = `裝配優先:${asmConf}`; return; }
+        }
+        // If E_MIX is entering Figure-1 bypass lane, wait until Red Door AGV clears the box!
+        if (agv.routeKey === 'E_MIX' && nextPos.x >= 875 && nextPos.x <= 1070 && nextPos.y >= 360 && nextPos.y <= 395) {
+          const rd = isRedDoorInDualLaneBox();
+          if (rd) { agv.waitReason = `混載讓行${rd}通過再繞`; return; }
+        }
 
         // Physical 9-trolley anti-overlap check
         const physConf = hasPhysicalVehicleAhead(agv, nextPos);
@@ -4982,17 +5688,26 @@ function jsonOut(obj) {
             if (ev.kind === 'blue') {
               const holder = KN_SIM.zoneLocks[ev.zone];
               const aConf = ev.assemblyYield ? isAssemblyConflictNear(nextPos.x, nextPos.y, 85) : null;
-              if ((holder && holder !== agv.id) || aConf) {
+              const pConf = ev.purpleYield ? isPurpleCrossingBlueA() : null;
+              const rdConf = ev.redDoorBoxYield ? isRedDoorInDualLaneBox() : null;
+              if ((holder && holder !== agv.id) || aConf || pConf || rdConf) {
                 agv.routeDist = Math.min(evDist, agv.routeDist);
-                agv.waitReason = aConf ? `讓行 ${aConf}` : `藍卡交管(${ev.tag})`;
+                agv.waitReason = pConf ? `讓行${pConf}` : (rdConf ? `等${rdConf}過再繞行` : (aConf ? `讓行 ${aConf}` : `單道交管(${ev.tag})`));
                 return;
               }
               KN_SIM.zoneLocks[ev.zone] = agv.id;
               agv.eventIdx++;
             } else if (ev.kind === 'green') {
               if (ev.release && KN_SIM.zoneLocks[ev.release] === agv.id) delete KN_SIM.zoneLocks[ev.release];
+              if (ev.release2 && KN_SIM.zoneLocks[ev.release2] === agv.id) delete KN_SIM.zoneLocks[ev.release2];
               agv.eventIdx++;
             } else if (ev.kind === 'red') {
+              if (ev.releaseBefore && KN_SIM.zoneLocks[ev.releaseBefore] === agv.id) delete KN_SIM.zoneLocks[ev.releaseBefore];
+              if (ev.acquireAfter) {
+                const holder = KN_SIM.zoneLocks[ev.acquireAfter];
+                if (holder && holder !== agv.id) { agv.waitReason = '等E單道淨空'; return; }
+                KN_SIM.zoneLocks[ev.acquireAfter] = agv.id;
+              }
               agv.routeDist = evDist;
               agv.state = 'red_stop';
               agv.stopTimer = route.stopSec;
@@ -5021,6 +5736,101 @@ function jsonOut(obj) {
         }
         agv.routeDist = Math.min(route.poly.total, agv.routeDist + stepPx);
       });
+
+      // 3. Step Physical PLANE Workers & Steering/Reversing Forklifts
+      const wAnimDt = Math.min(0.05, realDt * Math.min(3.2, Math.max(1.0, knSimSpeed / 12)));
+      // 3a. Empty Box Sorter (7015 <-> H20-H21 overflow stack) — 100% foot-driven walking!
+      const eb = KN_SIM.workers.emptyBox;
+      if (eb.pauseTimer === undefined) eb.pauseTimer = 0;
+      if (eb.busy && active7015Agv) {
+        const tx = eb.tripState === 'toStack' ? 336 : 254;
+        const ty = eb.tripState === 'toStack' ? 526 : 532;
+        const dx = tx - eb.x, dy = ty - eb.y, d = Math.hypot(dx, dy);
+        if (eb.pauseTimer > 0) {
+          eb.pauseTimer -= wAnimDt;
+          eb.moving = false;
+          eb.ang = eb.tripState === 'toStack' ? -Math.PI / 2 : Math.PI / 2;
+        } else if (d > 2.2) {
+          const step = Math.min(d, 52 * wAnimDt);
+          eb.ang = Math.atan2(dy, dx);
+          eb.x += (dx / d) * step;
+          eb.y += (dy / d) * step;
+          eb.walkPhase += step * 0.48;
+          eb.moving = true;
+        } else {
+          eb.tripState = eb.tripState === 'toStack' ? 'toAgv' : 'toStack';
+          eb.pauseTimer = 0.35;
+          eb.moving = false;
+        }
+        eb.carrying = eb.tripState === 'toStack' ? 'empty' : null;
+        eb.statusText = active7015Agv.stationTimer < 25 ? '手動放車→7014' : (eb.tripState === 'toStack' ? '步行搬空箱→H20-21' : '步行回7015整理');
+      } else {
+        eb.moving = false; eb.carrying = null; eb.statusText = '空箱員｜待命(7015)';
+      }
+
+      // 3b. JP Empty Box Scanner & Strapper (7014) — walks step-by-step between front 3 trolleys, stops to scan/strap!
+      const je = KN_SIM.workers.jpEmpty;
+      const jeStops = [104, 128, 152];
+      if (je.stopIdx === undefined) { je.stopIdx = 0; je.workTimer = 0.8; je.dir = 1; }
+      if (je.busy && active7014Agv) {
+        const targetX = jeStops[je.stopIdx];
+        const dx = targetX - je.x;
+        if (Math.abs(dx) > 1.8) {
+          const step = Math.min(Math.abs(dx), 42 * wAnimDt);
+          je.x += Math.sign(dx) * step;
+          je.y = 532;
+          je.ang = dx > 0 ? 0 : Math.PI; // face walking direction!
+          je.walkPhase += step * 0.52;
+          je.moving = true;
+          je.action = 'walk';
+          je.statusText = `步行至日調#${je.stopIdx + 1}板`;
+        } else {
+          je.x = targetX; je.y = 532;
+          je.ang = Math.PI / 2; // turn to face trolley
+          je.moving = false;
+          je.workTimer -= wAnimDt;
+          je.action = active7014Agv.stationTimer > 180 ? 'scan' : 'strap';
+          je.statusText = active7014Agv.stationTimer < 25 ? '手動放車→7041' : (je.action === 'scan' ? `刷入麥頭 #${je.stopIdx + 1}` : `日調綁繩 #${je.stopIdx + 1}`);
+          if (je.workTimer <= 0) {
+            je.workTimer = 0.95;
+            if (je.stopIdx >= jeStops.length - 1) je.dir = -1;
+            else if (je.stopIdx <= 0) je.dir = 1;
+            je.stopIdx += je.dir;
+          }
+        }
+      } else {
+        je.moving = false; je.action = 'idle'; je.statusText = '日調空箱員｜待命';
+      }
+
+      // 3c. Local Forklift (7041 unload 5 rear -> 24-26 zone | 7042 load 5 rear from 23-21 grid)
+      const lf = KN_SIM.workers.localFork;
+      if (lf.mode === 'unload5') {
+        const slotX = 100 + ((lf.palletIdx - 1) % 5) * 20;
+        stepPhysicalForklift(lf, { x: 158, y: 622 }, { x: 158, y: 644 }, { x: slotX, y: 678 }, 'empty', realDt,
+          `7041卸後5空箱 #${lf.palletIdx}`, `堆疊至24-26區 #${lf.palletIdx}`);
+      } else if (lf.mode === 'load5') {
+        const lbl = (active7042Agv && active7042Agv.assignedSlot) ? active7042Agv.assignedSlot.label : '安燈';
+        const slotX = 228 + ((lf.palletIdx - 1) % 5) * 18;
+        stepPhysicalForklift(lf, { x: slotX, y: 676 }, { x: 268, y: 644 }, { x: 268, y: 622 }, 'full', realDt,
+          `23-21取[${lbl}]棧板`, `7042插後5台車[${lbl}]`);
+      } else {
+        lf.carrying = null; lf.reversing = false; lf.forkExt = 0;
+        lf.statusText = '現調堆高機｜待機';
+      }
+
+      // 3d. JP Forklift (7001 unload 3 front -> 21-20 black zone | load 3 front from under-7001 grid)
+      const jf = KN_SIM.workers.jpFork;
+      if (jf.mode === 'unload3') {
+        stepPhysicalForklift(jf, { x: 378, y: 622 }, { x: 368, y: 644 }, { x: 356, y: 678 }, 'empty', realDt,
+          `7001卸前3日調空箱`, `回收至21-20黑區`);
+      } else if (jf.mode === 'load3') {
+        const lbl = (active7001Agv && active7001Agv.assignedSlot) ? active7001Agv.assignedSlot.label : '同車道';
+        stepPhysicalForklift(jf, { x: 412, y: 676 }, { x: 396, y: 644 }, { x: 382, y: 622 }, 'full', realDt,
+          `7001格取日調[${lbl}]`, `插前3台車[${lbl}]`);
+      } else {
+        jf.carrying = null; jf.reversing = false; jf.forkExt = 0;
+        jf.statusText = '日調堆高機｜待機';
+      }
     }
 
     // ==================== PURE AUTOCAD VECTOR BLUEPRINT RENDERER ====================
@@ -5089,7 +5899,17 @@ function jsonOut(obj) {
       // Line 2 Small Parts & Bumper Bays
       drawCadBox(95, 290, 415, 200, '二線小物 / 理貨架區', '#1E3A2F', 'rgba(20,83,45,0.14)');
       drawCadBox(540, 268, 150, 180, 'A二線保桿區', '#713F12', 'rgba(234,179,8,0.09)');
-      drawCadBox(1150, 485, 140, 108, 'A一線保桿雙線', '#581C87', 'rgba(168,85,247,0.11)');
+      drawCadBox(1192, 520, 82, 46, 'A情報中心', '#A855F7', 'rgba(168,85,247,0.14)');
+      // Figure 1 CAD Interference Callout (Dual-lane 7081-7053-7082 + Red Door)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.72)'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+      ctx.strokeRect(872, 358, 224, 58);
+      ctx.fillStyle = '#FDBA74'; ctx.font = 'bold 9px sans-serif';
+      ctx.fillText('雙線干涉區(粉右/紅左・混載讓紅)', 876, 353);
+      // Figure 2 CAD Interference Callout (Purple Line-1 Bumper x Blue A-route 7077-707F)
+      ctx.strokeRect(1082, 496, 106, 92);
+      ctx.fillText('紫藍干涉(裝配優先)', 1084, 491);
+      ctx.restore();
 
       // PLANE Preparation Area (Left H-J, cols 26..19)
       drawCadBox(62, 505, 390, 235, 'PLANE 整備回流區 (上限 6 車道)', '#0284C7', 'rgba(2,132,199,0.08)');
@@ -5194,68 +6014,217 @@ function jsonOut(obj) {
       ctx.fillText(badgeText, hp.x - tw / 2 + 4, hp.y - 11.5);
     }
 
+    // ==================== ARTICULATED 2-ARM 2-LEG WORKER & PHYSICAL FORKLIFT RENDERERS ====================
+    function drawArticulatedWorker(ctx, x, y, ang, helmetColor, phase, mode, carryType, topLabel) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+
+      const isWalking = (mode === 'walk' || mode === 'feed_walk' || mode === 'empty_walk');
+      const stride = isWalking ? Math.sin(phase) * 7.2 : (mode === 'feed' || mode === 'return_empty' ? Math.sin(phase) * 3.2 : 0);
+      const armReach = (mode === 'feed' || mode === 'return_empty' || mode === 'feed_walk' || mode === 'empty_walk') ? 4.8 + Math.sin(phase * 1.1) * 1.8 : (mode === 'strap' ? 4.2 + Math.cos(phase * 2) * 2.0 : 0);
+      const armSwing = (mode === 'walk' && !carryType) ? Math.sin(phase) * 4.8 : 0;
+      const bodySway = isWalking ? Math.sin(phase) * 0.08 : 0;
+      ctx.rotate(bodySway);
+
+      // 1. Two Articulated Legs + High-Contrast Safety Boots (unmistakable alternating steps!)
+      // Left leg (hip -> knee -> boot)
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-1, -3.2); ctx.lineTo(-1 + stride, -4.4); ctx.stroke();
+      // Left safety boot + steel-toe tip
+      ctx.fillStyle = '#E2E8F0';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 0.75;
+      ctx.fillRect(-2.2 + stride, -6.1, 6.2, 3.3);
+      ctx.strokeRect(-2.2 + stride, -6.1, 6.2, 3.3);
+      ctx.fillStyle = '#F97316';
+      ctx.fillRect(2.4 + stride, -6.0, 1.6, 3.1);
+
+      // Right leg (hip -> knee -> boot)
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(-1, 3.2); ctx.lineTo(-1 - stride, 4.4); ctx.stroke();
+      // Right safety boot + steel-toe tip
+      ctx.fillStyle = '#E2E8F0';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 0.75;
+      ctx.fillRect(-2.2 - stride, 2.8, 6.2, 3.3);
+      ctx.strokeRect(-2.2 - stride, 2.8, 6.2, 3.3);
+      ctx.fillStyle = '#F97316';
+      ctx.fillRect(2.4 - stride, 2.9, 1.6, 3.1);
+
+      // 2. Two Arms + Hands (extending forward for feeding / carrying / scanning / strapping!)
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      // Left arm
+      ctx.beginPath();
+      ctx.moveTo(0, -4.6);
+      ctx.lineTo(4.2 + armReach - armSwing, -4.2);
+      ctx.stroke();
+      // Right arm
+      ctx.beginPath();
+      ctx.moveTo(0, 4.6);
+      ctx.lineTo(4.2 + armReach + armSwing, 4.2);
+      ctx.stroke();
+      // Hands (skin-tone dots)
+      ctx.fillStyle = '#FDBA74';
+      ctx.beginPath(); ctx.arc(4.6 + armReach - armSwing, -4.2, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(4.6 + armReach + armSwing, 4.2, 1.6, 0, Math.PI * 2); ctx.fill();
+
+      // 3. Carried Box (Full colored part box vs Empty grey box) or Barcode Laser
+      if (carryType === 'full' || mode === 'feed' || mode === 'feed_walk') {
+        ctx.fillStyle = '#22C55E'; ctx.strokeStyle = '#DCFCE7'; ctx.lineWidth = 1;
+        ctx.fillRect(5.2 + armReach, -3.8, 6.2, 7.6);
+        ctx.strokeRect(5.2 + armReach, -3.8, 6.2, 7.6);
+      } else if (carryType === 'empty' || mode === 'return_empty' || mode === 'empty_walk') {
+        ctx.fillStyle = 'rgba(148,163,184,0.35)'; ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1.1;
+        ctx.fillRect(5.2 + armReach, -3.6, 6.0, 7.2);
+        ctx.strokeRect(5.2 + armReach, -3.6, 6.0, 7.2);
+      } else if (mode === 'scan') {
+        ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(7, 4); ctx.lineTo(18 + Math.abs(Math.sin(phase)) * 6, 0); ctx.stroke();
+      } else if (mode === 'strap') {
+        ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 1.3; ctx.setLineDash([2, 2]);
+        ctx.strokeRect(6, -4.5, 7, 9);
+        ctx.setLineDash([]);
+      }
+
+      // 4. Torso & Safety Helmet
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(-3.6, -4.8, 7.2, 9.6);
+      ctx.fillStyle = helmetColor;
+      ctx.beginPath(); ctx.arc(0.4, 0, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.restore();
+
+      // 5. Overhead Status Tag (unrotated for crisp reading!)
+      if (topLabel) {
+        ctx.save();
+        ctx.font = 'bold 8.5px sans-serif';
+        const tw = ctx.measureText(topLabel).width + 8;
+        ctx.fillStyle = 'rgba(11, 16, 24, 0.9)';
+        ctx.fillRect(x - tw / 2, y - 20, tw, 12.5);
+        ctx.strokeStyle = helmetColor;
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(x - tw / 2, y - 20, tw, 12.5);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillText(topLabel, x - tw / 2 + 4, y - 10.8);
+        ctx.restore();
+      }
+    }
+
+    function drawPhysicalForklift(ctx, fk, bodyColor) {
+      ctx.save();
+      ctx.translate(fk.x, fk.y);
+      ctx.rotate(fk.ang);
+
+      // 4 Wheels
+      ctx.fillStyle = '#090D14';
+      ctx.fillRect(-10, -7.5, 5, 2.2); ctx.fillRect(-10, 5.3, 5, 2.2);
+      ctx.fillRect(3, -7.5, 5.5, 2.2); ctx.fillRect(3, 5.3, 5.5, 2.2);
+
+      // Counterweight Body & Operator Cabin
+      ctx.fillStyle = bodyColor;
+      ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.2;
+      ctx.fillRect(-11, -6, 18, 12);
+      ctx.strokeRect(-11, -6, 18, 12);
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(-6, -4.2, 8.5, 8.4);
+      // Driver Helmet inside cabin
+      ctx.fillStyle = '#F8FAFC';
+      ctx.beginPath(); ctx.arc(-2, 0, 2.6, 0, Math.PI * 2); ctx.fill();
+
+      // Mast & Twin Steel Fork Tines (physically extend forward!)
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(6.5, -5.8, 2.4, 11.6);
+      const fLen = 8 + fk.forkExt * 6;
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillRect(8.8, -4.0, fLen, 1.6);
+      ctx.fillRect(8.8, 2.4, fLen, 1.6);
+
+      // Carried Pallet on the Forks!
+      if (fk.carrying === 'empty') {
+        ctx.fillStyle = 'rgba(148,163,184,0.45)'; ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 1.1;
+        ctx.fillRect(9.5, -5.2, 9.5, 10.4);
+        ctx.strokeRect(9.5, -5.2, 9.5, 10.4);
+      } else if (fk.carrying === 'full') {
+        ctx.fillStyle = '#0EA5E9'; ctx.strokeStyle = '#E0F2FE'; ctx.lineWidth = 1.1;
+        ctx.fillRect(9.5, -5.2, 9.5, 10.4);
+        ctx.strokeRect(9.5, -5.2, 9.5, 10.4);
+      }
+
+      // Flashing Amber Reverse Beacon when reversing!
+      if (fk.reversing && Math.floor(Date.now() / 180) % 2 === 0) {
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath(); ctx.arc(-11.5, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // Overhead Status Pill
+      ctx.save();
+      ctx.font = 'bold 8.5px sans-serif';
+      const tw = ctx.measureText(fk.statusText).width + 8;
+      ctx.fillStyle = fk.reversing ? 'rgba(180,83,9,0.92)' : 'rgba(11,16,24,0.92)';
+      ctx.fillRect(fk.x - tw / 2, fk.y + 11, tw, 12.5);
+      ctx.strokeStyle = bodyColor; ctx.lineWidth = 0.8;
+      ctx.strokeRect(fk.x - tw / 2, fk.y + 11, tw, 12.5);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(fk.statusText, fk.x - tw / 2 + 4, fk.y + 20);
+      ctx.restore();
+    }
+
     function drawPlaneWorkersAndForklifts(ctx) {
       const w = KN_SIM.workers;
-      // 1. Empty Box Sorter (7015 <-> H20-H21 overflow carry animation)
-      const ebOff = w.emptyBox.busy ? Math.sin(w.emptyBox.phase) * 26 : 0;
-      ctx.fillStyle = w.emptyBox.busy ? '#38BDF8' : '#64748B';
-      ctx.beginPath(); ctx.arc(w.emptyBox.x + ebOff, w.emptyBox.y, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#E2E8F0'; ctx.font = '9px sans-serif';
-      ctx.fillText(w.emptyBox.busy ? '整理搬運中' : '空箱員', w.emptyBox.x + ebOff - 16, w.emptyBox.y - 9);
-
-      // 2. JP Empty Box Scanner & Strapper (7014)
-      const jpPulse = w.jpEmpty.busy ? Math.abs(Math.sin(w.jpEmpty.phase)) * 6 : 0;
-      ctx.fillStyle = w.jpEmpty.busy ? '#F59E0B' : '#64748B';
-      ctx.beginPath(); ctx.arc(w.jpEmpty.x, w.jpEmpty.y, 6.5, 0, Math.PI * 2); ctx.fill();
-      if (w.jpEmpty.busy) {
-        ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(w.jpEmpty.x, w.jpEmpty.y + 6); ctx.lineTo(w.jpEmpty.x, w.jpEmpty.y + 18 + jpPulse); ctx.stroke();
-      }
-      ctx.fillStyle = '#FDE68A'; ctx.font = '9px sans-serif';
-      ctx.fillText(w.jpEmpty.busy ? '刷麥頭綁繩' : '日調空箱員', w.jpEmpty.x - 22, w.jpEmpty.y - 9);
-
-      // 3. Local Forklift (7041 unload 5 rear -> 7042 load 5 rear)
-      const lfX = w.localFork.mode === 'unload5' ? 148 : (w.localFork.mode === 'load5' ? 268 : 210);
-      const lfY = w.localFork.busy ? 626 + Math.sin(w.localFork.phase) * 16 : 644;
-      ctx.fillStyle = '#FACC15'; ctx.fillRect(lfX - 9, lfY - 6, 18, 12);
-      ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.2; ctx.strokeRect(lfX - 9, lfY - 6, 18, 12);
-      ctx.fillStyle = '#FEF08A'; ctx.font = 'bold 9px sans-serif';
-      ctx.fillText(w.localFork.mode === 'unload5' ? '🚜卸5空箱' : (w.localFork.mode === 'load5' ? '🚜裝5現調' : '現調堆高機'), lfX - 24, lfY + 20);
-
-      // 4. JP Forklift (7001 unload 3 front -> load 3 front + Radio Call!)
-      const jfX = w.jpFork.mode === 'unload3' ? 356 : 395;
-      const jfY = w.jpFork.busy ? 626 + Math.sin(w.jpFork.phase) * 16 : 644;
-      ctx.fillStyle = '#FB923C'; ctx.fillRect(jfX - 9, jfY - 6, 18, 12);
-      ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.2; ctx.strokeRect(jfX - 9, jfY - 6, 18, 12);
-      ctx.fillStyle = '#FED7AA'; ctx.font = 'bold 9px sans-serif';
-      ctx.fillText(w.jpFork.mode === 'unload3' ? '🚜收3空箱' : (w.jpFork.mode === 'load3' ? '🚜插3日調' : '日調堆高機'), jfX - 22, jfY + 20);
+      // 1. PLANE Empty Box Sorter (2 arms, 2 legs walking 7015 <-> H20-H21)
+      drawArticulatedWorker(ctx, w.emptyBox.x, w.emptyBox.y, w.emptyBox.ang, '#38BDF8',
+        w.emptyBox.walkPhase, w.emptyBox.moving ? 'walk' : 'idle', w.emptyBox.carrying, w.emptyBox.statusText);
+      // 2. PLANE JP Empty Box Scanner & Strapper (2 arms, 2 legs at 7014)
+      drawArticulatedWorker(ctx, w.jpEmpty.x, w.jpEmpty.y, w.jpEmpty.ang, '#F59E0B',
+        w.jpEmpty.walkPhase, w.jpEmpty.action, null, w.jpEmpty.statusText);
+      // 3. Physical Local Forklift (7041 / 7042)
+      drawPhysicalForklift(ctx, w.localFork, '#FACC15');
+      // 4. Physical JP Forklift (7001)
+      drawPhysicalForklift(ctx, w.jpFork, '#FB923C');
 
       // Radio Call Speech Bubble Animation at 7001!
       if (KN_SIM.callBubble) {
-        const bx = 370, by = 574;
+        const bx = w.jpFork.x, by = w.jpFork.y - 26;
         ctx.save();
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
-        ctx.lineWidth = 2;
-        const r = 12 + ((Date.now() / 16) % 24);
-        ctx.beginPath(); ctx.arc(jfX, jfY - 12, r, 0, Math.PI * 2); ctx.stroke();
-        ctx.font = 'bold 11px sans-serif';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)'; ctx.lineWidth = 2;
+        const r = 10 + ((Date.now() / 16) % 24);
+        ctx.beginPath(); ctx.arc(w.jpFork.x, w.jpFork.y, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.font = 'bold 10.5px sans-serif';
         const txt = KN_SIM.callBubble.text;
         const tw = ctx.measureText(txt).width + 14;
         ctx.fillStyle = '#0284C7';
-        ctx.fillRect(bx - tw / 2, by - 30, tw, 20);
-        ctx.strokeStyle = '#E0F2FE'; ctx.lineWidth = 1.2;
-        ctx.strokeRect(bx - tw / 2, by - 30, tw, 20);
+        ctx.fillRect(bx - tw / 2, by - 16, tw, 18);
+        ctx.strokeStyle = '#E0F2FE'; ctx.lineWidth = 1.1;
+        ctx.strokeRect(bx - tw / 2, by - 16, tw, 18);
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(txt, bx - tw / 2 + 7, by - 16);
+        ctx.fillText(txt, bx - tw / 2 + 7, by - 3.5);
         ctx.restore();
       }
     }
 
     function drawKnDigitalTwin() {
       if (!knCtx || !knCanvas) return;
-      if (knCanvas.width !== CAD_W || knCanvas.height !== CAD_H) {
-        knCanvas.width = CAD_W; knCanvas.height = CAD_H;
+      const knDpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+      const targetW = Math.round(CAD_W * knDpr), targetH = Math.round(CAD_H * knDpr);
+      if (knCanvas.width !== targetW || knCanvas.height !== targetH) {
+        knCanvas.width = targetW; knCanvas.height = targetH;
       }
+
+      // Clear & apply HiDPI + CAD Zoom + Pan Camera Transform
+      knCtx.save();
+      knCtx.scale(knDpr, knDpr);
+      knCtx.fillStyle = '#0B1018';
+      knCtx.fillRect(0, 0, CAD_W, CAD_H);
+      knCtx.translate(CAD_W / 2, CAD_H / 2);
+      knCtx.scale(knCam.zoom, knCam.zoom);
+      knCtx.translate(-knCam.x, -knCam.y);
 
       // 1. Pure AutoCAD Vector Blueprint
       drawCadBlueprintBackground(knCtx);
@@ -5298,7 +6267,8 @@ function jsonOut(obj) {
         drawAgvTrain(knCtx, bp.poly, bp.dist, '#A855F7', bp.id, 0, '', false, '', 0);
       });
 
-      // 6. Draw 6 Main Logistics AGVs (with exact 9-trolley arc-length snake following!)
+      // 6. Draw 6 Main Logistics AGVs + Dedicated Articulated Escort Worker beside EVERY active AGV!
+      const nowPhase = Date.now() / 130;
       KN_SIM.agvs.forEach(agv => {
         if (agv.inPlane) {
           const lbl = agv.assignedSlot ? `${agv.id}:${agv.assignedSlot.label}` : `${agv.id}(待派)`;
@@ -5307,28 +6277,157 @@ function jsonOut(obj) {
           const r = MAIN_ROUTES[agv.routeKey];
           const lbl = agv.assignedSlot ? `${agv.assignedSlot.label}` : agv.routeKey;
           drawAgvTrain(knCtx, r.poly, agv.routeDist, r.color, lbl, 9, agv.waitReason, agv.state === 'red_stop', agv.stopLabel, agv.stopTimer);
+
+          // Dedicated Escort Operator walking beside trolley #2 (100% foot-driven: ground-locked gait + walking back-and-forth during feeding/recovery!)
+          const escDist = Math.max(0, agv.routeDist - 22);
+          const ep = samplePolyline(r.poly, escDist);
+          const nx = -Math.sin(ep.ang), ny = Math.cos(ep.ang); // perpendicular side offset
+          let wx = ep.x + nx * 15, wy = ep.y + ny * 15;
+          let wMode = 'walk', wCarry = null, wAng = ep.ang, wPhase = agv.routeDist * 0.38;
+          let wStatus = `${lbl}作業員｜步行跟車`;
+          if (agv.state === 'red_stop') {
+            // Physically walk back and forth between AGV trolley and line-side rack!
+            const cyc = (Date.now() % 3200) / 3200; // 0..0.5 walk out with full box, 0.5..1.0 walk back with empty box
+            if (cyc < 0.5) {
+              const t = cyc * 2; // 0 -> 1
+              const off = 13 + t * 14;
+              wx = ep.x + nx * off; wy = ep.y + ny * off;
+              wAng = Math.atan2(ny, nx); // facing outward toward rack
+              wMode = 'feed_walk'; wCarry = 'full'; wPhase = t * Math.PI * 4;
+              wStatus = `${lbl}作業員｜步行投料 (${agv.stopLabel.split(' ')[1] || ''})`;
+            } else {
+              const t = (cyc - 0.5) * 2; // 0 -> 1
+              const off = 27 - t * 14;
+              wx = ep.x + nx * off; wy = ep.y + ny * off;
+              wAng = Math.atan2(-ny, -nx); // facing back toward AGV trolley
+              wMode = 'empty_walk'; wCarry = 'empty'; wPhase = t * Math.PI * 4;
+              wStatus = `${lbl}作業員｜步行回收空箱`;
+            }
+          } else if (agv.waitReason) {
+            wMode = 'idle';
+            wStatus = `${lbl}作業員｜交管停等`;
+          }
+          drawArticulatedWorker(knCtx, wx, wy, wAng, r.color, wPhase, wMode, wCarry, wStatus);
         }
       });
 
-      // 7. Draw L-BAMS Inspector Player
-      knCtx.save();
-      knCtx.fillStyle = '#EB0A1E';
-      knCtx.beginPath(); knCtx.arc(knPlayer.x, knPlayer.y, 7, 0, Math.PI * 2); knCtx.fill();
-      knCtx.strokeStyle = '#FFFFFF'; knCtx.lineWidth = 2; knCtx.stroke();
-      knCtx.fillStyle = '#FFFFFF'; knCtx.font = 'bold 10px sans-serif';
-      knCtx.fillText('L-BAMS巡檢', knPlayer.x - 26, knPlayer.y - 11);
+      // 7. Draw L-BAMS Inspector Player (also articulated!)
+      drawArticulatedWorker(knCtx, knPlayer.x, knPlayer.y, knPlayer.ang, '#EB0A1E', knPlayer.walkPhase, knPlayer.moving ? 'walk' : 'idle', null, knPlayer.moving ? 'L-BAMS巡檢步行中' : 'L-BAMS現場巡檢');
+
       knCtx.restore();
     }
 
-    // Canvas Tap / Click to manually release any Red Stop Card AGV
+    // ==================== CANVAS ZOOM (WHEEL / PINCH) + DRAG PAN + TAP RELEASE ====================
     if (knCanvas) {
-      knCanvas.addEventListener('click', (e) => {
+      let isDragging = false, dragMoved = false, lastX = 0, lastY = 0;
+      let pinchDist = 0;
+      let lastTapTs = 0;
+
+      function applyScreenPan(dx, dy) {
         const rect = knCanvas.getBoundingClientRect();
-        const cx = (e.clientX - rect.left) * (CAD_W / rect.width);
-        const cy = (e.clientY - rect.top) * (CAD_H / rect.height);
+        if (knIsFullscreen && knIsRotated) {
+          const rdx = dy * (CAD_W / Math.max(1, rect.height));
+          const rdy = -dx * (CAD_H / Math.max(1, rect.width));
+          knCam.x -= rdx / knCam.zoom;
+          knCam.y -= rdy / knCam.zoom;
+        } else {
+          knCam.x -= (dx * (CAD_W / Math.max(1, rect.width))) / knCam.zoom;
+          knCam.y -= (dy * (CAD_H / Math.max(1, rect.height))) / knCam.zoom;
+        }
+        clampKnCam();
+      }
+
+      // Mouse Wheel Zoom
+      knCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.2 : 0.84;
+        const before = screenToWorld(e.clientX, e.clientY);
+        knCam.zoom *= factor;
+        clampKnCam();
+        const after = screenToWorld(e.clientX, e.clientY);
+        knCam.x += (before.x - after.x);
+        knCam.y += (before.y - after.y);
+        clampKnCam();
+      }, { passive: false });
+
+      // Mouse Drag Pan & Double-Click Zoom
+      knCanvas.addEventListener('mousedown', (e) => { isDragging = true; dragMoved = false; lastX = e.clientX; lastY = e.clientY; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        if (Math.hypot(dx, dy) > 4) dragMoved = true;
+        applyScreenPan(dx, dy);
+        lastX = e.clientX; lastY = e.clientY;
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      knCanvas.addEventListener('dblclick', (e) => {
+        const w = screenToWorld(e.clientX, e.clientY);
+        if (knCam.zoom >= 4.0) { setCamPreset('all'); }
+        else { knCam.x = w.x; knCam.y = w.y; knCam.zoom = 4.8; clampKnCam(); }
+      });
+
+      // Mobile Touch Pan, True Midpoint 2-Finger Pinch-to-Zoom & Double-Tap Zoom
+      knCanvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          const nowTs = Date.now();
+          if (nowTs - lastTapTs < 280) {
+            e.preventDefault();
+            const w = screenToWorld(e.touches[0].clientX, e.touches[0].clientY);
+            if (knCam.zoom >= 4.0) { setCamPreset('all'); }
+            else { knCam.x = w.x; knCam.y = w.y; knCam.zoom = 5.0; clampKnCam(); }
+            lastTapTs = 0;
+            isDragging = false;
+            return;
+          }
+          lastTapTs = nowTs;
+          isDragging = true; dragMoved = false;
+          lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          isDragging = false;
+          dragMoved = true;
+          pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          lastX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          lastY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        }
+      }, { passive: false });
+      knCanvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && isDragging) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - lastX, dy = e.touches[0].clientY - lastY;
+          if (Math.hypot(dx, dy) > 4) dragMoved = true;
+          applyScreenPan(dx, dy);
+          lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          const nd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          if (pinchDist > 8) {
+            const before = screenToWorld(midX, midY);
+            knCam.zoom *= (nd / pinchDist);
+            clampKnCam();
+            const after = screenToWorld(midX, midY);
+            knCam.x += (before.x - after.x);
+            knCam.y += (before.y - after.y);
+            applyScreenPan(midX - lastX, midY - lastY);
+          }
+          pinchDist = nd;
+          lastX = midX; lastY = midY;
+        }
+      }, { passive: false });
+      knCanvas.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) pinchDist = 0;
+        if (e.touches.length === 0) isDragging = false;
+      });
+
+      // Click / Tap (only if not dragged) -> Release Red Stop Card AGV
+      knCanvas.addEventListener('click', (e) => {
+        if (dragMoved) { dragMoved = false; return; }
+        const w = screenToWorld(e.clientX, e.clientY);
         let released = false;
         KN_SIM.agvs.forEach(agv => {
-          if (!agv.inPlane && agv.state === 'red_stop' && Math.hypot(agv.x - cx, agv.y - cy) < 42) {
+          if (!agv.inPlane && agv.state === 'red_stop' && Math.hypot(agv.x - w.x, agv.y - w.y) < 42) {
             agv.stopTimer = 0;
             agv.state = 'route_move';
             released = true;
@@ -5337,10 +6436,69 @@ function jsonOut(obj) {
           }
         });
         if (!released) {
-          knPlayer.x = cx; knPlayer.y = cy;
+          knPlayer.targetX = Math.max(40, Math.min(CAD_W - 40, w.x));
+          knPlayer.targetY = Math.max(40, Math.min(CAD_H - 40, w.y));
         }
       });
     }
+
+    // Zoom Buttons, Slider, Fullscreen, Rotate & Popout Window
+    const zIn = document.getElementById('knZoomInBtn');
+    if (zIn) zIn.addEventListener('click', () => { knCam.zoom *= 1.35; clampKnCam(); });
+    const zOut = document.getElementById('knZoomOutBtn');
+    if (zOut) zOut.addEventListener('click', () => { knCam.zoom /= 1.35; clampKnCam(); });
+    const zSlider = document.getElementById('knZoomSlider');
+    if (zSlider) zSlider.addEventListener('input', (e) => { knCam.zoom = Number(e.target.value) || 1.0; clampKnCam(); });
+    const zRst = document.getElementById('knZoomResetBtn');
+    if (zRst) zRst.addEventListener('click', () => setCamPreset('all'));
+
+    const fsBtn = document.getElementById('knFullscreenBtn');
+    if (fsBtn) fsBtn.addEventListener('click', () => {
+      knIsFullscreen = !knIsFullscreen;
+      if (knIsFullscreen && window.innerHeight > window.innerWidth) knIsRotated = true;
+      applyKnFullscreenLayout();
+    });
+    const exitFsBtn = document.getElementById('knExitFsFloatBtn');
+    if (exitFsBtn) exitFsBtn.addEventListener('click', () => {
+      knIsFullscreen = false;
+      applyKnFullscreenLayout();
+    });
+    const rotBtn = document.getElementById('knRotateBtn');
+    if (rotBtn) rotBtn.addEventListener('click', () => {
+      knIsRotated = !knIsRotated;
+      applyKnFullscreenLayout();
+    });
+    const popBtn = document.getElementById('knPopoutBtn');
+    if (popBtn) popBtn.addEventListener('click', () => {
+      try {
+        const w = window.open('', 'kn_agv_popout', 'width=1280,height=840');
+        if (!w) {
+          // Android WebView blocks popups -> seamlessly open full-screen landscape overlay
+          knIsFullscreen = true;
+          knIsRotated = window.innerHeight > window.innerWidth;
+          applyKnFullscreenLayout();
+          showToast('手機端已自動切換為「全螢幕橫向滿版」檢視！');
+          return;
+        }
+        w.document.open();
+        w.document.write(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KN 物流課 AGV 獨立大視窗</title><style>html,body{margin:0;height:100%;background:#0B1018;overflow:hidden;display:flex;flex-direction:column;font-family:sans-serif;color:#e2e8f0}#bar{display:flex;gap:8px;align-items:center;padding:6px 10px;background:#0f172a;border-bottom:1px solid #334155;font-size:12px}button{background:#1e293b;color:#fff;border:1px solid #475569;border-radius:3px;padding:4px 8px;cursor:pointer;font-weight:700}button:hover{background:#334155}#c{flex:1;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}</style></head><body><div id="bar"><strong>KN AGV 獨立大視窗</strong><button onclick="window.opener&&window.opener.__knZoom(1.35)">＋放大</button><button onclick="window.opener&&window.opener.__knZoom(0.75)">－縮小</button><button onclick="window.opener&&window.opener.__knPreset('plane')">PLANE特寫</button><button onclick="window.opener&&window.opener.__knPreset('dual')">雙線干涉</button><button onclick="window.opener&&window.opener.__knPreset('purple')">紫藍交叉</button><button onclick="window.opener&&window.opener.__knPreset('all')">全廠</button></div><canvas id="c" width="1400" height="960"></canvas></body></html>`);
+        w.document.close();
+        knPopoutWin = w;
+      } catch (err) {
+        knIsFullscreen = true;
+        knIsRotated = window.innerHeight > window.innerWidth;
+        applyKnFullscreenLayout();
+        showToast('已切換為「全螢幕橫向滿版」檢視！');
+      }
+    });
+    window.__knZoom = (f) => { knCam.zoom *= f; clampKnCam(); };
+    window.__knPreset = (p) => { setCamPreset(p); };
+    const camPre = document.getElementById('knCamPresets');
+    if (camPre) camPre.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      setCamPreset(b.dataset.cam);
+      knBeep(680, 0.05, 'sine', 0.03);
+    });
 
     // Controls Binding
     const spEl = document.getElementById('knSpeedSlider');
@@ -5366,7 +6524,8 @@ function jsonOut(obj) {
     if (lbamsModeEl) {
       lbamsModeEl.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
-        const m = b.dataset.lbamsMode;
+        const m = b.dataset.lMode || b.dataset.lbamsMode;
+        if (!m) return;
         document.querySelectorAll('#lbamsModePills button').forEach(btn => btn.classList.toggle('active', btn === b));
         document.getElementById('lbams-sim-view').classList.toggle('hidden', m !== 'sim');
         document.getElementById('lbams-nodered-view').classList.toggle('hidden', m !== 'nodered');
@@ -5382,6 +6541,10 @@ function jsonOut(obj) {
       knHudAcc += dt;
       if (knHudAcc >= 0.2) { knHudAcc = 0; updateTvAndonHud(); }
       drawKnDigitalTwin();
+      if (knPopoutWin && !knPopoutWin.closed) {
+        const pc = knPopoutWin.document.getElementById('c');
+        if (pc) { const pctx = pc.getContext('2d'); if (pctx) pctx.drawImage(knCanvas, 0, 0, pc.width, pc.height); }
+      }
       requestAnimationFrame(knAnimLoop);
     }
     updateTvAndonHud();
