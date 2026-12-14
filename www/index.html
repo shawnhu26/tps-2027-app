@@ -54,6 +54,35 @@
       button, .pill-btn { touch-action: manipulation; }
       #knCanvasViewport { min-height: 360px !important; }
     }
+    /* ON FIRE Streak Animations (Escalates with consecutive days!) */
+    @keyframes flameFlicker {
+      0%, 100% { transform: scale(1) rotate(-2deg) translateY(0); filter: brightness(1); }
+      25% { transform: scale(1.08, 1.15) rotate(2deg) translateY(-1.5px); filter: brightness(1.15); }
+      50% { transform: scale(0.96, 1.05) rotate(-1deg) translateY(-0.5px); filter: brightness(1.05); }
+      75% { transform: scale(1.12, 1.2) rotate(3deg) translateY(-2px); filter: brightness(1.22); }
+    }
+    @keyframes fireGlowPulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(235,10,30,0.28), inset 0 0 12px rgba(251,146,60,0.12); }
+      50% { box-shadow: 0 0 20px rgba(235,10,30,0.58), inset 0 0 18px rgba(250,204,21,0.28); }
+    }
+    @keyframes plasmaGlowPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(56,189,248,0.45), 0 0 24px rgba(168,85,247,0.35); }
+      50% { box-shadow: 0 0 22px rgba(56,189,248,0.85), 0 0 36px rgba(168,85,247,0.65); }
+    }
+    @keyframes urgentPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(235,10,30,0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(235,10,30,0); }
+    }
+    .flame-anim { display: inline-block; transform-origin: bottom center; animation: flameFlicker 1.1s ease-in-out infinite; }
+    .flame-anim-fast { display: inline-block; transform-origin: bottom center; animation: flameFlicker 0.65s ease-in-out infinite; }
+    .flame-anim-hyper { display: inline-block; transform-origin: bottom center; animation: flameFlicker 0.42s ease-in-out infinite; }
+    .fire-tier-0 { background: #F8FAFC; border-color: #E2E8F0; color: #64748B; }
+    .fire-tier-1 { background: linear-gradient(135deg,#FFF7ED,#FFEDD5); border-color: #FDBA74; color: #9A3412; }
+    .fire-tier-2 { background: linear-gradient(135deg,#FFEDD5,#FEE2E2); border-color: #FB923C; color: #991B1B; animation: fireGlowPulse 2.2s infinite; }
+    .fire-tier-3 { background: linear-gradient(135deg,#7F1D1D,#DC2626,#EA580C); border-color: #FACC15; color: #FFFBEB; animation: fireGlowPulse 1.3s infinite; }
+    .fire-tier-4 { background: linear-gradient(135deg,#0F172A,#1D4ED8,#7E22CE); border-color: #38BDF8; color: #F0F9FF; animation: plasmaGlowPulse 1.1s infinite; }
+    .fire-tier-5 { background: linear-gradient(135deg,#1E1B4B,#BE123C,#D97706,#0284C7); border-color: #FDE047; color: #FFFFFF; animation: plasmaGlowPulse 0.85s infinite; }
+    .urgent-andon-pulse { animation: urgentPulse 1.5s infinite; }
     .font-mono-num {
       font-family: "SFMono-Regular", "JetBrains Mono", Consolas, Menlo, monospace;
       font-variant-numeric: tabular-nums;
@@ -171,10 +200,10 @@
             <div class="w-10 h-10 rounded-sm bg-[#EB0A1E] text-white flex items-center justify-center font-black text-sm">TPS</div>
             <div>
               <h1 class="text-base font-bold text-zinc-900">2027 生準推進手帳</h1>
-              <p class="text-[11px] text-zinc-500 font-mono-num">ver 0.3.2 ・ 國瑞觀音 黃直專屬</p>
+              <p id="loginVerSubtitle" class="text-[11px] text-zinc-500 font-mono-num">ver 0.1.5 ・ 國瑞觀音 黃直專屬</p>
             </div>
           </div>
-          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.3.2</span>
+          <span id="loginVerBadge" class="text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">v0.1.5</span>
         </div>
 
         <form id="loginForm" class="space-y-3 text-xs">
@@ -188,11 +217,8 @@
             <input id="loginPassword" type="password" placeholder="請輸入密碼" autocomplete="current-password"
               class="w-full bg-zinc-50 border border-zinc-200 rounded-sm px-3 py-2.5 text-sm text-zinc-900 font-mono-num focus:outline-none focus:border-[#EB0A1E]" />
           </div>
-          <div class="flex items-center justify-between pt-0.5">
-            <label class="flex items-center gap-2 cursor-pointer text-zinc-600">
-              <input id="loginRemember" type="checkbox" checked class="w-4 h-4 accent-[#EB0A1E]" />
-              <span>在此裝置保持登入</span>
-            </label>
+          <div class="flex flex-wrap items-center justify-between gap-1 pt-0.5 text-[11px]">
+            <span class="inline-flex items-center gap-1 text-zinc-500 font-medium">🔒 安全鎖定：單次最長 60 分鐘・關閉即需重登</span>
             <span id="loginErrorMsg" class="text-[#EB0A1E] font-semibold hidden">帳號或密碼錯誤</span>
           </div>
           <button type="submit"
@@ -314,6 +340,40 @@
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="space-y-4">
+      <!-- URGENT DEADLINE / RUNNING OUT OF TIME ANDON ALERT -->
+      <div id="urgentTimeAlertBanner" class="hidden jp-card p-3 bg-red-50 border-2 border-[#EB0A1E] urgent-andon-pulse space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-0.5 min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 text-xs font-black text-[#EB0A1E]">
+              <span class="andon-dot bg-[#EB0A1E]"></span>
+              <span id="urgentAlertTitle">⚠️ 時間緊迫預警：今日任務快來不及了！</span>
+            </div>
+            <p id="urgentAlertBody" class="text-[11px] text-red-900 leading-relaxed"></p>
+          </div>
+          <button id="urgentGoScheduleBtn" type="button" class="shrink-0 text-[11px] px-2.5 py-1.5 rounded-sm bg-[#EB0A1E] text-white font-bold hover:bg-red-700">立即處理 →</button>
+        </div>
+      </div>
+
+      <!-- 🔥 ON FIRE CONSECUTIVE STREAK BOARD -->
+      <div id="onFireBoardCard" class="jp-card p-3.5 border-2 transition-all space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="onFireMainEmoji" class="text-2xl leading-none">🕯️</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h2 id="onFireTitle" class="text-sm font-black tracking-tight truncate">ON FIRE 連續達標看板</h2>
+                <span id="onFireTierBadge" class="text-[10px] px-1.5 py-0.5 rounded-sm font-bold font-mono-num bg-black/15">待點燃</span>
+              </div>
+              <p id="onFireSub" class="text-[11px] opacity-85 truncate">連續達標越多天，火焰越旺！</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xl font-black font-mono-num leading-none"><span id="onFireDaysNum">0</span><span class="text-[11px] font-semibold ml-0.5">天</span></div>
+            <div class="text-[10px] opacity-75">目前連勝</div>
+          </div>
+        </div>
+        <div id="onFireChipsRow" class="flex flex-wrap gap-1.5"></div>
+      </div>
       <!-- Clean Andon Notice -->
       <div class="jp-card p-3.5 border-l-4 border-l-[#EB0A1E]">
         <div class="flex items-start gap-2.5">
@@ -367,6 +427,24 @@
           <button id="dashJumpScheduleBtn" type="button" class="text-xs text-[#EB0A1E] font-semibold hover:underline">完整排程 SOP →</button>
         </div>
         <div id="dashTodayTasks" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Daily Pass / Missed Day Marker Strip (沒達標的日子直接標記) -->
+      <div class="jp-card p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-zinc-900">📅 每日達標／未達標直覺標記</h2>
+            <p class="text-[11px] text-zinc-500">前日未完成自動納入欠債池，並於此直接標紅記號（點日期可切換檢視）。</p>
+          </div>
+          <div class="flex items-center gap-2 text-[10px] font-semibold">
+            <span class="inline-flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span>達標</span>
+            <span class="inline-flex items-center gap-1 text-[#EB0A1E]"><span class="w-2.5 h-2.5 rounded-xs bg-[#EB0A1E] inline-block"></span>未達標</span>
+            <span class="inline-flex items-center gap-1 text-amber-700"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span>部分</span>
+            <span class="inline-flex items-center gap-1 text-zinc-400"><span class="w-2.5 h-2.5 rounded-xs bg-zinc-200 inline-block"></span>休/禁排</span>
+          </div>
+        </div>
+        <div id="dashOutcomeCalendar" class="grid grid-cols-7 gap-1"></div>
+        <div id="dashOutcomeSummary" class="text-[11px] text-zinc-600 font-mono-num"></div>
       </div>
 
       <!-- Milestones Countdown -->
@@ -608,16 +686,67 @@
           <button type="button" data-l-mode="sim" class="pill-btn active">KN AGV 實廠模擬 (60FPS)</button>
           <button type="button" data-l-mode="nodered" class="pill-btn">Node-RED 即時監控</button>
         </div>
-        <span class="text-[11px] font-mono-num text-zinc-500">計畫 48 台・3 LANE (16台/LANE)・每車 9 台車</span>
+        <span id="knOrderSummaryTop" class="text-[11px] font-mono-num text-zinc-500">12 LANE Order (192台)・16台/LANE・296秒/台</span>
       </div>
 
       <!-- SUB-VIEW 1: KN AGV DIGITAL TWIN + TV ANDON DISPATCH BOARD -->
       <div id="lbams-sim-view" class="space-y-3">
-        <!-- Real KN TV ANDON Board (48台計畫 / 16台/LANE / 296秒/台 / 100分割微進度) -->
+        <!-- 🏭 On-Shift Real-Time Calibration Panel (6 LANE / 12 LANE Order + LANE + 10-Segment + Remaining) -->
+        <div class="jp-card p-3 space-y-2.5 border-l-4 border-l-emerald-600">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span id="knLiveModeDot" class="andon-dot bg-amber-500"></span>
+              <h3 class="text-xs font-bold text-zinc-900">🏭 上班實時進度校準與監控</h3>
+              <span id="knLiveModeBadge" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-bold">預演模式 20x</span>
+            </div>
+            <div class="pill-group" id="knOrderPills">
+              <button type="button" data-order-lanes="6" class="pill-btn text-[11px] py-1 px-2">6 LANE (96台)</button>
+              <button type="button" data-order-lanes="12" class="pill-btn active text-[11px] py-1 px-2">12 LANE (192台)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-2 flex items-center justify-between">
+              <span class="text-[11px] text-zinc-600 font-semibold">目前 LANE</span>
+              <div class="flex items-center gap-1.5">
+                <button id="knCalLaneDec" type="button" class="w-7 h-7 rounded-sm bg-white border border-zinc-300 font-black text-zinc-800">−</button>
+                <span id="knCalLaneVal" class="font-mono-num font-black text-sm w-7 text-center text-zinc-900">01</span>
+                <button id="knCalLaneInc" type="button" class="w-7 h-7 rounded-sm bg-white border border-zinc-300 font-black text-zinc-800">＋</button>
+              </div>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-2 flex items-center justify-between">
+              <span class="text-[11px] text-zinc-600 font-semibold">剩餘台數</span>
+              <div class="flex items-center gap-1.5">
+                <button id="knCalRemDec" type="button" class="w-7 h-7 rounded-sm bg-white border border-zinc-300 font-black text-zinc-800">−</button>
+                <span id="knCalRemVal" class="font-mono-num font-black text-sm w-7 text-center text-amber-700">16</span>
+                <button id="knCalRemInc" type="button" class="w-7 h-7 rounded-sm bg-white border border-zinc-300 font-black text-zinc-800">＋</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-zinc-600 font-semibold">目前分隔（十分割 1～10｜每台 296 秒）</span>
+              <span id="knCalSegVal" class="font-mono-num font-bold text-[#EB0A1E]">第 1 / 10 格</span>
+            </div>
+            <div id="knCalSegGrid" class="grid grid-cols-10 gap-1"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="knStartLiveShiftBtn" type="button" class="py-2 px-2.5 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              ▶ 套用進度・開始上班實時(1x)
+            </button>
+            <button id="knSwitchDemoBtn" type="button" class="py-2 px-2.5 rounded-sm bg-zinc-800 hover:bg-zinc-900 text-white text-xs font-bold transition">
+              ⚡ 切回加速模擬預演 (20x)
+            </button>
+          </div>
+        </div>
+
+        <!-- Real KN TV ANDON Board (6/12 LANE Order / 16台/LANE / 296秒/台 / 100分割微進度) -->
         <div class="bg-[#0B0F17] text-white border border-slate-700 rounded-sm p-2.5 space-y-2 shadow-sm">
           <div class="grid grid-cols-4 gap-2 text-center border-b border-slate-800 pb-2">
             <div>
-              <div class="text-[9px] text-slate-400">LANE NO (3 LANE)</div>
+              <div id="tvLaneHdrLabel" class="text-[9px] text-slate-400">LANE NO (12 LANE)</div>
               <div id="tvLaneNo" class="text-xl sm:text-2xl font-black font-mono-num text-white leading-tight">01</div>
             </div>
             <div>
@@ -645,6 +774,15 @@
             <span id="tvAndonStatusText" class="text-[10px] text-slate-300 font-mono-num">1回: A→BD→C→E→混1(A)→混2(E)｜2回: A→BD→C→E→混1(BD)→混2(BD)</span>
             <div id="tvQueueBar" class="flex flex-wrap gap-1"></div>
           </div>
+        </div>
+
+        <!-- 📍 Live Per-AGV & Lane Position Monitor (一眼看懂每台 AGV 現在在哪裡) -->
+        <div class="jp-card p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-zinc-900">📍 各車道 AGV 即時位置監控</span>
+            <span id="knLiveTaktCountdown" class="font-mono-num text-[10px] font-bold text-emerald-700">本台剩餘 296s</span>
+          </div>
+          <div id="knAgvLivePositionGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[10px]"></div>
         </div>
 
         <!-- 60FPS Pure AutoCAD Blueprint Canvas Container -->
@@ -1005,6 +1143,18 @@
         </div>
       </div>
 
+      <!-- 🎯 PRIORITY ANALYSIS DECISION BOARD (一目了然優先序看板) -->
+      <div class="jp-card p-3.5 space-y-2.5 border-l-4 border-l-[#EB0A1E]">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-zinc-900">🎯 優先序智慧分析看板（依考期權重 × 拖延天數 × 份量）</h3>
+            <p class="text-[11px] text-zinc-500">自動幫你排好「先消哪一筆」：P1 紅燈立刻做 → P2 黃燈本週消 → P3 綠燈零碎消。</p>
+          </div>
+          <button id="manualTriggerRolloverBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold">↻ 立即掃描前日未完成</button>
+        </div>
+        <div id="debtPriorityBoard" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+      </div>
+
       <!-- Charts Row -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div class="jp-card p-3.5 space-y-2.5">
@@ -1283,7 +1433,7 @@
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
 
   <script>
-    const APP_VERSION = '0.3.4';
+    const APP_VERSION = '0.1.5';
     const SCHEMA_VERSION = 6;
     const CHANGELOG = [
       {
@@ -1975,6 +2125,8 @@
         dailyChecks: {},
         backlogPool: [],
         debtPaidHistory: [],
+        autoRolledKeys: {},
+        dayOutcomes: {},
         planTasks: JSON.parse(JSON.stringify(DEFAULT_PLAN_TASKS)),
         timeLogs: [],
         timers: createDefaultTimers(),
@@ -2043,6 +2195,8 @@
         timeLogs: Array.isArray(rawParsed.timeLogs) ? rawParsed.timeLogs : [],
         backlogPool: Array.isArray(rawParsed.backlogPool) ? rawParsed.backlogPool : [],
         debtPaidHistory: Array.isArray(rawParsed.debtPaidHistory) ? rawParsed.debtPaidHistory : [],
+        autoRolledKeys: (rawParsed.autoRolledKeys && typeof rawParsed.autoRolledKeys === 'object') ? rawParsed.autoRolledKeys : {},
+        dayOutcomes: (rawParsed.dayOutcomes && typeof rawParsed.dayOutcomes === 'object') ? rawParsed.dayOutcomes : {},
         notifications: { ...defaults.notifications, ...(rawParsed.notifications || {}) },
         lbams: {
           tunnelUrl: (rawParsed.lbams && rawParsed.lbams.tunnelUrl) ? rawParsed.lbams.tunnelUrl : defaults.lbams.tunnelUrl,
@@ -2247,6 +2401,290 @@
       }
     }
 
+    // ==================== AUTO-ROLLOVER, PRIORITY ANALYSIS, ON-FIRE STREAKS & URGENCY ALERTS ====================
+    function getLocalTodayStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getStudyTasksForDate(ds) {
+      const shift = getShiftInfo(ds);
+      if (shift.blackout) return [];
+      const dayPlanTasks = state.planTasks.filter(t => t.date === ds);
+      if (dayPlanTasks.length) {
+        return dayPlanTasks.map(t => ({
+          id: t.id, isPlanTask: true, done: !!t.done, title: t.title, goalId: t.goalId || 'thesis', mins: Number(t.mins) || 30
+        }));
+      }
+      const sop = buildDailySopTasks(ds);
+      const checks = state.dailyChecks[ds] || {};
+      return sop.tasks.filter(t => t.isStudy).map(t => ({
+        id: t.id, isPlanTask: false, done: !!checks[t.id], title: t.title, goalId: t.goal || 'thesis', mins: Number(t.mins) || 30
+      }));
+    }
+
+    function evaluateDayOutcome(ds) {
+      const shift = getShiftInfo(ds);
+      if (shift.blackout) return 'rest';
+      const tasks = getStudyTasksForDate(ds);
+      if (!tasks.length) {
+        // Check if any timeLogs exist on this date
+        const logged = (state.timeLogs || []).some(l => l.date === ds && (Number(l.minutes) || 0) >= 15);
+        return logged ? 'pass' : 'rest';
+      }
+      const doneCnt = tasks.filter(t => t.done).length;
+      if (doneCnt === tasks.length) return 'pass';
+      if (doneCnt > 0) return 'partial';
+      return 'missed';
+    }
+
+    function runAutoRolloverMissedTasks(silent = false) {
+      const todayStr = getLocalTodayStr();
+      const startStr = '2026-12-09';
+      if (todayStr <= startStr) return 0;
+      const yesterdayStr = addDays(todayStr, -1);
+      if (!state.autoRolledKeys || typeof state.autoRolledKeys !== 'object') state.autoRolledKeys = {};
+      if (!state.dayOutcomes || typeof state.dayOutcomes !== 'object') state.dayOutcomes = {};
+
+      let addedCount = 0, addedMins = 0;
+      let cur = startStr;
+      let guard = 0;
+      while (cur <= yesterdayStr && guard < 400) {
+        guard++;
+        const shift = getShiftInfo(cur);
+        const outcome = evaluateDayOutcome(cur);
+        state.dayOutcomes[cur] = outcome;
+        if (!shift.blackout) {
+          const tasks = getStudyTasksForDate(cur);
+          tasks.forEach(t => {
+            if (!t.done) {
+              const rKey = `${cur}|${t.id}`;
+              if (!state.autoRolledKeys[rKey]) {
+                state.autoRolledKeys[rKey] = true;
+                state.backlogPool.push({
+                  id: 'b_auto_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+                  goalId: t.goalId || 'thesis',
+                  title: t.title,
+                  minutes: t.mins,
+                  remainingMinutes: t.mins,
+                  sourceDate: cur,
+                  autoRolled: true
+                });
+                addedCount++;
+                addedMins += t.mins;
+              }
+            }
+          });
+        }
+        cur = addDays(cur, 1);
+      }
+      if (addedCount > 0) {
+        saveState();
+        if (!silent) showToast(`已自動將前日未完成 ${addedCount} 項（${addedMins} 分）納入欠債池！`);
+      }
+      return addedCount;
+    }
+
+    function computeDebtPriority(item) {
+      const days = calcDebtAgeDays(item.sourceDate);
+      const goalWeights = {
+        thesis: 38, osh_b: 32, ipas_ai_b: 26, jlpt: 22, toeic: 18, osh_a: 16, ipas_ai_i: 16, ipas_spe: 10
+      };
+      const gw = goalWeights[item.goalId] || 18;
+      const ageScore = Math.min(42, days * 7);
+      const sizeScore = Math.min(20, Math.round((Number(item.remainingMinutes) || 30) / 8));
+      const score = Math.min(100, gw + ageScore + sizeScore);
+      const tier = score >= 70 ? 'P1' : (score >= 46 ? 'P2' : 'P3');
+      const reasons = [];
+      if (item.goalId === 'thesis') reasons.push('論文最優先');
+      else if (item.goalId === 'osh_b') reasons.push('3/14近期考');
+      else if (item.goalId === 'ipas_ai_b') reasons.push('5/15初級考');
+      if (days >= 7) reasons.push(`嚴重拖延${days}天`);
+      else if (days >= 3) reasons.push(`已拖${days}天`);
+      else if (days >= 1) reasons.push(`昨日未完`);
+      if ((Number(item.remainingMinutes) || 0) >= 60) reasons.push(`份量較大(${item.remainingMinutes}分)`);
+      if (!reasons.length) reasons.push('平滑消化');
+      return { score, tier, days, reasonText: reasons.join('・') };
+    }
+
+    function computeStreaks() {
+      const todayStr = getLocalTodayStr();
+      const startStr = '2026-12-09';
+      // 1. Study / Daily Schedule Streak (counting backwards from today or yesterday if today not finished yet)
+      let studyStreak = 0;
+      let cursor = todayStr;
+      const todayOutcome = evaluateDayOutcome(todayStr);
+      if (todayOutcome === 'pass') {
+        studyStreak++;
+        cursor = addDays(todayStr, -1);
+      } else {
+        cursor = addDays(todayStr, -1);
+      }
+      let guard = 0;
+      while (cursor >= startStr && guard < 400) {
+        guard++;
+        const out = evaluateDayOutcome(cursor);
+        if (out === 'rest') { cursor = addDays(cursor, -1); continue; }
+        if (out === 'pass') { studyStreak++; cursor = addDays(cursor, -1); }
+        else break;
+      }
+
+      // 2. Habit Streaks (sleep, workout, diet, water, supps, study)
+      const habitKeys = [
+        { k: 'sleep', name: '睡眠達標' },
+        { k: 'workout', name: '運動達標' },
+        { k: 'diet', name: '飲食控管' },
+        { k: 'water', name: '飲水達標' },
+        { k: 'supps', name: '保健補給' },
+        { k: 'study', name: '每日讀書' }
+      ];
+      const habitStreaks = habitKeys.map(hk => {
+        let s = 0;
+        let d = todayStr;
+        const tLog = state.healthLogs[d];
+        const tOk = !!(tLog && tLog.habits && tLog.habits[hk.k]);
+        if (tOk) { s++; d = addDays(d, -1); } else { d = addDays(d, -1); }
+        let g2 = 0;
+        while (d >= '2026-12-07' && g2 < 400) {
+          g2++;
+          const rec = state.healthLogs[d];
+          if (rec && rec.habits && rec.habits[hk.k]) { s++; d = addDays(d, -1); }
+          else break;
+        }
+        return { key: hk.k, name: hk.name, days: s };
+      });
+
+      const activeHabits = habitStreaks.filter(h => h.days > 0).sort((a, b) => b.days - a.days);
+      const maxStreak = Math.max(studyStreak, ...habitStreaks.map(h => h.days));
+      return { studyStreak, habitStreaks, activeHabits, maxStreak };
+    }
+
+    function getFireMeta(days) {
+      if (days >= 30) return { tier: 5, emoji: '👑🔥', anim: 'flame-anim-hyper', badge: `神話連勝 ${days}天`, sub: '神火全開！你已經進入不可阻擋的 TPS 自律領域！' };
+      if (days >= 14) return { tier: 4, emoji: '💠🔥', anim: 'flame-anim-hyper', badge: `藍紫電漿炎 ${days}天`, sub: '超高溫連勝燃燒中！千萬別斷掉這股氣勢！' };
+      if (days >= 7)  return { tier: 3, emoji: '🔥🔥🔥', anim: 'flame-anim-fast', badge: `烈焰狂燒 ${days}天`, sub: '連續一週以上 ON FIRE！火勢越燒越猛！' };
+      if (days >= 3)  return { tier: 2, emoji: '🔥🔥', anim: 'flame-anim-fast', badge: `旺火加速 ${days}天`, sub: '火力穩定升溫中，再撐幾天就晉級烈焰！' };
+      if (days >= 1)  return { tier: 1, emoji: '🔥', anim: 'flame-anim', badge: `火苗已點燃 ${days}天`, sub: '好開始！明天繼續達標讓火焰升級！' };
+      return { tier: 0, emoji: '🕯️', anim: '', badge: '尚未點火', sub: '完成今日排程或健康打卡，立刻點燃 ON FIRE 連勝！' };
+    }
+
+    let lastNotifiedStreak = 0;
+    function renderOnFireBoard() {
+      const card = document.getElementById('onFireBoardCard');
+      if (!card) return;
+      const st = computeStreaks();
+      const meta = getFireMeta(st.maxStreak);
+      card.className = `jp-card p-3.5 border-2 transition-all space-y-2.5 fire-tier-${meta.tier}`;
+      const emojiEl = document.getElementById('onFireMainEmoji');
+      emojiEl.textContent = meta.emoji;
+      emojiEl.className = `text-2xl leading-none ${meta.anim}`;
+      document.getElementById('onFireTierBadge').textContent = meta.badge;
+      document.getElementById('onFireSub').textContent = meta.sub;
+      document.getElementById('onFireDaysNum').textContent = st.maxStreak;
+
+      const chips = [];
+      if (st.studyStreak > 0) {
+        const fm = getFireMeta(st.studyStreak);
+        chips.push(`<span class="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-[11px] font-bold bg-black/15"><span class="${fm.anim}">${fm.emoji}</span> 每日排程 連勝 ${st.studyStreak} 天</span>`);
+      }
+      st.activeHabits.forEach(h => {
+        const fm = getFireMeta(h.days);
+        chips.push(`<span class="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-[11px] font-bold bg-black/15"><span class="${fm.anim}">${fm.emoji}</span> ${h.name} 連勝 ${h.days} 天</span>`);
+      });
+      if (!chips.length) {
+        chips.push(`<span class="text-[11px] opacity-75">目前尚無連續達標項目 — 完成今日任務或健康習慣打勾即可點燃火焰！</span>`);
+      }
+      document.getElementById('onFireChipsRow').innerHTML = chips.join('');
+
+      if (st.maxStreak >= 2 && st.maxStreak > lastNotifiedStreak) {
+        lastNotifiedStreak = st.maxStreak;
+      }
+    }
+
+    function renderOutcomeCalendar(refDateStr) {
+      const grid = document.getElementById('dashOutcomeCalendar');
+      if (!grid) return;
+      const y = Number(refDateStr.slice(0, 4)), m = Number(refDateStr.slice(5, 7));
+      const todayStr = getLocalTodayStr();
+      const firstDay = new Date(y, m - 1, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const dow = ['一', '二', '三', '四', '五', '六', '日'];
+      let htmlOut = dow.map(w => `<div class="text-center text-[10px] font-bold text-zinc-400 pb-0.5">${w}</div>`).join('');
+      for (let i = 0; i < startOffset; i++) htmlOut += `<div></div>`;
+      let passCnt = 0, missCnt = 0, partCnt = 0;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isFuture = ds > todayStr;
+        const isBeforeStart = ds < '2026-12-09';
+        const out = (isFuture || isBeforeStart) ? 'future' : evaluateDayOutcome(ds);
+        let cls = 'bg-zinc-50 border-zinc-200 text-zinc-400';
+        let mark = '';
+        if (out === 'pass') { cls = 'bg-emerald-50 border-emerald-400 text-emerald-800'; mark = '✓'; passCnt++; }
+        else if (out === 'missed') { cls = 'bg-red-100 border-[#EB0A1E] text-[#EB0A1E]'; mark = '✕'; missCnt++; }
+        else if (out === 'partial') { cls = 'bg-amber-50 border-amber-400 text-amber-800'; mark = '△'; partCnt++; }
+        else if (out === 'rest') { cls = 'bg-zinc-100 border-zinc-200 text-zinc-400'; mark = '休'; }
+        const selRing = ds === state.selectedDate ? 'ring-2 ring-zinc-900' : '';
+        htmlOut += `
+          <button type="button" data-outcome-date="${ds}" class="outcome-day-btn h-10 rounded-sm border flex flex-col items-center justify-center leading-none transition ${cls} ${selRing}">
+            <span class="text-[11px] font-bold font-mono-num">${day}</span>
+            <span class="text-[10px] font-black mt-0.5">${mark || '·'}</span>
+          </button>`;
+      }
+      grid.innerHTML = htmlOut;
+      const sumEl = document.getElementById('dashOutcomeSummary');
+      if (sumEl) sumEl.textContent = `${y}年${m}月統計：達標 ${passCnt} 天｜未達標 ${missCnt} 天｜部分完成 ${partCnt} 天`;
+    }
+
+    let lastUrgentNotifKey = '';
+    function evaluateUrgencyAlerts() {
+      const banner = document.getElementById('urgentTimeAlertBanner');
+      if (!banner) return;
+      const todayStr = getLocalTodayStr();
+      const shift = getShiftInfo(todayStr);
+      const tasks = getStudyTasksForDate(todayStr);
+      const undone = tasks.filter(t => !t.done);
+      const remMins = undone.reduce((s, t) => s + (Number(t.mins) || 30), 0);
+
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      // Deadline: middle shift 02:00 next day (1560m), early/rest 23:30 (1410m)
+      const deadlineMins = shift.code === 'middle' ? (26 * 60) : (23 * 60 + 30);
+      const minsLeft = Math.max(0, deadlineMins - nowMins);
+
+      const alerts = [];
+      if (!shift.blackout && remMins > 0) {
+        if (minsLeft <= remMins + 45) {
+          alerts.push(`今日尚有 ${undone.length} 項（共 ${remMins} 分鐘）未完成，但距離就寢死線只剩 ${minsLeft} 分鐘！請立刻開碼表衝刺，或將次要項目先轉欠債池。`);
+        } else if (now.getHours() >= 21 && now.getMinutes() >= 0) {
+          alerts.push(`已過晚間 21:00，今日還有「${undone[0].title}」等 ${undone.length} 項（${remMins} 分）未完成，距離死線剩 ${minsLeft} 分鐘！`);
+        }
+      }
+
+      // Also warn if any P1 backlog debt has been delayed >= 5 days
+      const criticalDebts = (state.backlogPool || []).filter(b => calcDebtAgeDays(b.sourceDate) >= 5);
+      if (criticalDebts.length) {
+        alerts.push(`欠債池有 ${criticalDebts.length} 筆拖延 ≥5 天（最久：${criticalDebts[0].title}），建議優先消除！`);
+      }
+
+      if (alerts.length) {
+        banner.classList.remove('hidden');
+        document.getElementById('urgentAlertTitle').textContent = remMins > 0 && minsLeft <= remMins + 45
+          ? '⚠️ 快來不及警報：剩餘時間已逼近今日任務總長！'
+          : '⚠️ 進度緊迫提醒：請把握時間完成今日與逾期項目';
+        document.getElementById('urgentAlertBody').textContent = alerts.join(' ');
+        const nKey = `${todayStr}_${Math.floor(nowMins / 30)}_${alerts.length}`;
+        if (nKey !== lastUrgentNotifKey && state.notifications && state.notifications.scheduleTick) {
+          lastUrgentNotifKey = nKey;
+          if ('Notification' in window && Notification.permission === 'granted') {
+            try { new Notification('⚠️ TPS 2027 快來不及提醒', { body: alerts[0] }); } catch (e) {}
+          }
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
     // ==================== RENDER FUNCTIONS ====================
     function renderAll() {
       const dateStr = state.selectedDate;
@@ -2285,6 +2723,9 @@
       const anyNotifOn = Object.values(state.notifications).some(Boolean);
       document.getElementById('notifActiveDot').classList.toggle('hidden', !anyNotifOn);
 
+      renderOnFireBoard();
+      renderOutcomeCalendar(dateStr);
+      evaluateUrgencyAlerts();
       renderDashTodayTasks(dateStr);
       renderCountdowns(dateStr);
       renderGoalProgress(gh);
@@ -2527,6 +2968,41 @@
         document.getElementById('debtKpiTopReason').textContent = 'Heijunka 平準狀態極佳';
       }
 
+      // Priority Decision Board (P1 / P2 / P3)
+      const prioEl = document.getElementById('debtPriorityBoard');
+      if (prioEl) {
+        const scored = pool.map(item => ({ item, prio: computeDebtPriority(item) }))
+          .sort((a, b) => b.prio.score - a.prio.score);
+        const cols = [
+          { tier: 'P1', title: '🔴 P1 立刻處置', sub: '高權重或拖延過久', hdr: 'bg-red-50 border-red-300 text-[#EB0A1E]' },
+          { tier: 'P2', title: '🟠 P2 本週優先', sub: '建議本週排入消化', hdr: 'bg-amber-50 border-amber-300 text-amber-800' },
+          { tier: 'P3', title: '🟢 P3 平滑消化', sub: '零碎 15–30 分消掉', hdr: 'bg-emerald-50 border-emerald-300 text-emerald-800' }
+        ];
+        prioEl.innerHTML = cols.map(c => {
+          const items = scored.filter(x => x.prio.tier === c.tier);
+          return `
+            <div class="rounded-sm border ${c.hdr} p-2.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-black">${c.title} (${items.length})</div>
+                  <div class="text-[10px] opacity-80">${c.sub}</div>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                ${items.length ? items.slice(0, 4).map((x, idx) => `
+                  <div class="bg-white rounded-sm p-2 border border-zinc-200 text-zinc-900 space-y-1">
+                    <div class="flex items-center justify-between gap-1 text-[10px]">
+                      <span class="font-bold px-1 py-0.5 rounded-xs text-white" style="background:${GOALS[x.item.goalId]?.color || '#D97706'}">${GOALS[x.item.goalId]?.name || '補課'}</span>
+                      <span class="font-mono-num font-black text-zinc-700">${x.prio.score}分</span>
+                    </div>
+                    <div class="text-xs font-bold leading-snug line-clamp-2">${x.item.title}</div>
+                    <div class="text-[10px] text-zinc-500">${x.prio.reasonText}</div>
+                  </div>`).join('') : `<div class="text-[11px] opacity-70 py-2 text-center bg-white/60 rounded-sm">無積壓</div>`}
+              </div>
+            </div>`;
+        }).join('');
+      }
+
       // Chart 1: Goal Bar Chart
       const goalChartEl = document.getElementById('debtGoalBarChart');
       const byGoal = {};
@@ -2746,7 +3222,15 @@
             class="month-day-btn h-14 sm:h-16 rounded-sm p-1 border text-left flex flex-col justify-between transition ${shift.tint} ${isSel ? 'ring-2 ring-[#EB0A1E]' : ''}">
             <div class="flex items-center justify-between w-full">
               <span class="text-xs font-bold font-mono-num text-zinc-800">${day}</span>
-              <span class="text-[9px] text-zinc-500 hidden sm:inline truncate">${shift.label.slice(0, 2)}</span>
+              ${(() => {
+                const tStr = getLocalTodayStr();
+                if (ds < '2026-12-09' || ds > tStr) return `<span class="text-[9px] text-zinc-400 hidden sm:inline truncate">${shift.label.slice(0, 2)}</span>`;
+                const oc = evaluateDayOutcome(ds);
+                if (oc === 'missed') return `<span class="px-1 rounded-xs bg-[#EB0A1E] text-white text-[9px] font-black">✕未達</span>`;
+                if (oc === 'pass') return `<span class="px-1 rounded-xs bg-emerald-600 text-white text-[9px] font-black">✓達標</span>`;
+                if (oc === 'partial') return `<span class="px-1 rounded-xs bg-amber-500 text-white text-[9px] font-black">△部分</span>`;
+                return `<span class="text-[9px] text-zinc-400">休</span>`;
+              })()}
             </div>
             <div class="flex flex-wrap gap-0.5">
               ${tasks.slice(0, 4).map(t => `<span class="w-1.5 h-1.5 rounded-full" style="background:${GOALS[t.goalId]?.color || '#EB0A1E'}"></span>`).join('')}
@@ -3476,6 +3960,29 @@
       const b = e.target.closest('.pay-debt-btn'); if (!b) return;
       payBacklogItem(b.dataset.payId, Number(b.dataset.payMins) || 15);
     });
+
+    const urgentGoBtn = document.getElementById('urgentGoScheduleBtn');
+    if (urgentGoBtn) urgentGoBtn.addEventListener('click', () => {
+      state.selectedDate = getLocalTodayStr();
+      saveState(); renderAll(); switchTab('schedule');
+    });
+    const manualRollBtn = document.getElementById('manualTriggerRolloverBtn');
+    if (manualRollBtn) manualRollBtn.addEventListener('click', () => {
+      const cnt = runAutoRolloverMissedTasks(false);
+      renderAll();
+      if (cnt === 0) showToast('已掃描完畢：前日未完成項目皆已同步在欠債池中！');
+    });
+    const outcomeCalEl = document.getElementById('dashOutcomeCalendar');
+    if (outcomeCalEl) outcomeCalEl.addEventListener('click', (e) => {
+      const b = e.target.closest('.outcome-day-btn'); if (!b) return;
+      state.selectedDate = b.dataset.outcomeDate;
+      saveState(); renderAll(); switchTab('schedule');
+      showToast(`已切換至 ${state.selectedDate} 檢視當日任務`);
+    });
+
+    // Run auto-rollover on startup and check deadline urgency every 60s
+    setTimeout(() => { runAutoRolloverMissedTasks(false); renderAll(); }, 350);
+    setInterval(() => { evaluateUrgencyAlerts(); }, 60000);
 
     const dashDebtCard = document.getElementById('dashDebtKpiCard');
     if (dashDebtCard) dashDebtCard.addEventListener('click', () => switchTab('backlog'));
@@ -4526,40 +5033,65 @@ function jsonOut(obj) {
     }
     renderChangelog();
 
-    function unlockIfRemembered() {
-      try {
-        if (state.authRemembered || localStorage.getItem(AUTH_SESSION_KEY) === '1') {
-          document.getElementById('loginGate').classList.add('hidden');
-        }
-      } catch (e) {}
+    // Strict Session Auth: Max 60 minutes in memory; closing App ALWAYS forces re-login!
+    const SESSION_MAX_MS = 60 * 60 * 1000;
+    let sessionAuthExpiresAt = 0;
+
+    // Clear any legacy permanent login flag immediately on startup
+    try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+    if (state.authRemembered) { state.authRemembered = false; saveState(); }
+
+    // Sync login version badges with APP_VERSION
+    const lvSub = document.getElementById('loginVerSubtitle');
+    if (lvSub) lvSub.textContent = `ver ${APP_VERSION} ・ 國瑞觀音 黃直專屬`;
+    const lvBdg = document.getElementById('loginVerBadge');
+    if (lvBdg) lvBdg.textContent = `v${APP_VERSION}`;
+
+    function lockAppToLogin(reasonMsg) {
+      sessionAuthExpiresAt = 0;
+      state.authRemembered = false;
+      try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+      const bm = document.getElementById('backupModal');
+      if (bm) bm.classList.add('hidden');
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginGate').classList.remove('hidden');
+      if (reasonMsg) showToast(reasonMsg);
     }
-    unlockIfRemembered();
+
+    function checkSessionExpiry() {
+      const gate = document.getElementById('loginGate');
+      if (!gate || !gate.classList.contains('hidden')) return;
+      if (!sessionAuthExpiresAt || Date.now() >= sessionAuthExpiresAt) {
+        lockAppToLogin('登入已逾時（最長 60 分鐘），請重新登入');
+      }
+    }
+    setInterval(checkSessionExpiry, 5000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) checkSessionExpiry();
+    });
+    window.addEventListener('pagehide', () => {
+      sessionAuthExpiresAt = 0;
+      try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+    });
 
     document.getElementById('loginForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value;
       const pwd = document.getElementById('loginPassword').value;
       if (verifyCreds(email, pwd)) {
+        sessionAuthExpiresAt = Date.now() + SESSION_MAX_MS;
+        state.authRemembered = false;
+        try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (err) {}
         document.getElementById('loginErrorMsg').classList.add('hidden');
         document.getElementById('loginGate').classList.add('hidden');
-        const rem = document.getElementById('loginRemember').checked;
-        state.authRemembered = rem;
-        saveState();
-        if (rem) { try { localStorage.setItem(AUTH_SESSION_KEY, '1'); } catch (err) {} }
-        showToast('歡迎回來，Shawn！已永久保持登入');
+        showToast('歡迎回來，Shawn！本次登入有效 60 分鐘（關閉即自動登出）');
       } else {
         document.getElementById('loginErrorMsg').classList.remove('hidden');
       }
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
-      state.authRemembered = false;
-      saveState();
-      try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
-      document.getElementById('backupModal').classList.add('hidden');
-      document.getElementById('loginPassword').value = '';
-      document.getElementById('loginGate').classList.remove('hidden');
-      showToast('已安全登出');
+      lockAppToLogin('已安全登出');
     });
 
     // ==================== GAME-STYLE OTA PATCH SYSTEM ====================
@@ -5083,14 +5615,18 @@ function jsonOut(obj) {
 
     // ==================== SIMULATION STATE (48-UNIT PLAN / 16 PER LANE / 296s TAKT) ====================
     const KN_SIM = {
-      simSec: 0,                  // Simulated seconds since 06:40:00
-      taktSec: 296,               // 296s per vehicle
+      simSec: 0,                  // Simulated seconds since start of order
+      taktSec: 296,               // 296s per vehicle (fixed for both 6 LANE & 12 LANE orders)
       laneUnits: 16,              // 16 vehicles per LANE
-      totalPlan: 48,              // 48 vehicles total (3 LANEs)
-      produced: 0,                // 0..48
-      laneNo: 1,                  // 1..3
+      totalLanes: 12,             // 6 LANE (96 units) or 12 LANE (192 units)
+      totalPlan: 192,             // totalLanes * 16
+      produced: 0,                // 0..totalPlan
+      laneNo: 1,                  // 1..totalLanes
       remainInLane: 16,           // 16..0
       microPct: 0,                // 0..100 (100-segment precision for 10-segment TV bar)
+      liveMode: false,            // true = 1x real-time wall-clock shift tracking
+      liveAnchorWallMs: 0,        // Date.now() when live shift calibration was applied
+      liveAnchorSimSec: 0,        // KN_SIM.simSec at liveAnchorWallMs
       // 1 LANE = 2 rounds x 6 slots = 12 dispatches
       // Round 1: A, BD, C, E, 混1(A), 混2(E)
       // Round 2: A, BD, C, E, 混1(BD), 混2(BD)
@@ -5412,22 +5948,33 @@ function jsonOut(obj) {
     }
 
     function updateTvAndonHud() {
+      KN_SIM.totalPlan = KN_SIM.totalLanes * KN_SIM.laneUnits;
       const totalElapsedUnits = Math.min(KN_SIM.totalPlan, Math.floor(KN_SIM.simSec / KN_SIM.taktSec));
       KN_SIM.produced = totalElapsedUnits;
-      const laneIdx = Math.min(2, Math.floor(totalElapsedUnits / KN_SIM.laneUnits));
+      const laneIdx = Math.min(KN_SIM.totalLanes - 1, Math.floor(totalElapsedUnits / KN_SIM.laneUnits));
       KN_SIM.laneNo = laneIdx + 1;
       const doneInLane = totalElapsedUnits - laneIdx * KN_SIM.laneUnits;
       KN_SIM.remainInLane = Math.max(0, KN_SIM.laneUnits - doneInLane);
-      const laneDuration = KN_SIM.laneUnits * KN_SIM.taktSec; // 4736s
+      const laneDuration = KN_SIM.laneUnits * KN_SIM.taktSec; // 4736s per LANE
       const secInLane = KN_SIM.simSec % laneDuration;
       KN_SIM.microPct = Math.min(100, (secInLane / laneDuration) * 100);
       const pitchLit = Math.min(10, Math.floor(KN_SIM.microPct / 10) + 1);
+      const secLeftInUnit = Math.max(0, Math.ceil(KN_SIM.taktSec - (KN_SIM.simSec % KN_SIM.taktSec)));
 
       const curSlot = peekNextAndonSlot();
-      const baseMins = 6 * 60 + 40 + Math.floor(KN_SIM.simSec / 60);
-      const hh = String(Math.floor(baseMins / 60) % 24).padStart(2, '0');
-      const mm = String(baseMins % 60).padStart(2, '0');
+      let clkStr = '';
+      if (KN_SIM.liveMode) {
+        const now = new Date();
+        clkStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      } else {
+        const baseMins = 6 * 60 + 40 + Math.floor(KN_SIM.simSec / 60);
+        clkStr = `${String(Math.floor(baseMins / 60) % 24).padStart(2, '0')}:${String(baseMins % 60).padStart(2, '0')}`;
+      }
 
+      const elLaneHdr = document.getElementById('tvLaneHdrLabel');
+      if (elLaneHdr) elLaneHdr.textContent = `LANE NO (${KN_SIM.totalLanes} LANE)`;
+      const elTopSum = document.getElementById('knOrderSummaryTop');
+      if (elTopSum) elTopSum.textContent = `${KN_SIM.totalLanes} LANE Order (${KN_SIM.totalPlan}台)・16台/LANE・296秒/台`;
       const elLane = document.getElementById('tvLaneNo');
       if (elLane) elLane.textContent = String(KN_SIM.laneNo).padStart(2, '0');
       const elRem = document.getElementById('tvRemain');
@@ -5435,7 +5982,44 @@ function jsonOut(obj) {
       const elPlan = document.getElementById('tvPlanProgress');
       if (elPlan) elPlan.textContent = `${KN_SIM.produced} / ${KN_SIM.totalPlan}`;
       const elClk = document.getElementById('tvClock');
-      if (elClk) elClk.textContent = `${curSlot.code} ${hh}:${mm}`;
+      if (elClk) elClk.textContent = `${curSlot.code} ${clkStr}`;
+      const elTakt = document.getElementById('knLiveTaktCountdown');
+      if (elTakt) elTakt.textContent = `本台倒數 ${secLeftInUnit}s｜第 ${pitchLit}/10 格`;
+
+      // Render Per-AGV Live Position Cards
+      const posGrid = document.getElementById('knAgvLivePositionGrid');
+      if (posGrid) {
+        const planeMap = {
+          p_709A: '709A 進入PLANE', p_7015: '7015 空箱整理', p_7014: '7014 日調掃碼綁繩',
+          p_7041: '7041 現調卸5空箱', p_7042: '7042 現調插5實箱', p_7001: '7001 日調上料待發', p_7071: '7071 交管待發車'
+        };
+        posGrid.innerHTML = KN_SIM.agvs.map(agv => {
+          const laneLbl = agv.assignedSlot ? agv.assignedSlot.label : (agv.routeKey || '待派');
+          const rCol = (!agv.inPlane && agv.routeKey && MAIN_ROUTES[agv.routeKey]) ? MAIN_ROUTES[agv.routeKey].color : '#64748B';
+          let locTxt = '', pct = 0;
+          if (agv.inPlane) {
+            locTxt = planeMap[agv.planeState] || 'PLANE 整備中';
+            pct = Math.min(100, Math.round((agv.planeDist / Math.max(1, PLANE_POLY.total)) * 100));
+          } else {
+            const route = MAIN_ROUTES[agv.routeKey];
+            pct = route ? Math.min(100, Math.round((agv.routeDist / Math.max(1, route.poly.total)) * 100)) : 0;
+            if (agv.state === 'red_stop') locTxt = `🔴 ${agv.stopLabel} (剩${Math.ceil(agv.stopTimer)}s)`;
+            else if (agv.waitReason) locTxt = `🔵 停等：${agv.waitReason}`;
+            else locTxt = `▶ 行駛中 (${pct}%)`;
+          }
+          return `
+            <div class="p-1.5 rounded-sm border border-zinc-200 bg-zinc-50/70 space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-mono-num font-bold text-zinc-800">${agv.id}</span>
+                <span class="px-1.5 py-0.5 rounded-xs text-[9px] font-black text-white" style="background:${rCol}">${laneLbl}</span>
+              </div>
+              <div class="text-[10px] font-semibold text-zinc-700 truncate">${locTxt}</div>
+              <div class="w-full h-1 bg-zinc-200 rounded-xs overflow-hidden">
+                <div class="h-full" style="width:${pct}%; background:${rCol}"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
       const elMicro = document.getElementById('tvMicroBar');
       if (elMicro) elMicro.style.width = `${KN_SIM.microPct.toFixed(1)}%`;
 
@@ -5483,8 +6067,14 @@ function jsonOut(obj) {
     // ==================== MAIN PHYSICS & DISCRETE-EVENT STEP ====================
     function stepKnSimulation(realDt) {
       if (knPaused) return;
-      const simDt = realDt * knSimSpeed; // simulated seconds
-      KN_SIM.simSec += simDt;
+      let simDt = realDt * knSimSpeed;
+      if (KN_SIM.liveMode && KN_SIM.liveAnchorWallMs > 0) {
+        const targetSimSec = KN_SIM.liveAnchorSimSec + (Date.now() - KN_SIM.liveAnchorWallMs) / 1000;
+        simDt = Math.max(0, targetSimSec - KN_SIM.simSec);
+        KN_SIM.simSec = targetSimSec;
+      } else {
+        KN_SIM.simSec += simDt;
+      }
 
       // Move L-BAMS inspector physically with legs (WASD / Arrows or Tap-to-Walk)
       let dx = 0, dy = 0;
@@ -6500,12 +7090,109 @@ function jsonOut(obj) {
       knBeep(680, 0.05, 'sine', 0.03);
     });
 
+    // On-Shift Real-Time Calibration Controls Binding (6/12 LANE Order, LANE, 10-Segment, Remain)
+    const calState = { orderLanes: 12, laneNo: 1, remain: 16, seg: 1 };
+    function renderCalPanel() {
+      const lEl = document.getElementById('knCalLaneVal');
+      if (lEl) lEl.textContent = String(calState.laneNo).padStart(2, '0');
+      const rEl = document.getElementById('knCalRemVal');
+      if (rEl) rEl.textContent = String(calState.remain).padStart(2, '0');
+      const sEl = document.getElementById('knCalSegVal');
+      if (sEl) sEl.textContent = `第 ${calState.seg} / 10 格`;
+      const gEl = document.getElementById('knCalSegGrid');
+      if (gEl) {
+        gEl.innerHTML = Array.from({ length: 10 }, (_, idx) => {
+          const n = idx + 1;
+          const active = n === calState.seg;
+          const cls = active ? 'bg-[#EB0A1E] text-white border-[#EB0A1E]' : (n < calState.seg ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-zinc-600 border-zinc-200');
+          return `<button type="button" data-cal-seg="${n}" class="h-7 rounded-sm border font-mono-num text-[11px] font-black transition ${cls}">${n}</button>`;
+        }).join('');
+      }
+      const modeDot = document.getElementById('knLiveModeDot');
+      const modeBdg = document.getElementById('knLiveModeBadge');
+      if (modeDot && modeBdg) {
+        if (KN_SIM.liveMode) {
+          modeDot.className = 'andon-dot bg-emerald-500';
+          modeBdg.className = 'text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-emerald-100 text-emerald-800 font-bold';
+          modeBdg.textContent = '上班實時監控 1x';
+        } else {
+          modeDot.className = 'andon-dot bg-amber-500';
+          modeBdg.className = 'text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm bg-zinc-100 text-zinc-600 font-bold';
+          modeBdg.textContent = `預演模式 ${knSimSpeed}x`;
+        }
+      }
+    }
+    renderCalPanel();
+
+    const orderPillsEl = document.getElementById('knOrderPills');
+    if (orderPillsEl) orderPillsEl.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-order-lanes]'); if (!b) return;
+      calState.orderLanes = Number(b.dataset.orderLanes) || 12;
+      if (calState.laneNo > calState.orderLanes) calState.laneNo = calState.orderLanes;
+      orderPillsEl.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', btn === b));
+      renderCalPanel();
+    });
+    const laneDec = document.getElementById('knCalLaneDec');
+    if (laneDec) laneDec.addEventListener('click', () => { calState.laneNo = Math.max(1, calState.laneNo - 1); renderCalPanel(); });
+    const laneInc = document.getElementById('knCalLaneInc');
+    if (laneInc) laneInc.addEventListener('click', () => { calState.laneNo = Math.min(calState.orderLanes, calState.laneNo + 1); renderCalPanel(); });
+    const remDec = document.getElementById('knCalRemDec');
+    if (remDec) remDec.addEventListener('click', () => { calState.remain = Math.max(0, calState.remain - 1); renderCalPanel(); });
+    const remInc = document.getElementById('knCalRemInc');
+    if (remInc) remInc.addEventListener('click', () => { calState.remain = Math.min(16, calState.remain + 1); renderCalPanel(); });
+    const segGridEl = document.getElementById('knCalSegGrid');
+    if (segGridEl) segGridEl.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cal-seg]'); if (!b) return;
+      calState.seg = Number(b.dataset.calSeg) || 1;
+      renderCalPanel();
+    });
+
+    const startLiveBtn = document.getElementById('knStartLiveShiftBtn');
+    if (startLiveBtn) startLiveBtn.addEventListener('click', () => {
+      KN_SIM.totalLanes = calState.orderLanes;
+      KN_SIM.totalPlan = calState.orderLanes * KN_SIM.laneUnits;
+      const doneInLane = Math.max(0, KN_SIM.laneUnits - calState.remain);
+      const laneDuration = KN_SIM.laneUnits * KN_SIM.taktSec;
+      // Align simSec to selected LANE + remaining units + 10-segment fine position
+      const baseUnitsSec = ((calState.laneNo - 1) * KN_SIM.laneUnits + doneInLane) * KN_SIM.taktSec;
+      const segTargetInLane = ((calState.seg - 1) / 10) * laneDuration;
+      const unitInLaneSec = doneInLane * KN_SIM.taktSec;
+      const fineOffset = Math.max(0, Math.min(KN_SIM.taktSec - 1, segTargetInLane - unitInLaneSec));
+      KN_SIM.simSec = baseUnitsSec + fineOffset;
+      KN_SIM.dispatchCursor = Math.min(11, Math.floor((doneInLane / KN_SIM.laneUnits) * 12));
+      KN_SIM.liveMode = true;
+      KN_SIM.liveAnchorWallMs = Date.now();
+      KN_SIM.liveAnchorSimSec = KN_SIM.simSec;
+      knSimSpeed = 1;
+      knPaused = false;
+      const sp = document.getElementById('knSpeedSlider'); if (sp) sp.value = '1';
+      const sv = document.getElementById('knSpeedVal'); if (sv) sv.textContent = '1x';
+      const pb = document.getElementById('knPauseBtn'); if (pb) pb.textContent = '⏸';
+      renderCalPanel();
+      updateTvAndonHud();
+      knBeep(880, 0.08, 'triangle', 0.06);
+      knLogFeed(`已鎖定現場實時計時：${calState.orderLanes} LANE Order｜LANE ${String(calState.laneNo).padStart(2,'0')}｜第 ${calState.seg}/10 格｜剩餘 ${calState.remain} 台 (296s/台)`);
+      showToast(`已啟動 1x 上班實時監控（LANE ${String(calState.laneNo).padStart(2,'0')}・剩 ${calState.remain} 台）`);
+    });
+
+    const demoBtn = document.getElementById('knSwitchDemoBtn');
+    if (demoBtn) demoBtn.addEventListener('click', () => {
+      KN_SIM.liveMode = false;
+      knSimSpeed = 20;
+      const sp = document.getElementById('knSpeedSlider'); if (sp) sp.value = '20';
+      const sv = document.getElementById('knSpeedVal'); if (sv) sv.textContent = '20x';
+      renderCalPanel();
+      showToast('已切回 20x 加速模擬預演模式');
+    });
+
     // Controls Binding
     const spEl = document.getElementById('knSpeedSlider');
     if (spEl) spEl.addEventListener('input', (e) => {
       knSimSpeed = Number(e.target.value) || 20;
+      KN_SIM.liveMode = (knSimSpeed === 1 && KN_SIM.liveAnchorWallMs > 0);
       const vEl = document.getElementById('knSpeedVal');
       if (vEl) vEl.textContent = `${knSimSpeed}x`;
+      renderCalPanel();
     });
     const relAllEl = document.getElementById('knReleaseAllBtn');
     if (relAllEl) relAllEl.addEventListener('click', () => {
