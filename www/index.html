@@ -705,6 +705,34 @@
             </div>
           </div>
 
+          <!-- Adjustable Order Parameters: Units/LANE, Total Plan Units, Segments/LANE -->
+          <div class="grid grid-cols-3 gap-1.5 text-xs">
+            <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-1.5 space-y-1">
+              <div class="text-[10px] text-zinc-500 font-semibold text-center">單LANE台數</div>
+              <div class="flex items-center justify-between gap-1">
+                <button id="knCalLaneUnitsDec" type="button" class="w-6 h-6 rounded-sm bg-white border border-zinc-300 font-black text-zinc-800 text-xs">−</button>
+                <span id="knCalLaneUnitsVal" class="font-mono-num font-black text-xs text-zinc-900">16</span>
+                <button id="knCalLaneUnitsInc" type="button" class="w-6 h-6 rounded-sm bg-white border border-zinc-300 font-black text-zinc-800 text-xs">＋</button>
+              </div>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-1.5 space-y-1">
+              <div class="text-[10px] text-zinc-500 font-semibold text-center">總計畫台數</div>
+              <div class="flex items-center justify-between gap-1">
+                <button id="knCalTotalPlanDec" type="button" class="w-6 h-6 rounded-sm bg-white border border-zinc-300 font-black text-zinc-800 text-xs">−</button>
+                <span id="knCalTotalPlanVal" class="font-mono-num font-black text-xs text-cyan-800">192</span>
+                <button id="knCalTotalPlanInc" type="button" class="w-6 h-6 rounded-sm bg-white border border-zinc-300 font-black text-zinc-800 text-xs">＋</button>
+              </div>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-1.5 space-y-1">
+              <div class="text-[10px] text-zinc-500 font-semibold text-center">LANE分割數</div>
+              <div class="flex items-center justify-between gap-1">
+                <button id="knCalSegCntDec" type="button" class="w-6 h-6 rounded-sm bg-white border border-zinc-300 font-black text-zinc-800 text-xs">−</button>
+                <span id="knCalSegCntVal" class="font-mono-num font-black text-xs text-[#EB0A1E]">10</span>
+                <button id="knCalSegCntInc" type="button" class="w-6 h-6 rounded-sm bg-white border border-zinc-300 font-black text-zinc-800 text-xs">＋</button>
+              </div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="bg-zinc-50 border border-zinc-200 rounded-sm p-2 flex items-center justify-between">
               <span class="text-[11px] text-zinc-600 font-semibold">目前 LANE</span>
@@ -726,10 +754,10 @@
 
           <div class="space-y-1">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="text-zinc-600 font-semibold">目前分隔（十分割 1～10｜每台 296 秒）</span>
+              <span id="knCalSegTitle" class="text-zinc-600 font-semibold">目前分隔（10分割 1～10｜每台 296 秒）</span>
               <span id="knCalSegVal" class="font-mono-num font-bold text-[#EB0A1E]">第 1 / 10 格</span>
             </div>
-            <div id="knCalSegGrid" class="grid grid-cols-10 gap-1"></div>
+            <div id="knCalSegGrid" class="grid gap-1" style="grid-template-columns: repeat(10, minmax(0, 1fr));"></div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -742,6 +770,29 @@
           </div>
         </div>
 
+        <!-- 🚚 Draggable Tractor/AGV Dispatch Sequence Builder (可拖曳調整發車順序・依序執行) -->
+        <div class="jp-card p-3 space-y-2 border-l-4 border-l-sky-600">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div>
+              <h3 class="text-xs font-bold text-zinc-900">🚚 牽引車發車順序編排（拖曳卡片即可調序）</h3>
+              <p class="text-[10px] text-zinc-500">拖拉排序或點 ◀/▶ 微調，模擬器立即嚴格依此順序發車（綠框為下一班）。</p>
+            </div>
+            <button id="knResetSeqBtn" type="button" class="text-[10px] px-2 py-1 rounded-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold">↺ 恢復標準12回</button>
+          </div>
+          <div id="knSeqDragList" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 select-none"></div>
+          <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-zinc-100 text-[10px]" id="knSeqAddBar">
+            <span class="text-zinc-500 font-semibold mr-0.5">新增班次：</span>
+            <button type="button" data-add-slot="A" class="px-1.5 py-0.5 rounded-xs bg-sky-600 text-white font-bold">+A</button>
+            <button type="button" data-add-slot="BD" class="px-1.5 py-0.5 rounded-xs bg-emerald-600 text-white font-bold">+BD</button>
+            <button type="button" data-add-slot="C" class="px-1.5 py-0.5 rounded-xs bg-orange-600 text-white font-bold">+C</button>
+            <button type="button" data-add-slot="E" class="px-1.5 py-0.5 rounded-xs bg-pink-600 text-white font-bold">+E</button>
+            <button type="button" data-add-slot="M1A" class="px-1.5 py-0.5 rounded-xs bg-indigo-600 text-white font-bold">+混1(A)</button>
+            <button type="button" data-add-slot="M2E" class="px-1.5 py-0.5 rounded-xs bg-fuchsia-600 text-white font-bold">+混2(E)</button>
+            <button type="button" data-add-slot="M1BD" class="px-1.5 py-0.5 rounded-xs bg-teal-600 text-white font-bold">+混1(BD)</button>
+            <button type="button" data-add-slot="M2BD" class="px-1.5 py-0.5 rounded-xs bg-violet-600 text-white font-bold">+混2(BD)</button>
+          </div>
+        </div>
+
         <!-- Real KN TV ANDON Board (6/12 LANE Order / 16台/LANE / 296秒/台 / 100分割微進度) -->
         <div class="bg-[#0B0F17] text-white border border-slate-700 rounded-sm p-2.5 space-y-2 shadow-sm">
           <div class="grid grid-cols-4 gap-2 text-center border-b border-slate-800 pb-2">
@@ -750,7 +801,7 @@
               <div id="tvLaneNo" class="text-xl sm:text-2xl font-black font-mono-num text-white leading-tight">01</div>
             </div>
             <div>
-              <div class="text-[9px] text-slate-400">LANE 剩餘 (16台)</div>
+              <div id="tvRemainHdrLabel" class="text-[9px] text-slate-400">LANE 剩餘 (16台)</div>
               <div id="tvRemain" class="text-xl sm:text-2xl font-black font-mono-num text-amber-300 leading-tight">16</div>
             </div>
             <div>
@@ -1433,7 +1484,7 @@
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
 
   <script>
-    const APP_VERSION = '0.1.5';
+    const APP_VERSION = '0.1.6';
     const SCHEMA_VERSION = 6;
     const CHANGELOG = [
       {
@@ -2127,6 +2178,7 @@
         debtPaidHistory: [],
         autoRolledKeys: {},
         dayOutcomes: {},
+        knSimConfig: null,
         planTasks: JSON.parse(JSON.stringify(DEFAULT_PLAN_TASKS)),
         timeLogs: [],
         timers: createDefaultTimers(),
@@ -2197,6 +2249,7 @@
         debtPaidHistory: Array.isArray(rawParsed.debtPaidHistory) ? rawParsed.debtPaidHistory : [],
         autoRolledKeys: (rawParsed.autoRolledKeys && typeof rawParsed.autoRolledKeys === 'object') ? rawParsed.autoRolledKeys : {},
         dayOutcomes: (rawParsed.dayOutcomes && typeof rawParsed.dayOutcomes === 'object') ? rawParsed.dayOutcomes : {},
+        knSimConfig: rawParsed.knSimConfig || null,
         notifications: { ...defaults.notifications, ...(rawParsed.notifications || {}) },
         lbams: {
           tunnelUrl: (rawParsed.lbams && rawParsed.lbams.tunnelUrl) ? rawParsed.lbams.tunnelUrl : defaults.lbams.tunnelUrl,
@@ -5617,9 +5670,10 @@ function jsonOut(obj) {
     const KN_SIM = {
       simSec: 0,                  // Simulated seconds since start of order
       taktSec: 296,               // 296s per vehicle (fixed for both 6 LANE & 12 LANE orders)
-      laneUnits: 16,              // 16 vehicles per LANE
-      totalLanes: 12,             // 6 LANE (96 units) or 12 LANE (192 units)
-      totalPlan: 192,             // totalLanes * 16
+      laneUnits: 16,              // configurable units per LANE
+      totalLanes: 12,             // 6 LANE or 12 LANE
+      totalPlan: 192,             // configurable total plan units
+      segCount: 10,               // configurable segments per LANE (default 10)
       produced: 0,                // 0..totalPlan
       laneNo: 1,                  // 1..totalLanes
       remainInLane: 16,           // 16..0
@@ -5948,17 +6002,19 @@ function jsonOut(obj) {
     }
 
     function updateTvAndonHud() {
-      KN_SIM.totalPlan = KN_SIM.totalLanes * KN_SIM.laneUnits;
+      const segCnt = Math.max(4, Math.min(20, KN_SIM.segCount || 10));
       const totalElapsedUnits = Math.min(KN_SIM.totalPlan, Math.floor(KN_SIM.simSec / KN_SIM.taktSec));
       KN_SIM.produced = totalElapsedUnits;
-      const laneIdx = Math.min(KN_SIM.totalLanes - 1, Math.floor(totalElapsedUnits / KN_SIM.laneUnits));
+      const maxLanes = Math.max(1, Math.ceil(KN_SIM.totalPlan / Math.max(1, KN_SIM.laneUnits)));
+      const laneIdx = Math.min(maxLanes - 1, Math.floor(totalElapsedUnits / Math.max(1, KN_SIM.laneUnits)));
       KN_SIM.laneNo = laneIdx + 1;
       const doneInLane = totalElapsedUnits - laneIdx * KN_SIM.laneUnits;
-      KN_SIM.remainInLane = Math.max(0, KN_SIM.laneUnits - doneInLane);
-      const laneDuration = KN_SIM.laneUnits * KN_SIM.taktSec; // 4736s per LANE
+      const unitsThisLane = Math.min(KN_SIM.laneUnits, Math.max(0, KN_SIM.totalPlan - laneIdx * KN_SIM.laneUnits));
+      KN_SIM.remainInLane = Math.max(0, unitsThisLane - doneInLane);
+      const laneDuration = Math.max(1, KN_SIM.laneUnits * KN_SIM.taktSec);
       const secInLane = KN_SIM.simSec % laneDuration;
       KN_SIM.microPct = Math.min(100, (secInLane / laneDuration) * 100);
-      const pitchLit = Math.min(10, Math.floor(KN_SIM.microPct / 10) + 1);
+      const pitchLit = Math.min(segCnt, Math.floor((KN_SIM.microPct / 100) * segCnt) + 1);
       const secLeftInUnit = Math.max(0, Math.ceil(KN_SIM.taktSec - (KN_SIM.simSec % KN_SIM.taktSec)));
 
       const curSlot = peekNextAndonSlot();
@@ -5973,8 +6029,10 @@ function jsonOut(obj) {
 
       const elLaneHdr = document.getElementById('tvLaneHdrLabel');
       if (elLaneHdr) elLaneHdr.textContent = `LANE NO (${KN_SIM.totalLanes} LANE)`;
+      const elRemHdr = document.getElementById('tvRemainHdrLabel');
+      if (elRemHdr) elRemHdr.textContent = `LANE 剩餘 (${KN_SIM.laneUnits}台)`;
       const elTopSum = document.getElementById('knOrderSummaryTop');
-      if (elTopSum) elTopSum.textContent = `${KN_SIM.totalLanes} LANE Order (${KN_SIM.totalPlan}台)・16台/LANE・296秒/台`;
+      if (elTopSum) elTopSum.textContent = `${KN_SIM.totalLanes} LANE (${KN_SIM.totalPlan}台)・${KN_SIM.laneUnits}台/LANE・${segCnt}分割・296s/台`;
       const elLane = document.getElementById('tvLaneNo');
       if (elLane) elLane.textContent = String(KN_SIM.laneNo).padStart(2, '0');
       const elRem = document.getElementById('tvRemain');
@@ -5984,7 +6042,7 @@ function jsonOut(obj) {
       const elClk = document.getElementById('tvClock');
       if (elClk) elClk.textContent = `${curSlot.code} ${clkStr}`;
       const elTakt = document.getElementById('knLiveTaktCountdown');
-      if (elTakt) elTakt.textContent = `本台倒數 ${secLeftInUnit}s｜第 ${pitchLit}/10 格`;
+      if (elTakt) elTakt.textContent = `本台倒數 ${secLeftInUnit}s｜第 ${pitchLit}/${segCnt} 格`;
 
       // Render Per-AGV Live Position Cards
       const posGrid = document.getElementById('knAgvLivePositionGrid');
@@ -6025,18 +6083,25 @@ function jsonOut(obj) {
 
       const pitchEl = document.getElementById('tvPitchBar');
       if (pitchEl) {
+        pitchEl.style.gridTemplateColumns = `repeat(${segCnt}, minmax(0, 1fr))`;
         let html = '';
-        for (let i = 1; i <= 10; i++) {
+        for (let i = 1; i <= segCnt; i++) {
           let cls = 'bg-slate-900 text-slate-600 border border-slate-800';
           if (i <= pitchLit) {
-            if (i <= 3) cls = 'bg-amber-400 text-slate-950';
-            else if (i <= 7) cls = 'bg-emerald-500 text-slate-950';
+            const ratio = i / segCnt;
+            if (ratio <= 0.35) cls = 'bg-amber-400 text-slate-950';
+            else if (ratio <= 0.75) cls = 'bg-emerald-500 text-slate-950';
             else cls = 'bg-[#EB0A1E] text-white animate-pulse';
           }
           html += `<div class="py-1 rounded-[2px] ${cls}">${i}</div>`;
         }
         pitchEl.innerHTML = html;
       }
+      const stTxt = document.getElementById('tvAndonStatusText');
+      if (stTxt && KN_SIM.laneSchedule.length) {
+        stTxt.textContent = '發車順序：' + KN_SIM.laneSchedule.map((s, i) => `${i + 1}.${s.label}`).join(' → ');
+      }
+      if (typeof renderSeqDragList === 'function') renderSeqDragList(false);
 
       const planeCount = KN_SIM.agvs.filter(a => a.inPlane).length;
       const pbEl = document.getElementById('knPlaneLoadBadge');
@@ -7090,18 +7155,219 @@ function jsonOut(obj) {
       knBeep(680, 0.05, 'sine', 0.03);
     });
 
-    // On-Shift Real-Time Calibration Controls Binding (6/12 LANE Order, LANE, 10-Segment, Remain)
-    const calState = { orderLanes: 12, laneNo: 1, remain: 16, seg: 1 };
+    // Default 12-dispatch template & Palette for Draggable Sequence Builder
+    const DEFAULT_KN_SCHEDULE = JSON.parse(JSON.stringify(KN_SIM.laneSchedule));
+    const KN_SLOT_CATALOG = {
+      A:    { label: 'A',       route: 'A',     isMix: false, bg: '#0284C7' },
+      BD:   { label: 'BD',      route: 'BD',    isMix: false, bg: '#059669' },
+      C:    { label: 'C',       route: 'C',     isMix: false, bg: '#EA580C' },
+      E:    { label: 'E',       route: 'E',     isMix: false, bg: '#DB2777' },
+      M1A:  { label: '混1(A)',  route: 'A',     isMix: true,  bg: '#4F46E5' },
+      M2E:  { label: '混2(E)',  route: 'E_MIX', isMix: true,  bg: '#C026D3' },
+      M1BD: { label: '混1(BD)', route: 'BD',    isMix: true,  bg: '#0D9488' },
+      M2BD: { label: '混2(BD)', route: 'BD',    isMix: true,  bg: '#7C3AED' }
+    };
+    function getSlotColor(slot) {
+      if (slot.isMix) {
+        if (slot.label.includes('1(A)')) return '#4F46E5';
+        if (slot.label.includes('2(E)')) return '#C026D3';
+        if (slot.label.includes('1(BD)')) return '#0D9488';
+        return '#7C3AED';
+      }
+      return slot.route === 'A' ? '#0284C7' : (slot.route === 'BD' ? '#059669' : (slot.route === 'C' ? '#EA580C' : '#DB2777'));
+    }
+    function persistKnConfig() {
+      state.knSimConfig = {
+        totalLanes: KN_SIM.totalLanes,
+        laneUnits: KN_SIM.laneUnits,
+        totalPlan: KN_SIM.totalPlan,
+        segCount: KN_SIM.segCount,
+        laneSchedule: KN_SIM.laneSchedule
+      };
+      saveState();
+    }
+    // Restore saved custom config & schedule on boot
+    if (state.knSimConfig) {
+      if (state.knSimConfig.totalLanes) KN_SIM.totalLanes = state.knSimConfig.totalLanes;
+      if (state.knSimConfig.laneUnits) KN_SIM.laneUnits = state.knSimConfig.laneUnits;
+      if (state.knSimConfig.totalPlan) KN_SIM.totalPlan = state.knSimConfig.totalPlan;
+      if (state.knSimConfig.segCount) KN_SIM.segCount = state.knSimConfig.segCount;
+      if (Array.isArray(state.knSimConfig.laneSchedule) && state.knSimConfig.laneSchedule.length) {
+        KN_SIM.laneSchedule = state.knSimConfig.laneSchedule;
+      }
+    }
+
+    // Re-number sequence codes cleanly (#1..#N)
+    function renumberScheduleCodes() {
+      KN_SIM.laneSchedule.forEach((s, i) => {
+        const half = Math.max(1, Math.ceil(KN_SIM.laneSchedule.length / 2));
+        s.code = `${i < half ? 1 : 2}-${(i % half) + 1}`;
+      });
+    }
+
+    // Draggable Dispatch Sequence Renderer (Touch Pointer Drag + HTML5 Drag + ◀/▶ Quick Nudge)
+    let seqDragFromIdx = -1;
+    let lastRenderedCursor = -1;
+    let lastRenderedSeqLen = -1;
+    function renderSeqDragList(force = true) {
+      const el = document.getElementById('knSeqDragList');
+      if (!el) return;
+      const nextIdx = KN_SIM.laneSchedule.length ? (KN_SIM.dispatchCursor % KN_SIM.laneSchedule.length) : 0;
+      if (!force && nextIdx === lastRenderedCursor && KN_SIM.laneSchedule.length === lastRenderedSeqLen) return;
+      lastRenderedCursor = nextIdx;
+      lastRenderedSeqLen = KN_SIM.laneSchedule.length;
+      el.innerHTML = KN_SIM.laneSchedule.map((slot, idx) => {
+        const isNext = idx === nextIdx;
+        const bg = getSlotColor(slot);
+        return `
+          <div draggable="true" data-seq-idx="${idx}"
+            class="kn-seq-card relative rounded-sm border p-1.5 cursor-grab active:cursor-grabbing transition ${isNext ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/70' : 'border-zinc-200 bg-zinc-50'}"
+            style="touch-action: none;">
+            <div class="flex items-center justify-between text-[9px] font-mono-num mb-1">
+              <span class="font-black ${isNext ? 'text-emerald-700' : 'text-zinc-500'}">${isNext ? '▶下班' : '#' + (idx + 1)}</span>
+              <button type="button" data-seq-del="${idx}" class="text-zinc-400 hover:text-red-600 font-bold leading-none px-0.5">✕</button>
+            </div>
+            <div class="text-center py-0.5 rounded-xs text-[11px] font-black text-white truncate" style="background:${bg}">${slot.label}</div>
+            <div class="flex items-center justify-between mt-1 text-[9px]">
+              <button type="button" data-seq-move="-1" data-seq-idx="${idx}" class="px-1 rounded-xs bg-white border border-zinc-200 text-zinc-600 font-bold">◀</button>
+              <span class="text-zinc-400 font-mono-num">⋮⋮</span>
+              <button type="button" data-seq-move="1" data-seq-idx="${idx}" class="px-1 rounded-xs bg-white border border-zinc-200 text-zinc-600 font-bold">▶</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    renderSeqDragList(true);
+
+    function reorderSchedule(fromIdx, toIdx) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= KN_SIM.laneSchedule.length || toIdx >= KN_SIM.laneSchedule.length) return;
+      const [moved] = KN_SIM.laneSchedule.splice(fromIdx, 1);
+      KN_SIM.laneSchedule.splice(toIdx, 0, moved);
+      renumberScheduleCodes();
+      persistKnConfig();
+      renderSeqDragList(true);
+      updateTvAndonHud();
+      knBeep(720, 0.05, 'sine', 0.04);
+      showToast(`已將【${moved.label}】移至第 ${toIdx + 1} 順位，將依新順序發車`);
+    }
+
+    const seqListEl = document.getElementById('knSeqDragList');
+    if (seqListEl) {
+      // Click buttons (◀ / ▶ / ✕)
+      seqListEl.addEventListener('click', (e) => {
+        const del = e.target.closest('button[data-seq-del]');
+        if (del) {
+          if (KN_SIM.laneSchedule.length <= 1) { showToast('至少需保留 1 個發車班次'); return; }
+          const idx = Number(del.dataset.seqDel);
+          const removed = KN_SIM.laneSchedule.splice(idx, 1)[0];
+          KN_SIM.dispatchCursor = KN_SIM.dispatchCursor % KN_SIM.laneSchedule.length;
+          renumberScheduleCodes(); persistKnConfig(); renderSeqDragList(true); updateTvAndonHud();
+          showToast(`已移除班次【${removed.label}】`);
+          return;
+        }
+        const mv = e.target.closest('button[data-seq-move]');
+        if (mv) {
+          const idx = Number(mv.dataset.seqIdx);
+          const delta = Number(mv.dataset.seqMove);
+          reorderSchedule(idx, Math.max(0, Math.min(KN_SIM.laneSchedule.length - 1, idx + delta)));
+        }
+      });
+      // Desktop HTML5 Drag-and-Drop
+      seqListEl.addEventListener('dragstart', (e) => {
+        const card = e.target.closest('.kn-seq-card'); if (!card) return;
+        seqDragFromIdx = Number(card.dataset.seqIdx);
+        card.style.opacity = '0.45';
+      });
+      seqListEl.addEventListener('dragend', (e) => {
+        const card = e.target.closest('.kn-seq-card'); if (card) card.style.opacity = '1';
+        seqListEl.querySelectorAll('.kn-seq-card').forEach(c => c.classList.remove('ring-2', 'ring-[#EB0A1E]'));
+      });
+      seqListEl.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        const card = e.target.closest('.kn-seq-card');
+        seqListEl.querySelectorAll('.kn-seq-card').forEach(c => c.classList.remove('ring-2', 'ring-[#EB0A1E]'));
+        if (card) card.classList.add('ring-2', 'ring-[#EB0A1E]');
+      });
+      seqListEl.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const card = e.target.closest('.kn-seq-card'); if (!card || seqDragFromIdx < 0) return;
+        const toIdx = Number(card.dataset.seqIdx);
+        reorderSchedule(seqDragFromIdx, toIdx);
+        seqDragFromIdx = -1;
+      });
+      // Mobile Touch Drag-and-Drop (Xiaomi 14 Ultra finger drag!)
+      let touchDragIdx = -1, touchOverIdx = -1;
+      seqListEl.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        const card = e.target.closest('.kn-seq-card'); if (!card) return;
+        touchDragIdx = Number(card.dataset.seqIdx);
+        touchOverIdx = touchDragIdx;
+        card.style.opacity = '0.5';
+      }, { passive: true });
+      seqListEl.addEventListener('touchmove', (e) => {
+        if (touchDragIdx < 0) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        const target = document.elementFromPoint(t.clientX, t.clientY);
+        const overCard = target ? target.closest('.kn-seq-card') : null;
+        seqListEl.querySelectorAll('.kn-seq-card').forEach(c => c.classList.remove('ring-2', 'ring-[#EB0A1E]'));
+        if (overCard) {
+          touchOverIdx = Number(overCard.dataset.seqIdx);
+          overCard.classList.add('ring-2', 'ring-[#EB0A1E]');
+        }
+      }, { passive: false });
+      seqListEl.addEventListener('touchend', () => {
+        if (touchDragIdx < 0) return;
+        seqListEl.querySelectorAll('.kn-seq-card').forEach(c => { c.style.opacity = '1'; c.classList.remove('ring-2', 'ring-[#EB0A1E]'); });
+        if (touchOverIdx >= 0 && touchOverIdx !== touchDragIdx) reorderSchedule(touchDragIdx, touchOverIdx);
+        touchDragIdx = -1; touchOverIdx = -1;
+      });
+    }
+
+    const seqAddBar = document.getElementById('knSeqAddBar');
+    if (seqAddBar) seqAddBar.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-add-slot]'); if (!b) return;
+      const spec = KN_SLOT_CATALOG[b.dataset.addSlot]; if (!spec) return;
+      KN_SIM.laneSchedule.push({ code: '', label: spec.label, route: spec.route, isMix: spec.isMix });
+      renumberScheduleCodes(); persistKnConfig(); renderSeqDragList(true); updateTvAndonHud();
+      showToast(`已於排程尾端加入【${spec.label}】`);
+    });
+    const resetSeqBtn = document.getElementById('knResetSeqBtn');
+    if (resetSeqBtn) resetSeqBtn.addEventListener('click', () => {
+      KN_SIM.laneSchedule = JSON.parse(JSON.stringify(DEFAULT_KN_SCHEDULE));
+      KN_SIM.dispatchCursor = 0;
+      persistKnConfig(); renderSeqDragList(true); updateTvAndonHud();
+      showToast('已恢復標準 12 回發車順序');
+    });
+
+    // On-Shift Real-Time Calibration Controls Binding (Order, Lane Units, Total Plan, Segment Count, LANE, Remain)
+    const calState = {
+      orderLanes: KN_SIM.totalLanes || 12,
+      laneUnits: KN_SIM.laneUnits || 16,
+      totalPlan: KN_SIM.totalPlan || 192,
+      segCount: KN_SIM.segCount || 10,
+      laneNo: 1,
+      remain: KN_SIM.laneUnits || 16,
+      seg: 1
+    };
     function renderCalPanel() {
-      const lEl = document.getElementById('knCalLaneVal');
-      if (lEl) lEl.textContent = String(calState.laneNo).padStart(2, '0');
-      const rEl = document.getElementById('knCalRemVal');
-      if (rEl) rEl.textContent = String(calState.remain).padStart(2, '0');
-      const sEl = document.getElementById('knCalSegVal');
-      if (sEl) sEl.textContent = `第 ${calState.seg} / 10 格`;
+      calState.remain = Math.max(0, Math.min(calState.laneUnits, calState.remain));
+      calState.seg = Math.max(1, Math.min(calState.segCount, calState.seg));
+      const maxL = Math.max(1, Math.ceil(calState.totalPlan / Math.max(1, calState.laneUnits)));
+      calState.laneNo = Math.max(1, Math.min(maxL, calState.laneNo));
+
+      const luEl = document.getElementById('knCalLaneUnitsVal'); if (luEl) luEl.textContent = String(calState.laneUnits);
+      const tpEl = document.getElementById('knCalTotalPlanVal'); if (tpEl) tpEl.textContent = String(calState.totalPlan);
+      const scEl = document.getElementById('knCalSegCntVal'); if (scEl) scEl.textContent = String(calState.segCount);
+      const lEl = document.getElementById('knCalLaneVal'); if (lEl) lEl.textContent = String(calState.laneNo).padStart(2, '0');
+      const rEl = document.getElementById('knCalRemVal'); if (rEl) rEl.textContent = String(calState.remain).padStart(2, '0');
+      const stEl = document.getElementById('knCalSegTitle'); if (stEl) stEl.textContent = `目前分隔（${calState.segCount}分割 1～${calState.segCount}｜每台 296 秒）`;
+      const sEl = document.getElementById('knCalSegVal'); if (sEl) sEl.textContent = `第 ${calState.seg} / ${calState.segCount} 格`;
+
       const gEl = document.getElementById('knCalSegGrid');
       if (gEl) {
-        gEl.innerHTML = Array.from({ length: 10 }, (_, idx) => {
+        const cols = calState.segCount <= 10 ? calState.segCount : Math.ceil(calState.segCount / 2);
+        gEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        gEl.innerHTML = Array.from({ length: calState.segCount }, (_, idx) => {
           const n = idx + 1;
           const active = n === calState.seg;
           const cls = active ? 'bg-[#EB0A1E] text-white border-[#EB0A1E]' : (n < calState.seg ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-zinc-600 border-zinc-200');
@@ -7128,18 +7394,58 @@ function jsonOut(obj) {
     if (orderPillsEl) orderPillsEl.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-order-lanes]'); if (!b) return;
       calState.orderLanes = Number(b.dataset.orderLanes) || 12;
-      if (calState.laneNo > calState.orderLanes) calState.laneNo = calState.orderLanes;
+      calState.totalPlan = calState.orderLanes * calState.laneUnits;
+      KN_SIM.totalLanes = calState.orderLanes; KN_SIM.totalPlan = calState.totalPlan;
       orderPillsEl.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', btn === b));
-      renderCalPanel();
+      persistKnConfig(); renderCalPanel(); updateTvAndonHud();
     });
+    const luDec = document.getElementById('knCalLaneUnitsDec');
+    if (luDec) luDec.addEventListener('click', () => {
+      calState.laneUnits = Math.max(4, calState.laneUnits - 1);
+      calState.totalPlan = calState.orderLanes * calState.laneUnits;
+      KN_SIM.laneUnits = calState.laneUnits; KN_SIM.totalPlan = calState.totalPlan;
+      persistKnConfig(); renderCalPanel(); updateTvAndonHud();
+    });
+    const luInc = document.getElementById('knCalLaneUnitsInc');
+    if (luInc) luInc.addEventListener('click', () => {
+      calState.laneUnits = Math.min(32, calState.laneUnits + 1);
+      calState.totalPlan = calState.orderLanes * calState.laneUnits;
+      KN_SIM.laneUnits = calState.laneUnits; KN_SIM.totalPlan = calState.totalPlan;
+      persistKnConfig(); renderCalPanel(); updateTvAndonHud();
+    });
+    const tpDec = document.getElementById('knCalTotalPlanDec');
+    if (tpDec) tpDec.addEventListener('click', () => {
+      calState.totalPlan = Math.max(calState.laneUnits, calState.totalPlan - 1);
+      KN_SIM.totalPlan = calState.totalPlan;
+      persistKnConfig(); renderCalPanel(); updateTvAndonHud();
+    });
+    const tpInc = document.getElementById('knCalTotalPlanInc');
+    if (tpInc) tpInc.addEventListener('click', () => {
+      calState.totalPlan = Math.min(400, calState.totalPlan + 1);
+      KN_SIM.totalPlan = calState.totalPlan;
+      persistKnConfig(); renderCalPanel(); updateTvAndonHud();
+    });
+    const scDec = document.getElementById('knCalSegCntDec');
+    if (scDec) scDec.addEventListener('click', () => {
+      calState.segCount = Math.max(4, calState.segCount - 1);
+      KN_SIM.segCount = calState.segCount;
+      persistKnConfig(); renderCalPanel(); updateTvAndonHud();
+    });
+    const scInc = document.getElementById('knCalSegCntInc');
+    if (scInc) scInc.addEventListener('click', () => {
+      calState.segCount = Math.min(20, calState.segCount + 1);
+      KN_SIM.segCount = calState.segCount;
+      persistKnConfig(); renderCalPanel(); updateTvAndonHud();
+    });
+
     const laneDec = document.getElementById('knCalLaneDec');
     if (laneDec) laneDec.addEventListener('click', () => { calState.laneNo = Math.max(1, calState.laneNo - 1); renderCalPanel(); });
     const laneInc = document.getElementById('knCalLaneInc');
-    if (laneInc) laneInc.addEventListener('click', () => { calState.laneNo = Math.min(calState.orderLanes, calState.laneNo + 1); renderCalPanel(); });
+    if (laneInc) laneInc.addEventListener('click', () => { calState.laneNo = calState.laneNo + 1; renderCalPanel(); });
     const remDec = document.getElementById('knCalRemDec');
     if (remDec) remDec.addEventListener('click', () => { calState.remain = Math.max(0, calState.remain - 1); renderCalPanel(); });
     const remInc = document.getElementById('knCalRemInc');
-    if (remInc) remInc.addEventListener('click', () => { calState.remain = Math.min(16, calState.remain + 1); renderCalPanel(); });
+    if (remInc) remInc.addEventListener('click', () => { calState.remain = Math.min(calState.laneUnits, calState.remain + 1); renderCalPanel(); });
     const segGridEl = document.getElementById('knCalSegGrid');
     if (segGridEl) segGridEl.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-cal-seg]'); if (!b) return;
@@ -7150,16 +7456,18 @@ function jsonOut(obj) {
     const startLiveBtn = document.getElementById('knStartLiveShiftBtn');
     if (startLiveBtn) startLiveBtn.addEventListener('click', () => {
       KN_SIM.totalLanes = calState.orderLanes;
-      KN_SIM.totalPlan = calState.orderLanes * KN_SIM.laneUnits;
+      KN_SIM.laneUnits = calState.laneUnits;
+      KN_SIM.totalPlan = calState.totalPlan;
+      KN_SIM.segCount = calState.segCount;
       const doneInLane = Math.max(0, KN_SIM.laneUnits - calState.remain);
       const laneDuration = KN_SIM.laneUnits * KN_SIM.taktSec;
-      // Align simSec to selected LANE + remaining units + 10-segment fine position
       const baseUnitsSec = ((calState.laneNo - 1) * KN_SIM.laneUnits + doneInLane) * KN_SIM.taktSec;
-      const segTargetInLane = ((calState.seg - 1) / 10) * laneDuration;
+      const segTargetInLane = ((calState.seg - 1) / Math.max(1, KN_SIM.segCount)) * laneDuration;
       const unitInLaneSec = doneInLane * KN_SIM.taktSec;
       const fineOffset = Math.max(0, Math.min(KN_SIM.taktSec - 1, segTargetInLane - unitInLaneSec));
       KN_SIM.simSec = baseUnitsSec + fineOffset;
-      KN_SIM.dispatchCursor = Math.min(11, Math.floor((doneInLane / KN_SIM.laneUnits) * 12));
+      const schLen = Math.max(1, KN_SIM.laneSchedule.length);
+      KN_SIM.dispatchCursor = Math.min(schLen - 1, Math.floor((doneInLane / Math.max(1, KN_SIM.laneUnits)) * schLen));
       KN_SIM.liveMode = true;
       KN_SIM.liveAnchorWallMs = Date.now();
       KN_SIM.liveAnchorSimSec = KN_SIM.simSec;
@@ -7168,11 +7476,13 @@ function jsonOut(obj) {
       const sp = document.getElementById('knSpeedSlider'); if (sp) sp.value = '1';
       const sv = document.getElementById('knSpeedVal'); if (sv) sv.textContent = '1x';
       const pb = document.getElementById('knPauseBtn'); if (pb) pb.textContent = '⏸';
+      persistKnConfig();
       renderCalPanel();
+      renderSeqDragList(true);
       updateTvAndonHud();
       knBeep(880, 0.08, 'triangle', 0.06);
-      knLogFeed(`已鎖定現場實時計時：${calState.orderLanes} LANE Order｜LANE ${String(calState.laneNo).padStart(2,'0')}｜第 ${calState.seg}/10 格｜剩餘 ${calState.remain} 台 (296s/台)`);
-      showToast(`已啟動 1x 上班實時監控（LANE ${String(calState.laneNo).padStart(2,'0')}・剩 ${calState.remain} 台）`);
+      knLogFeed(`已鎖定現場實時：總台數 ${KN_SIM.totalPlan} (${KN_SIM.laneUnits}台/LANE・${KN_SIM.segCount}分割)｜LANE ${String(calState.laneNo).padStart(2,'0')}｜第 ${calState.seg}/${KN_SIM.segCount} 格｜剩 ${calState.remain} 台`);
+      showToast(`已啟動 1x 上班實時監控（LANE ${String(calState.laneNo).padStart(2,'0')}・${KN_SIM.segCount}分割・剩 ${calState.remain} 台）`);
     });
 
     const demoBtn = document.getElementById('knSwitchDemoBtn');
